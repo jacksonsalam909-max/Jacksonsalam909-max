@@ -78,7 +78,6 @@ td{padding:12px 10px;font-size:12px;border-bottom:1px solid #f1f5f9;white-space:
 #photoShri{color:#94a3b8;font-weight:600;font-size:12px;margin-top:4px}
 .photoActions{margin-top:14px;display:flex;gap:10px}
 .photoActions button{padding:10px 16px;border-radius:20px;border:0;font-weight:800;cursor:pointer;font-size:12px}
-/* ★ NO FLICKER: hover pe transform / scale / translate band ★ */
 #tbl tbody tr{position:relative}
 #tbl tbody tr:hover td{background:#eff6ff!important}
 #tbl tbody tr:hover .sl{background:#2563eb;color:#fff}
@@ -287,7 +286,6 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 let viewMode='list';
 window.setView=(mode)=>{viewMode=mode;document.getElementById('btnList').classList.toggle('active', mode==='list');document.getElementById('btnGrid').classList.toggle('active', mode==='grid');document.getElementById('tableWrap').classList.toggle('hidden', mode==='grid');document.getElementById('gridWrap').classList.toggle('hidden', mode==='list');if(mode==='grid'){ let sel=document.getElementById('pageSizeSel'); if(sel.value!=='12'){ sel.value='12'; pageSize=12; currentPage=1; } } renderTable();};
-window.openPhotoPopup=(name,shri,src)=>{document.getElementById('photoName').textContent=name||'';document.getElementById('photoShri').textContent='SHRI: '+(shri||'');let img=document.getElementById('photoView');let av=document.getElementById('photoViewAvatar');if(src){img.style.display='block';av.style.display='none';img.src=src;}else{img.style.display='none';av.style.display='grid';av.textContent=(name||'S').trim().charAt(0).toUpperCase();}document.getElementById('photoModal').classList.add('show');};
 window.closePhoto=()=>{document.getElementById('photoModal').classList.remove('show');};
 document.addEventListener('keydown',(e)=>{if(e.key==='Escape') closePhoto();});
 </script>
@@ -301,21 +299,56 @@ let yearSel=document.getElementById('yearSel'),now=new Date();
 for(let y=now.getFullYear()-2;y<=now.getFullYear()+1;y++){let o=document.createElement('option');o.value=y;o.textContent=y;if(y===now.getFullYear())o.selected=true;yearSel.appendChild(o);}
 document.getElementById('monthSel').value=now.getMonth();
 let patients=[];let currentPage=1;let pageSize=12;let selDate='1';let firebaseStatusMap={};
-let openSlideId=null;let photoCache={};let photoLoading={};
+let openSlideId=null;let photoCache={};let photoLoading={};let fullPhotoCache={};
 function cleanKey(k){return String(k||'').replace(/[^a-zA-Z0-9]/g,'_');}
 function escAttr(s){return String(s||'').replace(/"/g,'&quot;');}
-async function getPhotoFor(p){
+// ★ FAST: List me sirf THUMB - 1 doc, NO chunks ★
+async function getThumbFor(p){
   if(photoCache[p.shriId]) return photoCache[p.shriId];
-  if(p.photo) {photoCache[p.shriId]=p.photo; return p.photo;}
+  if(p.photo){ photoCache[p.shriId]=p.photo; return p.photo; }
   try{
     let c=cleanKey(p.shriId||p.patientName||'');
     let snap=await getDoc(doc(db,"patient_photos",c+"_photo"));
-    if(snap.exists() && snap.data().thumb){ photoCache[p.shriId]=snap.data().thumb; return snap.data().thumb; }
-    let csnap=await getDocs(collection(db,"patient_photos",c+"_photo","chunks"));
-    if(!csnap.empty){ let arr=[]; csnap.forEach(d=>arr.push(d.data())); arr.sort((a,b)=>a.index-b.index); let full=arr.map(a=>a.data).join(''); if(full){ photoCache[p.shriId]=full; return full; } }
+    if(snap.exists()){
+      let d=snap.data();
+      if(d.thumb){ photoCache[p.shriId]=d.thumb; return d.thumb; }
+      if(d.full && d.full.length<200000){ photoCache[p.shriId]=d.full; return d.full; }
+    }
   }catch(e){}
   return '';
 }
+// ★ FULL photo sirf popup click pe - chunks tabhi load honge ★
+async function getFullFor(p){
+  if(fullPhotoCache[p.shriId]) return fullPhotoCache[p.shriId];
+  if(p.photo){ fullPhotoCache[p.shriId]=p.photo; return p.photo; }
+  try{
+    let c=cleanKey(p.shriId||p.patientName||'');
+    let snap=await getDoc(doc(db,"patient_photos",c+"_photo"));
+    if(snap.exists()){
+      let d=snap.data();
+      if(d.full && d.full.length>100) { fullPhotoCache[p.shriId]=d.full; return d.full; }
+    }
+    let csnap=await getDocs(collection(db,"patient_photos",c+"_photo","chunks"));
+    if(!csnap.empty){ let arr=[]; csnap.forEach(d=>arr.push(d.data())); arr.sort((a,b)=>a.index-b.index); let full=arr.map(a=>a.data).join(''); if(full){ fullPhotoCache[p.shriId]=full; return full; } }
+    if(photoCache[p.shriId]) return photoCache[p.shriId];
+  }catch(e){}
+  return photoCache[p.shriId]||'';
+}
+window.openPhotoPopup=async(name,shri,src)=>{
+  document.getElementById('photoName').textContent=name||'';
+  document.getElementById('photoShri').textContent='SHRI: '+(shri||'');
+  let img=document.getElementById('photoView');let av=document.getElementById('photoViewAvatar');
+  // pehle thumb turant dikhao, full background me aayegi
+  if(src){ img.style.display='block'; av.style.display='none'; img.src=src; }
+  else { img.style.display='none'; av.style.display='grid'; av.textContent=(name||'S').trim().charAt(0).toUpperCase(); }
+  document.getElementById('photoModal').classList.add('show');
+  // full photo ab load karo
+  let p=patients.find(x=>x.shriId===shri);
+  if(p){
+    let full=await getFullFor(p);
+    if(full && document.getElementById('photoModal').classList.contains('show')){ img.style.display='block'; av.style.display='none'; img.src=full; }
+  }
+};
 function updatePhotoInDOM(shri, src){
   if(!src) return;
   document.querySelectorAll(`[data-photo-shri="${CSS.escape(shri)}"]`).forEach(el=>{
@@ -339,13 +372,13 @@ function escQ(s){return String(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;')
 function photoHtml(p){
   let initial=(p.patientName||'S').trim().charAt(0).toUpperCase();
   let src=photoCache[p.shriId]||p.photo||'';
-  if(src){ return `<img src="${src}" class="pPhoto" data-photo-shri="${escAttr(p.shriId)}" alt="" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','${src}')" onerror="this.style.display='none'">`; }
+  if(src){ return `<img src="${src}" class="pPhoto" data-photo-shri="${escAttr(p.shriId)}" alt="" loading="lazy" decoding="async" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','${src}')" onerror="this.style.display='none'">`; }
   return `<span class="pAvatar" data-photo-shri="${escAttr(p.shriId)}" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','')">${initial}</span>`;
 }
 function gridPhotoHtml(p){
   let initial=(p.patientName||'S').trim().charAt(0).toUpperCase();
   let src=photoCache[p.shriId]||p.photo||'';
-  if(src){ return `<img src="${src}" class="gridPhoto" data-photo-shri="${escAttr(p.shriId)}" alt="" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','${src}')" onerror="this.style.display='none'">`; }
+  if(src){ return `<img src="${src}" class="gridPhoto" data-photo-shri="${escAttr(p.shriId)}" alt="" loading="lazy" decoding="async" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','${src}')" onerror="this.style.display='none'">`; }
   return `<span class="gridAvatar" data-photo-shri="${escAttr(p.shriId)}" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','')">${initial}</span>`;
 }
 function renderPageBtns(total, totalPages){
@@ -389,11 +422,10 @@ window.confirmNo=()=>{ closeAllSlides(); };
 async function renderTable(){
  let filtered=getFiltered();let totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));if(currentPage>totalPages)currentPage=totalPages;
  let pageItems=filtered.slice((currentPage-1)*pageSize,currentPage*pageSize);let startIndex=(currentPage-1)*pageSize;
- // ★ NO RE-RENDER - photo aane pe table dobara mat banao ★
  for(let p of pageItems){
    if(!photoCache[p.shriId] && !p.photo && !photoLoading[p.shriId]){
      photoLoading[p.shriId]=true;
-     getPhotoFor(p).then((src)=>{ photoLoading[p.shriId]=false; if(src) updatePhotoInDOM(p.shriId, src); });
+     getThumbFor(p).then((src)=>{ photoLoading[p.shriId]=false; if(src) updatePhotoInDOM(p.shriId, src); });
    }
  }
  let y=document.getElementById('yearSel').value,m=document.getElementById('monthSel').value;
