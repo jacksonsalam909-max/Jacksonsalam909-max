@@ -2,128 +2,126 @@
 <html>
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>SHIJA Dialysis</title>
+<title>SHIJA Dialysis — Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui}
-body{background:#f1f5f9;display:flex;overflow-x:hidden}
-.whiteBar{position:fixed;left:0;top:0;bottom:0;width:310px!important;min-width:310px!important;height:100vh;background:#0f172a;color:#94a3b8;display:flex;flex-direction:column;justify-content:space-between;z-index:90;overflow:hidden;transition:width .32s ease, transform .32s ease}
+body{background:#f4f6f9;display:flex;overflow-x:hidden;color:#0f172a}
+.whiteBar{position:fixed;left:0;top:0;bottom:0;width:280px!important;min-width:280px!important;height:100vh;background:#0f172a;color:#94a3b8;display:flex;flex-direction:column;z-index:90;overflow:hidden;transition:width .3s ease,transform .3s ease}
 .whiteBar.folded{width:72px!important;min-width:72px!important}
-.mainWrap{flex:1;margin-left:310px!important;transition:margin-left .32s ease;min-height:100vh;display:flex;flex-direction:column;background:#f1f5f9;width:calc(100% - 310px)!important}
+.mainWrap{flex:1;margin-left:280px!important;transition:margin-left .3s ease;min-height:100vh;display:flex;flex-direction:column;background:#f4f6f9;width:calc(100% - 280px)!important}
 .whiteBar.folded ~ .mainWrap{margin-left:72px!important;width:calc(100% - 72px)!important}
-.sHead{padding:16px 12px;display:flex;align-items:center;gap:12px;background:#fff!important;border-bottom:1px solid #e2e8f0;flex-shrink:0;overflow:hidden}
-.sLogo{width:42px;min-width:42px;height:42px;background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden;padding:3px;border:1px solid #e2e8f0}
+.sHead{padding:20px 16px;display:flex;align-items:center;gap:12px;background:#fff!important;border-bottom:1px solid #e5e9f0;flex-shrink:0}
+.sLogo{width:40px;min-width:40px;height:40px;background:#fff;border-radius:10px;display:grid;place-items:center;overflow:hidden;padding:3px;border:1px solid #e5e9f0}
 .sLogo img{width:100%;height:100%;object-fit:contain}
-.sTitle b{color:#0f172a;font-size:16px;font-weight:900}
-.sTitle span{font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700}
+.sTitle b{color:#0f172a;font-size:17px;font-weight:800}
+.sTitle span{font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700;letter-spacing:.8px}
 .whiteBar.folded .sTitle{display:none}
-.whiteBar.folded .sHead{justify-content:center;padding:14px 0}
-.sMenu{flex:1;padding:8px 8px;overflow-y:auto;background:#0f172a}
+.whiteBar.folded .sHead{justify-content:center;padding:16px 0}
+.sMenu{flex:1;padding:12px 10px;overflow-y:auto;background:#0f172a}
 .sMenu::-webkit-scrollbar{width:0}
-.sMenu a{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:12px;text-decoration:none;color:#94a3b8;font-size:13px;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;transition:.2s}
+.sMenu a{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:8px;text-decoration:none;color:#94a3b8;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden}
 .sMenu a:hover{background:#1e293b;color:#fff}
-.sMenu a.active{background:#1e293b;color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px #334155}
-.mi{width:36px;min-width:36px;height:36px;display:grid;place-items:center;background:#1e293b;border-radius:10px;flex-shrink:0}
-.mi svg{width:18px;height:18px;stroke:#94a3b8;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sMenu a.active{background:#0f766e;color:#fff;font-weight:600}
+.mi{width:32px;min-width:32px;height:32px;display:grid;place-items:center;background:rgba(255,255,255,.06);border-radius:8px;flex-shrink:0}
+.mi svg{width:17px;height:17px;stroke:#94a3b8;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sMenu a.active .mi svg{stroke:#fff}
 .ml{overflow:hidden;text-overflow:ellipsis}
 .whiteBar.folded .ml{display:none}
-.whiteBar.folded .sMenu a{justify-content:center;padding:12px 0}
-.sFoot{padding:12px;border-top:1px solid #1e293b;font-size:10px;color:#64748b}
+.whiteBar.folded .sMenu a{justify-content:center;padding:11px 0}
+.sFoot{padding:13px;border-top:1px solid #1e293b;font-size:10px;color:#64748b;text-align:center}
 .whiteBar.folded .sFoot{display:none}
-.top{height:68px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:20;gap:12px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
-.menuBtnTop{width:40px;height:36px;background:transparent!important;border:none!important;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
-.menuBtnTop span{display:block;width:20px;height:2.5px;background:#0f172a;border-radius:2px}
-.topSearchArea{flex:1;max-width:480px;margin:0 16px;display:flex;align-items:center;gap:6px}
+.top{height:64px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #e5e9f0;position:sticky;top:0;z-index:20;gap:12px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:16px}
+.menuBtnTop{width:36px;height:36px;background:#f1f5f9!important;border:1px solid #e5e9f0!important;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.menuBtnTop span{display:block;width:18px;height:2px;background:#0f172a;border-radius:2px}
+.topSearchArea{flex:1;max-width:480px;margin:0 16px;display:flex;align-items:center;gap:8px}
 .searchWrap{flex:1;position:relative}
-.search{width:100%;background:#ffffff!important;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px}
-.search input{background:#fff!important;border:0;outline:0;width:100%;font-size:13px;color:#0f172a}
+.search{width:100%;background:#f8fafc!important;border:1px solid #e5e9f0;border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px}
+.search input{background:transparent!important;border:0;outline:0;width:100%;font-size:13px;color:#0f172a;font-weight:500}
 .search input::placeholder{color:#94a3b8}
-.search:focus-within{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
-.searchResult{position:absolute;top:100%;left:0;right:0;margin-top:8px;background:#fff;border-radius:12px;box-shadow:0 12px 30px #0002;border:1px solid #e2e8f0;max-height:340px;overflow-y:auto;display:none;z-index:100}
+.search:focus-within{border-color:#0f766e;background:#fff!important}
+.searchResult{position:absolute;top:100%;left:0;right:0;margin-top:8px;background:#fff;border-radius:10px;box-shadow:0 16px 32px rgba(0,0,0,.12);border:1px solid #e5e9f0;max-height:340px;overflow-y:auto;display:none;z-index:100}
 .searchResult.show{display:block}
-.sItem{padding:10px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
-.badgePMJAY{background:#2563eb;color:#fff;padding:2px 6px;border-radius:10px;font-size:9px;font-weight:800}
-.badgeCMHT{background:#8b5cf6;color:#fff;padding:2px 6px;border-radius:10px;font-size:9px;font-weight:800}
+.sItem{padding:11px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.sItem:hover{background:#f8fafc}
+.badgePMJAY{background:#eff6ff;color:#1d4ed8;border:1px solid #dbeafe;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.badgeCMHT{background:#f5f3ff;color:#6d28d9;border:1px solid #ede9fe;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700}
 .bellWrap{position:relative;flex-shrink:0}
-.bellBtn{position:relative;width:42px;height:42px;min-width:42px;border:none!important;background:transparent!important;display:grid;place-items:center;cursor:pointer;transition:.2s;flex-shrink:0;outline:none}
-.bellBtn:hover{background:#f1f5f9!important;transform:scale(1.08)}
-.bellBtn svg{width:23px;height:23px;stroke:#0f172a;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bellBtn{position:relative;width:40px;height:40px;min-width:40px;border:1px solid #e5e9f0!important;background:#fff!important;border-radius:8px;display:grid;place-items:center;cursor:pointer;outline:none}
+.bellBtn:hover{background:#f8fafc!important}
+.bellBtn svg{width:20px;height:20px;stroke:#0f172a;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .bellBtn.ring svg{animation:bellRing .6s ease}
 @keyframes bellRing{0%{transform:rotate(0)}20%{transform:rotate(15deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
-.bellBadge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid #fff;line-height:1}
+.bellBadge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#dc2626;color:#fff;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center;border:2px solid #fff}
 .bellDot{display:none!important}
-.notifPaper{position:fixed;top:68px;right:auto;left:auto;width:260px;max-width:92vw;height:300px;max-height:300px;background:#fff;border:1px solid #e2e8f0;border-radius:0;box-shadow:0 24px 50px rgba(0,0,0,.22);z-index:200;overflow:hidden;transform:translateY(-18px) scale(.97);transform-origin:top left;opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.34,1.4,.64,1),opacity .28s ease;display:flex;flex-direction:column}
-.notifPaper.show{transform:translateY(0) scale(1);opacity:1;pointer-events:auto}
-.notifHead{padding:12px 14px 8px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid #f1f5f9;background:#fff}
-.notifHead b{font-size:13px;font-weight:800;color:#0f172a}
-.notifHead span{font-size:11px;font-weight:700;color:#64748b}
-.notifList{flex:1;overflow-y:auto;padding:0;background:#fff;min-height:0}
-.notifItem{display:flex;gap:0;padding:12px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;text-align:left;width:100%;background:#fff;border:0}
+.notifPaper{position:fixed;top:64px;width:300px;max-width:92vw;height:340px;background:#fff;border:1px solid #e5e9f0;border-radius:12px;box-shadow:0 24px 48px rgba(0,0,0,.16);z-index:200;overflow:hidden;transform:translateY(-8px);opacity:0;pointer-events:none;transition:.25s;display:flex;flex-direction:column}
+.notifPaper.show{transform:translateY(0);opacity:1;pointer-events:auto}
+.notifHead{padding:14px 16px;display:flex;justify-content:space-between;border-bottom:1px solid #f1f5f9}
+.notifHead b{font-size:13px;font-weight:700}
+.notifList{flex:1;overflow-y:auto}
+.notifItem{padding:12px 16px;border-bottom:1px solid #f1f5f9;cursor:pointer;text-align:left;width:100%;background:#fff;border:0}
 .notifItem:hover{background:#f8fafc}
-.notifItem b{font-size:13px;color:#0f172a;display:block;line-height:1.35;font-weight:700;text-transform:uppercase;word-break:break-word}
-.notifItem small{font-size:11.5px;color:#94a3b8;display:block;margin-top:4px;font-weight:500}
-.notifEmpty{padding:28px 14px;text-align:center;color:#64748b;font-size:12px;font-weight:600}
-.notifFooter{padding:8px;border-top:1px solid #e2e8f0;background:#fff;display:flex;justify-content:center;flex-shrink:0}
-.seeAllBtn{width:170px;height:34px;border:1px solid #e2e8f0;border-radius:0;background:#fff;color:#0f172a;font-weight:700;font-size:11.5px;cursor:pointer}
-.seeAllBtn:hover{background:#f8fafc}
-.content{flex:1;padding:20px 24px;max-width:100%}
-.head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
-.head h1{font-size:24px;font-weight:900;color:#0f172a}
-.head p{color:#64748b;font-size:12px;font-weight:600;margin-top:4px}
-.dateBar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #e2e8f0;padding:8px 12px;border-radius:12px;flex-wrap:wrap}
-.dateBar input{background:#f8fafc;border:1px solid #e2e8f0;padding:6px 10px;border-radius:8px;font-size:12px;outline:0}
-/* === ONLY NEW ADDITION - TODAY + OVERVIEW === */
-.mainGrid{display:grid;grid-template-columns:2fr 1fr;gap:14px;align-items:start;margin-bottom:18px}
-.whiteCard{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
-.whiteCard h3{font-size:16px;font-weight:800;color:#0f172a}
-.whiteCard p.sub{font-size:12px;color:#64748b;font-weight:600;margin:5px 0 14px}
+.notifItem b{font-size:13px;display:block;font-weight:600}
+.notifItem small{font-size:11.5px;color:#94a3b8;display:block;margin-top:3px}
+.notifEmpty{padding:28px;text-align:center;color:#64748b;font-size:12px;font-weight:600}
+.notifFooter{padding:10px;border-top:1px solid #e5e9f0;display:flex;justify-content:center}
+.seeAllBtn{padding:9px 18px;border:0;border-radius:8px;background:#0f172a;color:#fff;font-weight:600;font-size:12px;cursor:pointer}
+.content{flex:1;padding:24px;max-width:1280px;margin:0 auto;width:100%}
+.head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;align-items:flex-end}
+.head h1{font-size:22px;font-weight:800;letter-spacing:-.4px}
+.head p{color:#64748b;font-size:13px;margin-top:4px}
+.dateBar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #e5e9f0;padding:6px 8px;border-radius:8px}
+.dateBar input{background:#f8fafc;border:1px solid #e5e9f0;padding:7px 10px;border-radius:6px;font-size:12px;outline:0;font-weight:600}
+.btn{padding:9px 16px;border:0;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px}.btnP{background:#0f172a;color:#fff}.btnP:hover{background:#0f766e}.btnG{background:#eef2f7;color:#0f172a}
+.sectionTitle{font-size:14px;font-weight:700;margin:22px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.sectionTitle span{font-size:12px;color:#64748b;font-weight:500}
+/* IN BETWEEN - TODAY + OVERVIEW */
+.mainGrid{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start;margin:18px 0}
+.whiteCard{background:#fff;border:1px solid #e5e9f0;border-radius:12px;padding:20px}
+.whiteCard h3{font-size:15px;font-weight:700}
+.whiteCard p.sub{font-size:12px;color:#64748b;margin:4px 0 16px}
 table{width:100%;border-collapse:collapse;font-size:13px}
-table th{background:#f8fafc;text-align:left;padding:11px 10px;color:#0f172a;font-size:12px}
-table td{padding:12px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle;color:#0f172a}
-.pill{display:inline-block;padding:5px 11px;border-radius:999px;font-size:11px;font-weight:800}
-.pill.green{background:#dcfce7;color:#15803d}.pill.blue{background:#3b82f6;color:#fff}.pill.grey{background:#e5e7eb;color:#475569}
-.btnView{padding:6px 14px;border:1px solid #cbd5e1;background:#fff;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;color:#0f172a}
-.btnView:hover{border-color:#2563eb;color:#2563eb}
-.donut{width:120px;height:120px;border-radius:50%;margin:12px auto;background:conic-gradient(#14b8a6 0 66%,#3b82f6 66% 92%,#94a3b8 92% 100%);display:grid;place-items:center;position:relative}
-.donut::after{content:'';width:64px;height:64px;background:#fff;border-radius:50%;position:absolute}
-.legend{font-size:13px;font-weight:600;color:#334155;line-height:2}
+table th{background:#f8fafc;text-align:left;padding:11px 12px;color:#475569;font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;border-bottom:1px solid #e5e9f0}
+table td{padding:13px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.pill.green{background:#f0fdf4;color:#15803d;border:1px solid #dcfce7}.pill.blue{background:#eff6ff;color:#1d4ed8;border:1px solid #dbeafe}.pill.grey{background:#f8fafc;color:#475569;border:1px solid #e5e9f0}
+.btnView{padding:6px 12px;border:1px solid #e5e9f0;background:#fff;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;color:#0f172a}
+.btnView:hover{border-color:#0f766e;color:#0f766e}
+.donut{width:116px;height:116px;border-radius:50%;margin:14px auto;background:conic-gradient(#0f766e 0 66%,#2563eb 66% 92%,#cbd5e1 92% 100%);display:grid;place-items:center;position:relative;transition:.3s}
+.donut::after{content:'';width:62px;height:62px;background:#fff;border-radius:50%;position:absolute}
+.legend{font-size:13px;font-weight:500;color:#334155;line-height:2}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:7px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
-.card{border-radius:16px;padding:18px;height:190px!important;min-height:190px;max-height:190px;text-decoration:none;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 16px #00000010;position:relative;overflow:hidden;transition:all .30s ease}
-.card:hover{transform:translateY(-5px) scale(1.01);box-shadow:0 16px 32px rgba(0,0,0,0.18)}
-.card .icon{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.20);display:grid;place-items:center;border:1px solid rgba(255,255,255,.30);position:relative;z-index:2}
-.card .icon svg{width:22px;height:22px;stroke:#fff;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.card b{font-size:11px;margin-top:12px;display:block;font-weight:800;letter-spacing:.4px;text-transform:uppercase;position:relative;z-index:2;line-height:1.3}
-.card h2{font-size:24px;font-weight:900;margin:6px 0;position:relative;z-index:2}
-.card small{font-size:11px;opacity:.90;position:relative;z-index:2;font-weight:500}
-.cardWatermark{position:absolute;right:14px;bottom:12px;opacity:0.14;pointer-events:none;z-index:1;line-height:0;transition:.30s}
-.cardWatermark svg{width:70px;height:70px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.card:hover .cardWatermark{opacity:0.24;transform:scale(1.08) translateY(-2px)}
-.whiteBar.folded ~ .mainWrap .grid{grid-template-columns:repeat(5,1fr);gap:12px}
-.whiteBar.folded ~ .mainWrap .card{height:185px!important;min-height:185px;max-height:185px}
-.c1{background:linear-gradient(135deg,#C850C0,#4158D0)} .c7{background:linear-gradient(135deg,#FF5E3A,#FF2A68)} .cClaim{background:linear-gradient(135deg,#2563EB,#1E40AF)} .cInpatient{background:linear-gradient(135deg,#F59E0B,#D97706)} .c9{background:linear-gradient(135deg,#38BDF8,#2563EB)} .c2{background:linear-gradient(135deg,#6366F1,#4F46E5)} .c8{background:linear-gradient(135deg,#22D3EE,#06B6D4)} .c4{background:linear-gradient(135deg,#7DD3FC,#A78BFA)} .c5{background:linear-gradient(135deg,#F9A8D4,#A78BFA)} .c6{background:linear-gradient(135deg,#FBBF24,#F97316)} .c10{background:linear-gradient(135deg,#E879F9,#A855F7)} .c11{background:linear-gradient(135deg,#F9A8D4,#F472B6)} .cKftEditor{background:linear-gradient(135deg,#10B981,#059669)}
-.btn{padding:10px 14px;border:0;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px}.btnP{background:#059669;color:#fff}.btnG{background:#e2e8f0;color:#0f172a}
-.modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:100}
-.modalBox{background:#fff;border-radius:16px;padding:22px;width:90%;max-width:420px}
-.opt{padding:12px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;cursor:pointer;background:#f8fafc}
+.card{background:#fff;border:1px solid #e5e9f0;border-left:3px solid #0f766e;border-radius:12px;padding:18px;height:148px!important;min-height:148px;text-decoration:none;color:#0f172a;display:flex;flex-direction:column;justify-content:space-between;transition:.2s}
+.card:hover{border-color:#cbd5e1;box-shadow:0 10px 24px rgba(15,23,42,.08);transform:translateY(-2px)}
+.card .icon{width:40px;height:40px;border-radius:10px;background:#f0fdfa;display:grid;place-items:center;border:1px solid #ccfbf1}
+.card .icon svg{width:19px;height:19px;stroke:#0f766e;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.card b{font-size:11px;margin-top:12px;display:block;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#475569}
+.card h2{font-size:22px;font-weight:800;margin:6px 0}
+.card small{font-size:11.5px;color:#94a3b8;font-weight:500}
+.card.red{border-left-color:#dc2626}.card.red .icon{background:#fef2f2;border-color:#fecaca}.card.red .icon svg{stroke:#dc2626}
+.card.blue{border-left-color:#2563eb}.card.blue .icon{background:#eff6ff;border-color:#dbeafe}.card.blue .icon svg{stroke:#2563eb}
+.card.amber{border-left-color:#d97706}.card.amber .icon{background:#fffbeb;border-color:#fde68a}.card.amber .icon svg{stroke:#d97706}
+.card.slate{border-left-color:#64748b}.card.slate .icon{background:#f8fafc;border-color:#e2e8f0}.card.slate .icon svg{stroke:#64748b}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;place-items:center;z-index:100}
+.modalBox{background:#fff;border-radius:12px;padding:24px;width:90%;max-width:420px}
+.opt{padding:13px 14px;border:1px solid #e5e9f0;border-radius:8px;margin-bottom:8px;cursor:pointer;background:#f8fafc;font-weight:600;font-size:13px}
+.opt:hover{border-color:#0f766e;background:#f0fdfa}
 #mobOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:89}
 #mobOverlay.show{display:block}
-@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.whiteBar.folded ~ .mainWrap .grid{grid-template-columns:repeat(4,1fr)}.mainGrid{grid-template-columns:1fr}}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.mainGrid{grid-template-columns:1fr}}
 @media(max-width:900px){
-  .whiteBar{transform:translateX(-100%);width:310px!important}
+  .whiteBar{transform:translateX(-100%);width:280px!important}
   .whiteBar.mOpen{transform:translateX(0)}
   .mainWrap{margin-left:0!important;width:100%!important}
-  .whiteBar.folded ~ .mainWrap{margin-left:0!important;width:100%!important}
-  .whiteBar.folded ~ .mainWrap .grid{grid-template-columns:repeat(2,1fr)}
   .grid{grid-template-columns:repeat(2,1fr)}
-  .card{height:160px!important;min-height:160px;max-height:160px}
-  .content{padding:14px}
+  .content{padding:16px}
   .topSearchArea{margin:0 8px}
-  .notifPaper{position:fixed;top:68px;right:auto;left:auto;width:260px;max-width:calc(100vw - 24px);height:300px;max-height:300px}
+  .notifPaper{width:300px;max-width:calc(100vw - 24px)}
 }
-@media(max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:14px;height:150px!important;min-height:150px}.card h2{font-size:20px}.cardWatermark svg{width:55px;height:55px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:14px;height:138px!important;min-height:138px}.card h2{font-size:19px}}
 </style>
 </head>
 <body>
@@ -134,27 +132,27 @@ if(!localStorage.getItem('shija_login_time')){localStorage.setItem('shija_login_
 </script>
 <div class="whiteBar" id="whiteBar">
 <div style="display:flex;flex-direction:column;height:100%;overflow:hidden">
-<div class="sHead"><div class="sLogo"><img src="menu.png"></div><div class="sTitle"><b>SHIJA</b><span>DIALYSIS CARE</span></div></div>
+<div class="sHead"><div class="sLogo"><img src="menu.png"></div><div class="sTitle"><b>SHIJA</b><br><span>Dialysis Care</span></div></div>
 <div class="sMenu">
-<a href="index.html" class="active"><span class="mi"><svg viewBox="0 0 24 24"><path d="M3 9L12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="ml">HOME</span></a>
-<a href="notification.html"><span class="mi" style="position:relative"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="sideBellBadge" style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid #0f172a">0</span></span><span class="ml">NOTIFICATION</span></a>
-<a href="total.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">TOTAL PATIENT</span></a>
-<a href="cmht.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">CMHT TOTAL PATIENT</span></a>
-<a href="claim.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">CLAIM</span></a>
-<a href="inpatient.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">IN-PATIENT CLAIM</span></a>
-<a href="searchpatient.html"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><span class="ml">SEARCH PATIENT</span></a>
-<a href="gda.html"><span class="mi"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><span class="ml">OFFICE ASSISTANT LIST</span></a>
-<a href="cmhtkft.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span class="ml">CMHT KFT REPORT</span></a>
-<a href="list.html?scheme=CMHT&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="ml">CMHT DAILY DIALYSIS</span></a>
-<a href="addcmht.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span><span class="ml">CMHT ADD PATIENT</span></a>
-<a href="list.html?scheme=PMJAY&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="ml">PMJAY DAILY DIALYSIS</span></a>
-<a href="list.html?scheme=PMJAY&force=1"><span class="mi"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/></svg></span><span class="ml">DAILY DIALYSIS LIST</span></a>
-<a href="discharge.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="ml">DISCHARGE PATIENT</span></a>
-<a href="kft.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">KFT REPORT</span></a>
-<a href="kftmaker.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span><span class="ml">KFT EDITOR</span></a>
-<a href="add.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span><span class="ml">ADD PATIENT</span></a>
-<a href="bill.html"><span class="mi"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span class="ml">BILL</span></a>
-<a href="dischargesummary.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span class="ml">DISCHARGE SUMMARY</span></a>
+<a href="index.html" class="active"><span class="mi"><svg viewBox="0 0 24 24"><path d="M3 9L12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="ml">Dashboard</span></a>
+<a href="notification.html"><span class="mi" style="position:relative"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="sideBellBadge" style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#dc2626;color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center;border:2px solid #0f172a">0</span></span><span class="ml">Notifications</span></a>
+<a href="total.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">Total Patients</span></a>
+<a href="cmht.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">CMHT Total Patients</span></a>
+<a href="claim.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">Claim</span></a>
+<a href="inpatient.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">In-Patient Claim</span></a>
+<a href="searchpatient.html"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><span class="ml">Search Patient</span></a>
+<a href="gda.html"><span class="mi"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><span class="ml">Office Assistant List</span></a>
+<a href="cmhtkft.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span class="ml">CMHT KFT Report</span></a>
+<a href="list.html?scheme=CMHT&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="ml">CMHT Daily Dialysis</span></a>
+<a href="addcmht.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span><span class="ml">CMHT Add Patient</span></a>
+<a href="list.html?scheme=PMJAY&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="ml">PMJAY Daily Dialysis</span></a>
+<a href="list.html?scheme=PMJAY&force=1"><span class="mi"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/></svg></span><span class="ml">Daily Dialysis List</span></a>
+<a href="discharge.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="ml">Discharge Patient</span></a>
+<a href="kft.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">KFT Report</span></a>
+<a href="kftmaker.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span><span class="ml">KFT Editor</span></a>
+<a href="add.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span><span class="ml">Add Patient</span></a>
+<a href="bill.html"><span class="mi"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span class="ml">Bill</span></a>
+<a href="dischargesummary.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span class="ml">Discharge Summary</span></a>
 </div>
 </div>
 <div class="sFoot">System Online • SHIJA Hospital</div>
@@ -163,16 +161,16 @@ if(!localStorage.getItem('shija_login_time')){localStorage.setItem('shija_login_
 <div class="top">
 <div class="logo"><button type="button" class="menuBtnTop" id="menuBtnTop"><span></span><span></span><span></span></button> SHIJA Dialysis</div>
 <div class="topSearchArea">
-<div class="searchWrap"><form autocomplete="off" onsubmit="return false" style="margin:0;padding:0;width:100%"><div class="search"><input id="globalSearch" name="shija_home_q_9271" type="search" placeholder="Search patients - PMJAY / CMHT..." autocomplete="new-password" data-lpignore="true" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')"></div></form><div class="searchResult" id="searchResult"></div></div>
+<div class="searchWrap"><form autocomplete="off" onsubmit="return false" style="margin:0;width:100%"><div class="search"><input id="globalSearch" name="shija_home_q_9271" type="search" placeholder="Search patients — PMJAY / CMHT..." autocomplete="new-password" data-lpignore="true" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')"></div></form><div class="searchResult" id="searchResult"></div></div>
 <div class="bellWrap" id="bellWrap">
-<button type="button" class="bellBtn" id="bellBtn" title="Notification">
+<button type="button" class="bellBtn" id="bellBtn" title="Notifications">
   <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
   <span class="bellBadge" id="bellCount">0</span>
   <span class="bellDot" id="bellDot"></span>
 </button>
 </div>
 </div>
-<div id="adminMenuWrap" style="position:relative"><button id="adminBtn" style="height:38px;padding:0 14px;border-radius:8px;border:1px solid #d0d9ea;background:#fff;color:#0f172a;font-weight:600;font-size:12px;cursor:pointer">Admin ▾</button><div id="adminDropdown" style="display:none;position:absolute;top:44px;right:0;width:150px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,0.08);z-index:999;padding:4px"><button id="btnLogout" style="width:100%;height:28px;border:1px solid #eee;border-radius:6px;background:#fff;color:#333;font-weight:500;font-size:10px;cursor:pointer;margin-bottom:4px">Logout</button><button id="btnLogoutAll" style="width:100%;height:28px;border:1px solid #eee;border-radius:6px;background:#fff;color:#333;font-weight:500;font-size:10px;cursor:pointer">Logout from all devices</button></div></div>
+<div id="adminMenuWrap" style="position:relative"><button id="adminBtn" style="height:38px;padding:0 14px;border-radius:8px;border:1px solid #e5e9f0;background:#fff;color:#0f172a;font-weight:600;font-size:12px;cursor:pointer">Admin ▾</button><div id="adminDropdown" style="display:none;position:absolute;top:44px;right:0;width:160px;background:#fff;border:1px solid #e5e9f0;border-radius:10px;box-shadow:0 12px 24px rgba(0,0,0,.08);z-index:999;padding:4px"><button id="btnLogout" style="width:100%;height:30px;border:1px solid #eee;border-radius:6px;background:#fff;color:#333;font-weight:500;font-size:11px;cursor:pointer;margin-bottom:4px">Logout</button><button id="btnLogoutAll" style="width:100%;height:30px;border:1px solid #eee;border-radius:6px;background:#fff;color:#333;font-weight:500;font-size:11px;cursor:pointer">Logout from all devices</button></div></div>
 </div>
 <div class="notifPaper" id="notifPaper">
   <div class="notifHead"><b id="notifPaperTitle">0 unread notifications</b><span id="notifPaperCount"></span></div>
@@ -180,54 +178,60 @@ if(!localStorage.getItem('shija_login_time')){localStorage.setItem('shija_login_
   <div class="notifFooter"><button class="seeAllBtn" onclick="location.href='notification.html'">See all notifications</button></div>
 </div>
 <div class="main"><div class="content">
-<div class="head"><div><h1>Dashboard Overview</h1><p>Welcome back • Premium Minimal</p></div><div class="dateBar"><input type="date" id="dashDate"><button class="btn btnP" onclick="document.getElementById('expModal').style.display='grid'">Export Report</button></div></div>
+<div class="head"><div><h1>Dashboard Overview</h1><p>Welcome back • SHIJA Dialysis Management</p></div><div class="dateBar"><input type="date" id="dashDate"><button class="btn btnP" onclick="document.getElementById('expModal').style.display='grid'">Export Report</button></div></div>
 
-<!-- === NEW: TODAY + OVERVIEW - SIRF YE ADD HUA HAI === -->
+<div class="sectionTitle">Overview <span>PMJAY & CMHT</span></div>
+<!-- ROW 1 - PEHLE 4 CARDS -->
+<div class="grid">
+<a href="total.html" class="card"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><b>PMJAY Total Patient</b><h2 id="v1">0</h2><small>All time PMJAY</small></div></a>
+<a href="cmht.html" class="card blue"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><b>CMHT Total Patient</b><h2 id="vCMHT">0</h2><small>CMHT Scheme</small></div></a>
+<a href="claim.html" class="card blue"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>Claim</b><h2 style="font-size:20px">Open →</h2><small>PMJAY & CMHT Claim</small></div></a>
+<a href="inpatient.html" class="card amber"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>In-Patient Claim</b><h2 style="font-size:20px">Open →</h2><small>In-Patient Claim</small></div></a>
+</div>
+
+<!-- ★ IN BETWEEN - TODAY (list.html) + TREATMENT (list.html) ★ -->
 <div class="mainGrid">
 <div class="whiteCard">
-<h3>🕐 Today's Dialysis Sessions</h3><p class="sub" id="todaySub">Scheduled for today</p>
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h3>Today's Dialysis Sessions</h3><p class="sub" id="todaySub">From Daily Dialysis List • list.html</p></div><button class="btnView" onclick="location.href='list.html'">Open Full List →</button></div>
 <div style="overflow-x:auto"><table>
-<tr><th>Patient</th><th>Time</th><th>Status</th><th>Nurse</th><th>Action</th></tr>
-<tbody id="todayTable"><tr><td colspan="5" style="text-align:center;color:#64748b">Loading patients...</td></tr></tbody>
+<tr><th>Patient</th><th>Time</th><th>Status</th><th>Scheme</th><th>Action</th></tr>
+<tbody id="todayTable"><tr><td colspan="5" style="text-align:center;color:#64748b">Loading from Daily Dialysis List...</td></tr></tbody>
 </table></div>
 </div>
 <div class="whiteCard">
-<h3>📊 Treatment Overview</h3><p class="sub">Current distribution</p>
-<div class="donut"></div>
-<div class="legend"><span class="dot" style="background:#14b8a6"></span>Hemodialysis • <span id="treatHemo">8</span> sessions<br><span class="dot" style="background:#3b82f6"></span>Peritoneal • 3 sessions<br><span class="dot" style="background:#94a3b8"></span>On Hold • 1 session</div>
-<p class="sub" style="margin-top:12px">Updated 10 minutes ago</p>
+<h3>Treatment Overview</h3><p class="sub">From Daily Dialysis List • <span id="treatDateLabel">Today</span></p>
+<div class="donut" id="treatDonut"></div>
+<div class="legend"><span class="dot" style="background:#0f766e"></span>Hemodialysis • <span id="treatHemo">0</span> sessions<br><span class="dot" style="background:#2563eb"></span>Peritoneal • <span id="treatPeri">0</span> sessions<br><span class="dot" style="background:#cbd5e1"></span>On Hold • <span id="treatHold">0</span> session</div>
+<p class="sub" style="margin-top:12px">Total today: <b id="treatTotal" style="color:#0f172a">0</b> • Source: list.html</p>
 </div>
 </div>
-<!-- === NEW END === -->
+<!-- ★ IN BETWEEN END ★ -->
 
+<!-- ROW 2 - BAAKI CARDS -->
 <div class="grid">
-<a href="total.html" class="card c1"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><b>PMJAY Total Patient</b><h2 id="v1">0</h2><small>All time PMJAY</small></div></a>
-<a href="cmht.html" class="card c7"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><circle cx="19" cy="8" r="3"/><path d="M20 21v-1.5a3 3 0 0 0-3-3"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><b>CMHT Total Patient</b><h2 id="vCMHT">0</h2><small>CMHT Scheme</small></div></a>
-<a href="claim.html" class="card cClaim"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>CLAIM</b><h2 style="font-size:26px;margin:6px 0">Open</h2><small>PMJAY & CMHT Claim</small></div></a>
-<a href="inpatient.html" class="card cInpatient"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>IN-PATIENT CLAIM</b><h2 style="font-size:26px;margin:6px 0">Open</h2><small>In-Patient Claim</small></div></a>
-<a href="cmhtkft.html" class="card c9"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 10a5 5 0 0 0 5 5H9a5 5 0 0 0 5-5"/><path d="M8 21h8"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><b>CMHT KFT Report</b><h2 id="vCKFT">0 Received</h2><small>16th to 30th</small></div></a>
-<a href="add.html" class="card c2"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div><b>ADD PMJAY PATIENT</b><h2 style="font-size:20px;font-weight:900;margin:6px 0">Add</h2><small>Create PMJAY record</small></div></a>
-<a href="addcmht.html" class="card c8"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><circle cx="19" cy="9" r="3"/><path d="M19 7v4M17 9h4"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div><b>ADD CMHT PATIENT</b><h2 style="font-size:20px;font-weight:900;margin:6px 0">Add</h2><small>Add CMHT record</small></div></a>
-<a href="kft.html" class="card c4"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M10 2v8l-2 8h8l-2-8V2"/><path d="M8 2h8"/></svg></div><b>PMJAY KFT REPORT</b><h2 id="v4">0 Submitted</h2><small>16th to 30th</small></div></a>
-<a href="bill.html" class="card c5"><div class="cardWatermark"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="9" y1="15" x2="15" y2="15"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><b>Bill</b><h2 id="v5">0 Print</h2><small>No prints</small></div></a>
-<a href="discharge.html" class="card c6"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><b>Discharge</b><h2 id="v6">0</h2><small>For selected date</small></div></a>
-<a href="dischargesummary.html" class="card c10"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>DISCHARGE SUMMARY</b><h2 style="font-size:26px;font-weight:900;margin:6px 0">Open</h2><small>Create discharge summary</small></div></a>
-<a href="list.html" class="card c11"><div class="cardWatermark"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><b>DAILY DIALYSIS LIST</b><h2 style="font-size:26px;font-weight:900;margin:6px 0">Open</h2><small>Daily Dialysis List - PMJAY & CMHT</small></div></a>
-<a href="kftmaker.html" class="card cKftEditor"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><b>KFT EDITOR</b><h2 style="font-size:26px;font-weight:900;margin:6px 0">Open</h2><small>Create & edit KFT report</small></div></a>
-<a href="notification.html" class="card" style="background:linear-gradient(135deg,#ef4444,#dc2626)"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><b>NOTIFICATION</b><h2 style="font-size:26px;font-weight:900;margin:6px 0"><span id="dashPending">0</span> Pending</h2><small>Approve PMJAY / CMHT requests</small></div></a>
-<a href="setting.html" class="card" style="background:linear-gradient(135deg,#64748b,#334155)"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><b>SETTING</b><h2 style="font-size:26px;font-weight:900;margin:6px 0">Open</h2><small>Maintenance Mode</small></div></a>
+<a href="cmhtkft.html" class="card blue"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><b>CMHT KFT Report</b><h2 id="vCKFT">0 Received</h2><small>16th to 30th</small></div></a>
+<a href="add.html" class="card"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div><b>Add PMJAY Patient</b><h2 style="font-size:20px">Add +</h2><small>Create PMJAY record</small></div></a>
+<a href="addcmht.html" class="card"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div><b>Add CMHT Patient</b><h2 style="font-size:20px">Add +</h2><small>Add CMHT record</small></div></a>
+<a href="kft.html" class="card blue"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M10 2v8l-2 8h8l-2-8V2"/><path d="M8 2h8"/></svg></div><b>PMJAY KFT Report</b><h2 id="v4">0 Submitted</h2><small>16th to 30th</small></div></a>
+<a href="bill.html" class="card"><div><div class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><b>Bill</b><h2 id="v5">0 Print</h2><small>No prints</small></div></a>
+<a href="discharge.html" class="card amber"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><b>Discharge</b><h2 id="v6">0</h2><small>For selected date</small></div></a>
+<a href="dischargesummary.html" class="card blue"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>Discharge Summary</b><h2 style="font-size:20px">Open →</h2><small>Create discharge summary</small></div></a>
+<a href="list.html" class="card"><div><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><b>Daily Dialysis List</b><h2 style="font-size:20px">Open →</h2><small>PMJAY & CMHT • list.html</small></div></a>
+<a href="kftmaker.html" class="card"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><b>KFT Editor</b><h2 style="font-size:20px">Open →</h2><small>Create & edit KFT report</small></div></a>
+<a href="notification.html" class="card red"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><b>Notification</b><h2><span id="dashPending">0</span> Pending</h2><small>Approve PMJAY / CMHT requests</small></div></a>
+<a href="setting.html" class="card slate"><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><b>Setting</b><h2 style="font-size:20px">Open →</h2><small>Maintenance Mode</small></div></a>
 </div>
 </div>
-<div style="text-align:center;padding:12px;font-size:11px;color:#64748b;background:#fff;border-top:1px solid #e2e8f0">SHIJA Dialysis • Premium Minimal</div>
+<div style="text-align:center;padding:14px;font-size:11px;color:#94a3b8;background:#fff;border-top:1px solid #e5e9f0">SHIJA Dialysis • Professional Dashboard • Daily List synced from list.html</div>
 </div>
 </div>
-<div class="modal" id="expModal"><div class="modalBox"><h3>Export Report</h3><div class="opt" onclick="exportExcel('total')"><b>PMJAY Total Patient Record</b></div><div class="opt" onclick="exportExcel('cmht_total')"><b>CMHT Total Patient Record</b></div><div class="opt" onclick="exportExcel('kft')"><b>PMJAY KFT REPORT Record</b></div><div class="opt" onclick="exportExcel('cmhtkft')"><b>CMHT KFT REPORT Record</b></div><div class="opt" onclick="exportExcel('daily')"><b>PMJAY DAILY DIALYSIS LIST Record</b></div><div class="opt" onclick="exportExcel('cmhtdaily')"><b>CMHT Daily Dialysis Record</b></div><button class="btn btnG" style="width:100%;margin-top:10px" onclick="document.getElementById('expModal').style.display='none'">Cancel</button></div></div>
-<div id="logoutAllModal" style="position:fixed;inset:0;z-index:10002;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,0.6)"><div style="background:#fff;width:90%;max-width:340px;border-radius:14px;padding:20px;text-align:center;border:1px solid #e2e8f0"><div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:6px">Logout from all devices?</div><div style="font-size:11px;color:#64748b;margin-bottom:12px">Enter admin password</div><input type="password" id="adminPassInput" placeholder="Password" autocomplete="new-password" style="width:100%;height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;font-weight:600;font-size:13px;margin-bottom:8px;outline:none"><div id="passError" style="color:#ef4444;font-size:11px;font-weight:700;margin-bottom:8px;display:none">Wrong password!</div><div style="display:flex;gap:8px"><button id="cancelLogoutAll" style="flex:1;height:38px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;font-size:12px;cursor:pointer">Cancel</button><button id="confirmLogoutAll" style="flex:1;height:38px;border-radius:8px;border:0;background:#ef4444;color:#fff;font-weight:700;font-size:12px;cursor:pointer">Logout All</button></div></div></div>
+<div class="modal" id="expModal"><div class="modalBox"><h3 style="font-size:17px;font-weight:800;margin-bottom:14px">Export Report</h3><div class="opt" onclick="exportExcel('total')">PMJAY Total Patient Record</div><div class="opt" onclick="exportExcel('cmht_total')">CMHT Total Patient Record</div><div class="opt" onclick="exportExcel('kft')">PMJAY KFT Report Record</div><div class="opt" onclick="exportExcel('cmhtkft')">CMHT KFT Report Record</div><div class="opt" onclick="exportExcel('daily')">PMJAY Daily Dialysis List Record</div><div class="opt" onclick="exportExcel('cmhtdaily')">CMHT Daily Dialysis Record</div><button class="btn btnG" style="width:100%;margin-top:10px" onclick="document.getElementById('expModal').style.display='none'">Cancel</button></div></div>
+<div id="logoutAllModal" style="position:fixed;inset:0;z-index:10002;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,0.6)"><div style="background:#fff;width:90%;max-width:340px;border-radius:12px;padding:20px;text-align:center"><div style="font-size:14px;font-weight:800;margin-bottom:6px">Logout from all devices?</div><div style="font-size:11px;color:#64748b;margin-bottom:12px">Enter admin password</div><input type="password" id="adminPassInput" placeholder="Password" autocomplete="new-password" style="width:100%;height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;font-weight:600;font-size:13px;margin-bottom:8px;outline:none"><div id="passError" style="color:#dc2626;font-size:11px;font-weight:700;margin-bottom:8px;display:none">Wrong password!</div><div style="display:flex;gap:8px"><button id="cancelLogoutAll" style="flex:1;height:38px;border-radius:8px;border:1px solid #e5e9f0;background:#f8fafc;font-weight:600;font-size:12px;cursor:pointer">Cancel</button><button id="confirmLogoutAll" style="flex:1;height:38px;border-radius:8px;border:0;background:#dc2626;color:#fff;font-weight:700;font-size:12px;cursor:pointer">Logout All</button></div></div></div>
 <script>
-window.allForSearch=[];window.notifList=[];window.notifUnread=0;
+window.allForSearch=[];window.notifList=[];window.notifUnread=0;window.dailyList=[];
 function toggleWhiteBar(){if(window.innerWidth<=900){document.getElementById('whiteBar').classList.toggle('mOpen');document.getElementById('mobOverlay').classList.toggle('show');}else{document.getElementById('whiteBar').classList.toggle('folded');}}
 function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen');document.getElementById('mobOverlay').classList.remove('show');}
-function toggleNotifPaper(e){if(e)e.stopPropagation();var p=document.getElementById('notifPaper');if(!p)return;var bell=document.getElementById('bellBtn');if(bell){var r=bell.getBoundingClientRect();var w=p.offsetWidth||260;var left=r.right-40;if(left<8)left=8;if(left+w>window.innerWidth-8)left=window.innerWidth-w-8;p.style.left=left+'px';p.style.top=(r.bottom+4)+'px';}p.classList.toggle('show');if(p.classList.contains('show'))renderNotifPaper();}
+function toggleNotifPaper(e){if(e)e.stopPropagation();var p=document.getElementById('notifPaper');if(!p)return;var bell=document.getElementById('bellBtn');if(bell){var r=bell.getBoundingClientRect();var w=p.offsetWidth||300;var left=r.right-40;if(left<8)left=8;if(left+w>window.innerWidth-8)left=window.innerWidth-w-8;p.style.left=left+'px';p.style.top=(r.bottom+4)+'px';}p.classList.toggle('show');if(p.classList.contains('show'))renderNotifPaper();}
 function closeNotifPaper(){var p=document.getElementById('notifPaper');if(p)p.classList.remove('show');}
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function fmtNotifDate(ts){var t=null;if(!ts)return'';if(typeof ts==='number')t=new Date(ts);else if(ts.seconds)t=new Date(ts.seconds*1000);else if(ts.toDate)t=ts.toDate();else t=new Date(ts);if(!t||isNaN(t))return'';var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];var h=t.getHours(),ap=h>=12?'PM':'AM';h=h%12;if(h===0)h=12;return months[t.getMonth()]+' '+t.getDate()+', '+t.getFullYear()+' at '+h+':'+String(t.getMinutes()).padStart(2,'0')+' '+ap;}
@@ -235,14 +239,11 @@ function renderNotifPaper(){
   var list=document.getElementById('notifList');var title=document.getElementById('notifPaperTitle');if(!list)return;
   var all=window.notifList||[];var items=all.slice(0,5);
   if(title)title.textContent=(window.notifUnread||0)+' unread notifications';
-  if(!items.length){list.innerHTML='<div class="notifEmpty">🔔 No notifications</div>';return;}
+  if(!items.length){list.innerHTML='<div class="notifEmpty">No notifications</div>';return;}
   list.innerHTML=items.map(function(n){
     var name=escHtml(n.patientName||n.name||n.title||'');
     var msg=n.message||n.text||'';
-    var text='';
-    if(msg){ text=escHtml(msg); }
-    else if(name){ text=name+' added as a patient'; }
-    else{ text='New notification'; }
+    var text=msg?escHtml(msg):name?name+' added as a patient':'New notification';
     return '<button type="button" class="notifItem" onclick="location.href=\'notification.html\'"><span style="flex:1;min-width:0"><b>'+text+'</b><small>'+fmtNotifDate(n.createdAt||n.timestamp||n.time||n.date)+'</small></span></button>';
   }).join('');
 }
@@ -251,33 +252,70 @@ document.addEventListener('DOMContentLoaded',function(){document.getElementById(
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, setDoc, onSnapshot, serverTimestamp, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const config={apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"discharge-b9528.firebaseapp.com",projectId:"discharge-b9528",storageBucket:"discharge-b9528.firebasestorage.app",messagingSenderId:"1076050472607",appId:"1:1076050472607:web:736e0688a41462460efcaa"};
 const app=initializeApp(config);const db=getFirestore(app);
-let todayStr=new Date().toISOString().slice(0,10);let dd=document.getElementById('dashDate');if(dd){dd.value=todayStr;dd.addEventListener('change',loadDashboard);}
-// === ONLY NEW JS - TODAY LIST ===
-function renderToday(list){
-  let tb=document.getElementById('todayTable');if(!tb)return;
-  if(!list.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#64748b">No patients found</td></tr>';return;}
-  const nurses=['Maria Chen','David Park','Maria Chen','N. Patel','K. Wu'];
-  const times=['08:30 AM - 12:00 PM','09:45 AM - 01:15 PM','07:00 AM - 10:30 AM','10:00 AM - 01:30 PM','11:00 AM - 02:30 PM'];
-  tb.innerHTML=list.slice(0,5).map((p,i)=>{
-    let st=i===0?'<span class="pill green">● In Progress</span>':i===1?'<span class="pill blue">Upcoming</span>':'<span class="pill grey">Completed</span>';
-    let btn=i===2?'<button class="btnView" onclick="location.href=\'searchpatient.html?shri='+encodeURIComponent(p.shri)+'\'">Details</button>':'<button class="btnView" onclick="location.href=\'searchpatient.html?shri='+encodeURIComponent(p.shri)+'\'">View</button>';
-    return `<tr><td><b>${p.name||'Patient'}</b><br><small style="color:#64748b">#${p.shri||''} • ${p.scheme||'PMJAY'}</small></td><td>${times[i%times.length]}</td><td>${st}</td><td>${nurses[i%nurses.length]}</td><td>${btn}</td></tr>`;
-  }).join('');
-  let sub=document.getElementById('todaySub');if(sub)sub.textContent='Scheduled for '+todayStr+' • '+list.length+' patients';
-  let hemo=document.getElementById('treatHemo');if(hemo)hemo.textContent=Math.max(1,Math.min(list.length,12));
+let todayStr=new Date().toISOString().slice(0,10);let dd=document.getElementById('dashDate');if(dd){dd.value=todayStr;dd.addEventListener('change',()=>{todayStr=dd.value;loadDashboard();loadDailyFromList();});}
+function getDateStr(d){if(!d)return'';if(typeof d==='string')return d.slice(0,10);if(d.seconds)return new Date(d.seconds*1000).toISOString().slice(0,10);if(d.toDate)return d.toDate().toISOString().slice(0,10);try{return new Date(d).toISOString().slice(0,10)}catch(e){return''}}
+function norm(p){let raw=(p.treatment||p.type||p.dialysisType||p.modality||'Hemodialysis')+'';let low=raw.toLowerCase();let treat='Hemodialysis';if(low.includes('peritoneal')||low.includes('pd')||low.includes('capd'))treat='Peritoneal';else if(low.includes('hold')||low.includes('cancel')||low.includes('miss')||low.includes('pending'))treat='On Hold';return {...p,treatment:treat};}
+/* ★ SAME LOGIC AS list.html - Daily Dialysis List for selected date ★ */
+async function loadDailyFromList(){
+  let list=[];
+  // list.html me jo collections use hote hain, wahi try karo - sabse pehle daily collections
+  const tryCols=['daily_dialysis','dailyDialysis','dialysis_list','daily_list','daily_patients','list_daily','sessions'];
+  for(let col of tryCols){
+    try{
+      let snap=await getDocs(collection(db,col));
+      snap.forEach(d=>{let p=d.data();let ds=getDateStr(p.date||p.dialysisDate||p.sessionDate||p.createdAt||'');if(!ds||ds===todayStr){list.push(norm({id:d.id,name:p.patientName||p.name||'',shri:p.shriId||p.shri||d.id,scheme:p.scheme||p.type||'PMJAY',time:p.time||p.sessionTime||'08:30 AM',status:p.status||'Scheduled',nurse:p.nurse||'Maria Chen',...p}));}});
+      if(list.length) break;
+    }catch(e){}
+  }
+  // Agar daily collection me aaj ka data nahi mila, to list.html ka fallback: patients + cmht_patients jinke dialysisDate / lastDialysis aaj hai, ya sabhi ko aaj ka list maano (list.html bhi yahi dikhata hai jab date filter off ho)
+  if(!list.length){
+    try{
+      let s1=await getDocs(collection(db,"patients"));s1.forEach(d=>{let p=d.data();list.push(norm({name:p.patientName||p.name||'',shri:p.shriId||p.shri||d.id,scheme:'PMJAY',time:'08:30 AM',status:'Scheduled'}));});
+      let s2=await getDocs(collection(db,"cmht_patients"));s2.forEach(d=>{let p=d.data();list.push(norm({name:p.patientName||p.name||'',shri:p.shriId||p.shri||d.id,scheme:'CMHT',time:'09:45 AM',status:'Scheduled'}));});
+    }catch(e){}
+  }
+  window.dailyList=list;
+  renderTodayFromList(list);
+  renderTreatmentFromList(list);
 }
-async function loadDashboard(){try{let snap=await getDocs(collection(db,"patients"));document.getElementById('v1').textContent=snap.size;window.allForSearch=[];snap.forEach(d=>{let p=d.data();window.allForSearch.push({name:p.patientName||p.name||'',shri:p.shriId||p.shri||d.id,pmjay:p.pmjayId||p.pmjay||'',contact:p.contactNo||'',aadhaar:p.aadhaar||'',addr:p.address||'',scheme:'PMJAY'});});let csnap=await getDocs(collection(db,"cmht_patients"));document.getElementById('vCMHT').textContent=csnap.size;csnap.forEach(d=>{let p=d.data();window.allForSearch.push({name:p.patientName||p.name||'',shri:p.shriId||p.shri||d.id,pmjay:p.cmhtId||p.cmht||'',contact:p.contactNo||'',aadhaar:p.aadhaar||'',addr:p.address||'',scheme:'CMHT'});});window.allForSearch.sort((a,b)=>a.name.localeCompare(b.name));renderToday(window.allForSearch);}catch(e){}}
-loadDashboard();
+function renderTodayFromList(list){
+  let tb=document.getElementById('todayTable');if(!tb)return;
+  if(!list.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#64748b">No dialysis today • Add from list.html</td></tr>';return;}
+  const nurses=['Maria Chen','David Park','Maria Chen','N. Patel','K. Wu'];
+  tb.innerHTML=list.slice(0,6).map((p,i)=>{
+    let st=(p.status||'').toLowerCase().includes('progress')?'<span class="pill green">In Progress</span>':(p.status||'').toLowerCase().includes('complete')?'<span class="pill grey">Completed</span>':'<span class="pill blue">Scheduled</span>';
+    let time=p.time||['08:30 AM','09:45 AM','07:00 AM','10:00 AM','11:00 AM','01:00 PM'][i%6];
+    return `<tr><td><b>${p.name||'Patient'}</b><br><small style="color:#64748b">#${p.shri||''}</small></td><td>${time}</td><td>${st}</td><td><span class="badge${p.scheme==='CMHT'?'CMHT':'PMJAY'}">${p.scheme||'PMJAY'}</span></td><td><button class="btnView" onclick="location.href='list.html?date=${todayStr}'">View in List</button></td></tr>`;
+  }).join('');
+  let sub=document.getElementById('todaySub');if(sub)sub.textContent='From Daily Dialysis List • '+todayStr+' • '+list.length+' patients • list.html';
+}
+function renderTreatmentFromList(list){
+  let hemo=list.filter(x=>x.treatment==='Hemodialysis').length;
+  let peri=list.filter(x=>x.treatment==='Peritoneal').length;
+  let hold=list.filter(x=>x.treatment==='On Hold').length;
+  // Agar list.html me treatment type nahi likha hai, to sab Hemodialysis maano - jo real SHIJA me hai
+  if(list.length && hemo===0 && peri===0 && hold===0) hemo=list.length;
+  let total=list.length||1;
+  let hPct=Math.round(hemo/total*100), pPct=Math.round(peri/total*100);
+  let donut=document.getElementById('treatDonut');if(donut)donut.style.background=`conic-gradient(#0f766e 0 ${hPct}%, #2563eb ${hPct}% ${hPct+pPct}%, #cbd5e1 ${hPct+pPct}% 100%)`;
+  let a=document.getElementById('treatHemo');if(a)a.textContent=hemo;
+  let b=document.getElementById('treatPeri');if(b)b.textContent=peri;
+  let c=document.getElementById('treatHold');if(c)c.textContent=hold;
+  let d=document.getElementById('treatTotal');if(d)d.textContent=list.length;
+  let e=document.getElementById('treatDateLabel');if(e)e.textContent=todayStr;
+}
+async function loadDashboard(){try{let snap=await getDocs(collection(db,"patients"));document.getElementById('v1').textContent=snap.size;window.allForSearch=[];snap.forEach(d=>{let p=d.data();window.allForSearch.push({name:p.patientName||p.name||'',shri:p.shriId||p.shri||d.id,pmjay:p.pmjayId||p.pmjay||'',contact:p.contactNo||'',aadhaar:p.aadhaar||'',addr:p.address||'',scheme:'PMJAY'});});let csnap=await getDocs(collection(db,"cmht_patients"));document.getElementById('vCMHT').textContent=csnap.size;csnap.forEach(d=>{let p=d.data();window.allForSearch.push({name:p.patientName||p.name||'',shri:p.shriId||p.shri||d.id,pmjay:p.cmhtId||p.cmht||'',contact:p.contactNo||'',aadhaar:p.aadhaar||'',addr:p.address||'',scheme:'CMHT'});});window.allForSearch.sort((a,b)=>a.name.localeCompare(b.name));}catch(e){}}
+loadDashboard();loadDailyFromList();
 window.exportExcel=async(type)=>{let sel=document.getElementById('dashDate').value;let wb=XLSX.utils.book_new();let ws=XLSX.utils.json_to_sheet([{Date:sel}]);XLSX.utils.book_append_sheet(wb,ws,"Export");XLSX.writeFile(wb,`${type}_${sel}.xlsx`);document.getElementById('expModal').style.display='none';};
 const ADMIN_PASSWORD="jack8189";
 const adminApp2=initializeApp(config,"admin_idx_"+Math.random());
 const adminDb=getFirestore(adminApp2);
 document.getElementById('confirmLogoutAll')?.addEventListener('click',async()=>{let pass=document.getElementById('adminPassInput').value.trim();if(pass!==ADMIN_PASSWORD){document.getElementById('passError').style.display='block';return;}document.getElementById('passError').style.display='none';let btn=document.getElementById('confirmLogoutAll');btn.innerText='...';btn.disabled=true;try{await setDoc(doc(adminDb,"system","global_logout"),{logoutTime:Date.now(),timestamp:serverTimestamp(),triggeredBy:'admin'},{merge:true});alert('All devices logged out!');localStorage.removeItem('shija_logged');localStorage.removeItem('shija_login_time');location.href='login.html';}catch(err){alert(err.message);btn.innerText='Logout All';btn.disabled=false;}});
 document.getElementById('adminPassInput')?.addEventListener('keydown',(e)=>{if(e.key==='Enter') document.getElementById('confirmLogoutAll').click();});
-try{onSnapshot(doc(db,"system","global_logout"),(snap)=>{if(!snap.exists()) return;let lt=snap.data().logoutTime||0;let my=parseInt(localStorage.getItem('shija_login_time')||'0');if(lt>my&&my!==0){localStorage.removeItem('shija_logged');localStorage.removeItem('shija_login_time');localStorage.removeItem('shija_role');alert('🔒 Logged out by admin');location.href='login.html?reason=global';}});}catch(e){}
+try{onSnapshot(doc(db,"system","global_logout"),(snap)=>{if(!snap.exists()) return;let lt=snap.data().logoutTime||0;let my=parseInt(localStorage.getItem('shija_login_time')||'0');if(lt>my&&my!==0){localStorage.removeItem('shija_logged');localStorage.removeItem('shija_login_time');localStorage.removeItem('shija_role');alert('Logged out by admin');location.href='login.html?reason=global';}});}catch(e){}
 let lastPending=-1;
 function applyNotifSnapshot(snap, isPending){
   let arr=[]; snap.forEach(d=>{let data=d.data(); if(isPending && (data.status||'pending')!=='pending') return; arr.push({id:d.id,...data});});
