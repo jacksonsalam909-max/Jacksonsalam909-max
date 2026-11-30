@@ -302,32 +302,43 @@ let patients=[];let currentPage=1;let pageSize=12;let selDate='1';let firebaseSt
 let openSlideId=null;let photoCache={};let photoLoading={};let fullPhotoCache={};
 function cleanKey(k){return String(k||'').replace(/[^a-zA-Z0-9]/g,'_');}
 function escAttr(s){return String(s||'').replace(/"/g,'&quot;');}
-// ★ FAST: List me sirf THUMB - 1 doc, NO chunks ★
+// ★ LOCAL CACHE - 2nd time se Firebase se nahi, phone se turant ★
+function getCachedThumb(shri){ try{ let v=localStorage.getItem('thumb_'+shri); if(v && v.length>100) return v; }catch(e){} return ''; }
+function setCachedThumb(shri, src){ try{ if(src && src.length<90000) localStorage.setItem('thumb_'+shri, src); }catch(e){} }
+function makeThumb(full, cb){
+  try{
+    let img=new Image(); img.onload=()=>{ let c=document.createElement('canvas'); let s=96; c.width=s; c.height=s; let ctx=c.getContext('2d'); let w=img.width,h=img.height; let m=Math.min(w,h); let sx=(w-m)/2, sy=(h-m)/2; ctx.drawImage(img,sx,sy,m,m,0,0,s,s); cb(c.toDataURL('image/jpeg',0.6)); }; img.onerror=()=>cb(''); img.src=full;
+  }catch(e){ cb(''); }
+}
 async function getThumbFor(p){
   if(photoCache[p.shriId]) return photoCache[p.shriId];
-  if(p.photo){ photoCache[p.shriId]=p.photo; return p.photo; }
+  let cached=getCachedThumb(p.shriId); if(cached){ photoCache[p.shriId]=cached; return cached; }
+  if(p.photo){ let t=p.photo; photoCache[p.shriId]=t; setCachedThumb(p.shriId,t); return t; }
   try{
     let c=cleanKey(p.shriId||p.patientName||'');
     let snap=await getDoc(doc(db,"patient_photos",c+"_photo"));
     if(snap.exists()){
       let d=snap.data();
-      if(d.thumb){ photoCache[p.shriId]=d.thumb; return d.thumb; }
-      if(d.full && d.full.length<200000){ photoCache[p.shriId]=d.full; return d.full; }
+      // agar thumb chhota hai to wahi use karo
+      if(d.thumb && d.thumb.length<90000){ photoCache[p.shriId]=d.thumb; setCachedThumb(p.shriId,d.thumb); return d.thumb; }
+      // agar thumb bada hai / nahi hai, to full se chhota thumb banao
+      if(d.full && d.full.length>100){
+        return await new Promise(res=>{ makeThumb(d.full,(t)=>{ if(t){ photoCache[p.shriId]=t; setCachedThumb(p.shriId,t); } res(t); }); });
+      }
     }
+    // LAST RESORT: chunks se full lao, thumb banao, cache karo - sirf pehli baar slow
+    let csnap=await getDocs(collection(db,"patient_photos",c+"_photo","chunks"));
+    if(!csnap.empty){ let arr=[]; csnap.forEach(d=>arr.push(d.data())); arr.sort((a,b)=>a.index-b.index); let full=arr.map(a=>a.data).join(''); if(full){ fullPhotoCache[p.shriId]=full; return await new Promise(res=>{ makeThumb(full,(t)=>{ if(t){ photoCache[p.shriId]=t; setCachedThumb(p.shriId,t); } res(t); }); }); } }
   }catch(e){}
   return '';
 }
-// ★ FULL photo sirf popup click pe - chunks tabhi load honge ★
 async function getFullFor(p){
   if(fullPhotoCache[p.shriId]) return fullPhotoCache[p.shriId];
   if(p.photo){ fullPhotoCache[p.shriId]=p.photo; return p.photo; }
   try{
     let c=cleanKey(p.shriId||p.patientName||'');
     let snap=await getDoc(doc(db,"patient_photos",c+"_photo"));
-    if(snap.exists()){
-      let d=snap.data();
-      if(d.full && d.full.length>100) { fullPhotoCache[p.shriId]=d.full; return d.full; }
-    }
+    if(snap.exists()){ let d=snap.data(); if(d.full && d.full.length>100){ fullPhotoCache[p.shriId]=d.full; return d.full; } }
     let csnap=await getDocs(collection(db,"patient_photos",c+"_photo","chunks"));
     if(!csnap.empty){ let arr=[]; csnap.forEach(d=>arr.push(d.data())); arr.sort((a,b)=>a.index-b.index); let full=arr.map(a=>a.data).join(''); if(full){ fullPhotoCache[p.shriId]=full; return full; } }
     if(photoCache[p.shriId]) return photoCache[p.shriId];
@@ -338,28 +349,24 @@ window.openPhotoPopup=async(name,shri,src)=>{
   document.getElementById('photoName').textContent=name||'';
   document.getElementById('photoShri').textContent='SHRI: '+(shri||'');
   let img=document.getElementById('photoView');let av=document.getElementById('photoViewAvatar');
-  // pehle thumb turant dikhao, full background me aayegi
   if(src){ img.style.display='block'; av.style.display='none'; img.src=src; }
   else { img.style.display='none'; av.style.display='grid'; av.textContent=(name||'S').trim().charAt(0).toUpperCase(); }
   document.getElementById('photoModal').classList.add('show');
-  // full photo ab load karo
   let p=patients.find(x=>x.shriId===shri);
-  if(p){
-    let full=await getFullFor(p);
-    if(full && document.getElementById('photoModal').classList.contains('show')){ img.style.display='block'; av.style.display='none'; img.src=full; }
-  }
+  if(p){ let full=await getFullFor(p); if(full && document.getElementById('photoModal').classList.contains('show')){ img.style.display='block'; av.style.display='none'; img.src=full; } }
 };
 function updatePhotoInDOM(shri, src){
   if(!src) return;
-  document.querySelectorAll(`[data-photo-shri="${CSS.escape(shri)}"]`).forEach(el=>{
-    if(el.tagName==='IMG'){ el.src=src; el.style.display='block'; }
-  });
+  document.querySelectorAll(`[data-photo-shri="${CSS.escape(shri)}"]`).forEach(el=>{ if(el.tagName==='IMG'){ el.src=src; el.style.display='block'; } });
 }
 async function loadMasterPatients(){
   try{
     const snap = await getDocs(collection(db,"patients"));
     let fbPatients=[];snap.forEach(d=>{let p=d.data();if(p.deleted) return;fbPatients.push({patientName:p.patientName||p.name||'',shriId:p.shriId||p.shri||'',pmjayId:p.pmjayId||p.PMJAY||'',contactNo:p.contactNo||p.contact||'',address:p.address||'',photo:p.photo||p.photoUrl||p.photoURL||p.image||p.imageUrl||p.profilePic||p.profilePhoto||p.avatar||p.avatarUrl||''});});
-    fbPatients.sort((a,b)=>(a.patientName||'').localeCompare(b.patientName||''));patients=fbPatients;loadFromFirebase();
+    fbPatients.sort((a,b)=>(a.patientName||'').localeCompare(b.patientName||''));patients=fbPatients;
+    // ★ PRELOAD: pehle page ke thumb pehle se cache me bhar do ★
+    fbPatients.slice(0,12).forEach(p=>{ let c=getCachedThumb(p.shriId); if(c) photoCache[p.shriId]=c; });
+    loadFromFirebase();
   }catch(e){ console.error(e); }
 }
 function getFiltered(){
@@ -371,14 +378,14 @@ function getFiltered(){
 function escQ(s){return String(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');}
 function photoHtml(p){
   let initial=(p.patientName||'S').trim().charAt(0).toUpperCase();
-  let src=photoCache[p.shriId]||p.photo||'';
-  if(src){ return `<img src="${src}" class="pPhoto" data-photo-shri="${escAttr(p.shriId)}" alt="" loading="lazy" decoding="async" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','${src}')" onerror="this.style.display='none'">`; }
+  let src=photoCache[p.shriId]||p.photo||getCachedThumb(p.shriId)||'';
+  if(src){ photoCache[p.shriId]=src; return `<img src="${src}" class="pPhoto" data-photo-shri="${escAttr(p.shriId)}" alt="" loading="eager" decoding="async" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','${src}')" onerror="this.style.display='none'">`; }
   return `<span class="pAvatar" data-photo-shri="${escAttr(p.shriId)}" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','')">${initial}</span>`;
 }
 function gridPhotoHtml(p){
   let initial=(p.patientName||'S').trim().charAt(0).toUpperCase();
-  let src=photoCache[p.shriId]||p.photo||'';
-  if(src){ return `<img src="${src}" class="gridPhoto" data-photo-shri="${escAttr(p.shriId)}" alt="" loading="lazy" decoding="async" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','${src}')" onerror="this.style.display='none'">`; }
+  let src=photoCache[p.shriId]||p.photo||getCachedThumb(p.shriId)||'';
+  if(src){ photoCache[p.shriId]=src; return `<img src="${src}" class="gridPhoto" data-photo-shri="${escAttr(p.shriId)}" alt="" loading="eager" decoding="async" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','${src}')" onerror="this.style.display='none'">`; }
   return `<span class="gridAvatar" data-photo-shri="${escAttr(p.shriId)}" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','')">${initial}</span>`;
 }
 function renderPageBtns(total, totalPages){
@@ -422,12 +429,10 @@ window.confirmNo=()=>{ closeAllSlides(); };
 async function renderTable(){
  let filtered=getFiltered();let totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));if(currentPage>totalPages)currentPage=totalPages;
  let pageItems=filtered.slice((currentPage-1)*pageSize,currentPage*pageSize);let startIndex=(currentPage-1)*pageSize;
- for(let p of pageItems){
-   if(!photoCache[p.shriId] && !p.photo && !photoLoading[p.shriId]){
-     photoLoading[p.shriId]=true;
-     getThumbFor(p).then((src)=>{ photoLoading[p.shriId]=false; if(src) updatePhotoInDOM(p.shriId, src); });
-   }
- }
+ // ★ PARALLEL: 12 photo ek saath, ek-ek karke nahi ★
+ let toLoad=pageItems.filter(p=>!photoCache[p.shriId] && !p.photo && !photoLoading[p.shriId] && !getCachedThumb(p.shriId));
+ toLoad.forEach(p=>{ photoLoading[p.shriId]=true; });
+ Promise.all(toLoad.map(p=>getThumbFor(p).then(src=>{ photoLoading[p.shriId]=false; if(src) updatePhotoInDOM(p.shriId, src); }).catch(()=>{ photoLoading[p.shriId]=false; })));
  let y=document.getElementById('yearSel').value,m=document.getElementById('monthSel').value;
  let dateKey=`${y}-${String(parseInt(m)+1).padStart(2,'0')}-${selDate}`;
  let html='<tr><th>SL No</th><th>Patient Name</th><th>SHRI ID</th><th>Contact</th><th>Photo</th><th>KFT Status</th><th>Date</th></tr>';
