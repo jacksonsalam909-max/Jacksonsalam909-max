@@ -56,13 +56,13 @@ select::-ms-expand{display:none!important}
 .btnViewIcon:hover{background:#e2e8f0}
 .btnViewIcon.active{background:#64748b!important;border-color:#64748b!important}
 .btnViewIcon.active svg{stroke:#fff!important}
-.btnViewIcon:active{background:#94a3b8!important;transform:scale(.94)}
+.btnViewIcon:active{background:#94a3b8!important}
 .tableWrap{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;overflow:hidden;margin-top:12px;position:relative;min-height:420px}
 table{width:100%;border-collapse:collapse;min-width:100%;position:relative;z-index:2;table-layout:auto}
 th{padding:14px 10px;font-size:11px;color:#64748b;background:#f8fafc;text-align:left;font-weight:800;text-transform:uppercase;white-space:nowrap}
 td{padding:12px 10px;font-size:12px;border-bottom:1px solid #f1f5f9;white-space:nowrap;vertical-align:middle;position:relative}
-.sl{background:#f3e8ff;width:32px;height:24px;display:grid;place-items:center;border-radius:6px;font-weight:800;color:#6b21a8;font-size:12px;transition:.22s}
-.shri{background:#8b5cf6;color:#fff;padding:4px 8px;border-radius:6px;font-weight:700;font-size:11px;white-space:nowrap;display:inline-block;transition:.22s}
+.sl{background:#f3e8ff;width:32px;height:24px;display:grid;place-items:center;border-radius:6px;font-weight:800;color:#6b21a8;font-size:12px}
+.shri{background:#8b5cf6;color:#fff;padding:4px 8px;border-radius:6px;font-weight:700;font-size:11px;white-space:nowrap;display:inline-block}
 .pPhoto{width:38px;height:38px;border-radius:50%;object-fit:cover;display:block;border:2px solid #f9a8d4;background:#fdf2f8;flex-shrink:0;cursor:pointer}
 .pPhoto:hover{border-color:#ec4899}
 .pAvatar{width:38px;height:38px;border-radius:50%;background:#ec4899;color:#fff;display:grid;place-items:center;font-weight:900;font-size:14px;flex-shrink:0;border:2px solid #f9a8d4;cursor:pointer}
@@ -80,7 +80,6 @@ td{padding:12px 10px;font-size:12px;border-bottom:1px solid #f1f5f9;white-space:
 #tbl tbody tr{position:relative}
 #tbl tbody tr:hover td{background:#f3f0ff!important}
 #tbl tbody tr:hover .sl{background:#8b5cf6;color:#fff}
-#tbl tbody tr:hover .shri{transform:scale(1.05)}
 .rowPop{display:none!important}
 .gridWrap{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:12px;position:relative;min-height:520px;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:12px;align-items:start;align-content:start;grid-auto-rows:min-content}
 .whiteBar.folded ~ .mainWrap .gridWrap{grid-template-columns:repeat(5,1fr);gap:12px}
@@ -280,7 +279,6 @@ window.setView=(mode)=>{
  if(mode==='grid'){ let sel=document.getElementById('pageSizeSel'); if(sel.value!=='12'){ sel.value='12'; pageSize=12; currentPage=1; } }
  renderNow();
 };
-window.openPhotoPopup=(name,shri,src)=>{document.getElementById('photoName').textContent=name||'';document.getElementById('photoShri').textContent='SHRI: '+(shri||'');let img=document.getElementById('photoView');let av=document.getElementById('photoViewAvatar');if(src){img.style.display='block';av.style.display='none';img.src=src;}else{img.style.display='none';av.style.display='grid';av.textContent=(name||'S').trim().charAt(0).toUpperCase();}document.getElementById('photoModal').classList.add('show');};
 window.closePhoto=()=>{document.getElementById('photoModal').classList.remove('show');};
 document.addEventListener('keydown',(e)=>{if(e.key==='Escape') closePhoto();});
 </script>
@@ -295,43 +293,73 @@ for(let y=2024;y<=2030;y++){let o=document.createElement('option');o.value=y;o.t
 let monthSel=document.getElementById('monthSel');monthSel.value=new Date().toISOString().slice(5,7);
 function getDateKey(){return `${yearSel.value}-${monthSel.value}-${document.getElementById('daySel').value}`;}
 let statusMap={};
-let openSlideId=null;let photoCache={};let photoLoading={};
+let openSlideId=null;let photoCache={};let photoLoading={};let fullPhotoCache={};
 function cleanKey(k){return String(k||'').replace(/[^a-zA-Z0-9]/g,'_');}
 function escAttr(s){return String(s||'').replace(/"/g,'&quot;');}
-async function getPhotoFor(p){
+function getCachedThumb(shri){ try{ let v=localStorage.getItem('thumb_'+shri); if(v && v.length>100) return v; }catch(e){} return ''; }
+function setCachedThumb(shri, src){ try{ if(src && src.length<90000) localStorage.setItem('thumb_'+shri, src); }catch(e){} }
+function makeThumb(full, cb){
+  try{
+    let img=new Image(); img.onload=()=>{ let c=document.createElement('canvas'); let s=96; c.width=s; c.height=s; let ctx=c.getContext('2d'); let w=img.width,h=img.height; let m=Math.min(w,h); let sx=(w-m)/2, sy=(h-m)/2; ctx.drawImage(img,sx,sy,m,m,0,0,s,s); cb(c.toDataURL('image/jpeg',0.6)); }; img.onerror=()=>cb(''); img.src=full;
+  }catch(e){ cb(''); }
+}
+async function getThumbFor(p){
   if(photoCache[p.shri]) return photoCache[p.shri];
-  if(p.photo){photoCache[p.shri]=p.photo;return p.photo;}
+  let cached=getCachedThumb(p.shri); if(cached){ photoCache[p.shri]=cached; return cached; }
+  if(p.photo){ photoCache[p.shri]=p.photo; setCachedThumb(p.shri,p.photo); return p.photo; }
   try{
     let c=cleanKey(p.shri||p.name||'');
     let snap=await getDoc(doc(db,"patient_photos",c+"_photo"));
-    if(snap.exists() && snap.data().thumb){photoCache[p.shri]=snap.data().thumb;return snap.data().thumb;}
+    if(snap.exists()){
+      let d=snap.data();
+      if(d.thumb && d.thumb.length<90000){ photoCache[p.shri]=d.thumb; setCachedThumb(p.shri,d.thumb); return d.thumb; }
+      if(d.full && d.full.length>100){ return await new Promise(res=>{ makeThumb(d.full,(t)=>{ if(t){ photoCache[p.shri]=t; setCachedThumb(p.shri,t); } res(t); }); }); }
+    }
     let csnap=await getDocs(collection(db,"patient_photos",c+"_photo","chunks"));
-    if(!csnap.empty){let arr=[];csnap.forEach(d=>arr.push(d.data()));arr.sort((a,b)=>a.index-b.index);let full=arr.map(a=>a.data).join('');if(full){photoCache[p.shri]=full;return full;}}
+    if(!csnap.empty){ let arr=[]; csnap.forEach(d=>arr.push(d.data())); arr.sort((a,b)=>a.index-b.index); let full=arr.map(a=>a.data).join(''); if(full){ fullPhotoCache[p.shri]=full; return await new Promise(res=>{ makeThumb(full,(t)=>{ if(t){ photoCache[p.shri]=t; setCachedThumb(p.shri,t); } res(t); }); }); } }
   }catch(e){}
   return '';
 }
-// ★ FLICKER FIX: photo aane pe table dobara mat banao, sirf us photo ko update karo ★
+async function getFullFor(p){
+  if(fullPhotoCache[p.shri]) return fullPhotoCache[p.shri];
+  if(p.photo){ fullPhotoCache[p.shri]=p.photo; return p.photo; }
+  try{
+    let c=cleanKey(p.shri||p.name||'');
+    let snap=await getDoc(doc(db,"patient_photos",c+"_photo"));
+    if(snap.exists()){ let d=snap.data(); if(d.full && d.full.length>100){ fullPhotoCache[p.shri]=d.full; return d.full; } }
+    let csnap=await getDocs(collection(db,"patient_photos",c+"_photo","chunks"));
+    if(!csnap.empty){ let arr=[]; csnap.forEach(d=>arr.push(d.data())); arr.sort((a,b)=>a.index-b.index); let full=arr.map(a=>a.data).join(''); if(full){ fullPhotoCache[p.shri]=full; return full; } }
+    if(photoCache[p.shri]) return photoCache[p.shri];
+  }catch(e){}
+  return photoCache[p.shri]||'';
+}
+window.openPhotoPopup=async(name,shri,src)=>{
+  document.getElementById('photoName').textContent=name||'';
+  document.getElementById('photoShri').textContent='SHRI: '+(shri||'');
+  let img=document.getElementById('photoView');let av=document.getElementById('photoViewAvatar');
+  if(src){ img.style.display='block'; av.style.display='none'; img.src=src; }
+  else { img.style.display='none'; av.style.display='grid'; av.textContent=(name||'S').trim().charAt(0).toUpperCase(); }
+  document.getElementById('photoModal').classList.add('show');
+  let p=allCMHT.find(x=>x.shri===shri);
+  if(p){ let full=await getFullFor(p); if(full && document.getElementById('photoModal').classList.contains('show')){ img.style.display='block'; av.style.display='none'; img.src=full; } }
+};
 function updatePhotoInDOM(shri, src){
   if(!src) return;
-  document.querySelectorAll(`[data-photo-shri="${CSS.escape(shri)}"]`).forEach(el=>{
-    if(el.tagName==='IMG'){ el.src=src; el.style.display='block'; let av=el.nextElementSibling; if(av && av.classList.contains('pAvatar')) av.style.display='none'; if(av && av.classList.contains('gridAvatar')) av.style.display='none'; }
-  });
-  // avatar wale placeholder ko photo me badlo - avatar ke parent me img inject nahi karte, sirf cache rakho, agle render me photo aayegi
+  document.querySelectorAll(`[data-photo-shri="${CSS.escape(shri)}"]`).forEach(el=>{ if(el.tagName==='IMG'){ el.src=src; el.style.display='block'; } });
 }
-async function init(){const snap=await getDocs(collection(db,"cmht_patients"));allCMHT=[];snap.forEach(d=>{let c=d.data();allCMHT.push({key:d.id,name:c.patientName||c.name||'',shri:c.shriId||c.shri||d.id,cmht:c.cmhtId||c.cmht||'',contact:c.contactNo||c.contact||'',address:c.address||'',photo:c.photo||c.photoUrl||c.photoURL||c.image||c.profilePic||''});});loadKFT();}
+async function init(){const snap=await getDocs(collection(db,"cmht_patients"));allCMHT=[];snap.forEach(d=>{let c=d.data();allCMHT.push({key:d.id,name:c.patientName||c.name||'',shri:c.shriId||c.shri||d.id,cmht:c.cmhtId||c.cmht||'',contact:c.contactNo||c.contact||'',address:c.address||'',photo:c.photo||c.photoUrl||c.photoURL||c.image||c.profilePic||''});}); allCMHT.slice(0,12).forEach(p=>{ let c=getCachedThumb(p.shri); if(c) photoCache[p.shri]=c; }); loadKFT();}
 function getFiltered(){let searchQ=document.getElementById('searchAdded').value.toLowerCase().trim(); if(searchQ.includes('admin')){ document.getElementById('searchAdded').value=''; searchQ=''; } return allCMHT.filter(p=>{if(!searchQ) return true;return (p.name||'').toLowerCase().includes(searchQ) || (p.shri||'').toLowerCase().includes(searchQ) || (p.contact||'').toLowerCase().includes(searchQ) || (p.cmht||'').toLowerCase().includes(searchQ);});}
 function escQ(s){return String(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');}
 function photoHtml(p){
   let initial=(p.name||'S').trim().charAt(0).toUpperCase();
-  let src=photoCache[p.shri]||p.photo||'';
-  let onclick=`openPhotoPopup('${escQ(p.name)}','${escQ(p.shri)}','${src}')`;
-  if(src){return `<img src="${src}" class="pPhoto" data-photo-shri="${escAttr(p.shri)}" alt="" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.name)}','${escQ(p.shri)}','${photoCache[p.shri]||p.photo||''}')" onerror="this.style.display='none'">`;}
+  let src=photoCache[p.shri]||p.photo||getCachedThumb(p.shri)||'';
+  if(src){ photoCache[p.shri]=src; return `<img src="${src}" class="pPhoto" data-photo-shri="${escAttr(p.shri)}" alt="" loading="eager" decoding="async" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.name)}','${escQ(p.shri)}','${src}')" onerror="this.style.display='none'">`; }
   return `<span class="pAvatar" data-photo-shri="${escAttr(p.shri)}" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.name)}','${escQ(p.shri)}','')">${initial}</span>`;
 }
 function gridPhotoHtml(p){
   let initial=(p.name||'S').trim().charAt(0).toUpperCase();
-  let src=photoCache[p.shri]||p.photo||'';
-  if(src){return `<img src="${src}" class="gridPhoto" data-photo-shri="${escAttr(p.shri)}" alt="" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.name)}','${escQ(p.shri)}','${src}')" onerror="this.style.display='none'">`;}
+  let src=photoCache[p.shri]||p.photo||getCachedThumb(p.shri)||'';
+  if(src){ photoCache[p.shri]=src; return `<img src="${src}" class="gridPhoto" data-photo-shri="${escAttr(p.shri)}" alt="" loading="eager" decoding="async" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.name)}','${escQ(p.shri)}','${src}')" onerror="this.style.display='none'">`; }
   return `<span class="gridAvatar" data-photo-shri="${escAttr(p.shri)}" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.name)}','${escQ(p.shri)}','')">${initial}</span>`;
 }
 function renderPageBtns(total,totalPages){let wrap=document.getElementById('pageBtns');let info=document.getElementById('pageInfo');if(totalPages<=1){wrap.innerHTML='';info.textContent=total>0?`Showing 1 - ${total}`:'';return;}let start=(currentPage-1)*pageSize+1;let end=Math.min(currentPage*pageSize,total);info.textContent=`${start}-${end} of ${total} | Page ${currentPage}/${totalPages}`;let html=`<button onclick="goToPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹ Prev</button>`;let s=Math.max(1,currentPage-2);let e=Math.min(totalPages,s+4);if(e-s<4)s=Math.max(1,e-4);for(let i=s;i<=e;i++){html+=`<button onclick="goToPage(${i})" class="${i===currentPage?'active':''}">${i}</button>`;}html+=`<button onclick="goToPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>Next ›</button>`;wrap.innerHTML=html;}
@@ -375,13 +403,9 @@ function renderNow(){
  if(currentPage>totalPages) currentPage=totalPages;
  let pageItems=filtered.slice((currentPage-1)*pageSize,currentPage*pageSize);
  let startIndex=(currentPage-1)*pageSize;
- // ★ NO RE-RENDER ON PHOTO LOAD - sirf background me photo lao, DOM update karo ★
- for(let p of pageItems){
-   if(!photoCache[p.shri] && !p.photo && !photoLoading[p.shri]){
-     photoLoading[p.shri]=true;
-     getPhotoFor(p).then((src)=>{ photoLoading[p.shri]=false; if(src){ updatePhotoInDOM(p.shri, src); } });
-   }
- }
+ let toLoad=pageItems.filter(p=>!photoCache[p.shri] && !p.photo && !photoLoading[p.shri] && !getCachedThumb(p.shri));
+ toLoad.forEach(p=>{ photoLoading[p.shri]=true; });
+ Promise.all(toLoad.map(p=>getThumbFor(p).then(src=>{ photoLoading[p.shri]=false; if(src) updatePhotoInDOM(p.shri, src); }).catch(()=>{ photoLoading[p.shri]=false; })));
  let html='<tr><th>SL No</th><th>Patient Name</th><th>SHRI ID</th><th>Contact</th><th>Photo</th><th>KFT Status</th><th>Date</th></tr>';
  let gridHtml='<div class="tableWatermark"><img src="loko.png" alt="SHIJA Logo"></div>';
  for(let i=0;i<pageItems.length;i++){
