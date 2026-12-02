@@ -90,6 +90,11 @@ td.nameCol{text-align:left;white-space:normal !important;word-break:break-word;o
 .backAvatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 .backName{font-weight:800;font-size:13.5px;line-height:1.3;color:#0f172a;width:100%;max-width:100%;white-space:normal!important;word-break:break-word;overflow-wrap:break-word;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:35px;max-height:35px;margin-bottom:4px;flex-shrink:0}
 .backId{font-size:11px;font-weight:600;color:#64748b;margin-bottom:14px;word-break:break-all}
+/* ★ ONLY THIS ADDED: BACK CARD CONTACT + ADDRESS ★ */
+.backInfo{width:100%;display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.backInfoRow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;background:#f8fafc;border:1px solid #f1f5f9;border-radius:8px;padding:7px 10px;text-align:left}
+.backInfoRow span{font-size:9px;font-weight:800;color:#64748b;text-transform:uppercase;flex-shrink:0;margin-top:2px}
+.backInfoRow b{font-size:12px;font-weight:700;color:#0f172a;text-align:right;line-height:1.35;word-break:break-word;white-space:normal!important;min-width:0}
 .backBtns{display:flex;gap:8px;width:100%}
 .backBtns button{flex:1;height:38px;border-radius:8px;border:0;font-weight:800;font-size:12px;cursor:pointer}
 .btnBackEdit{background:#facc15;color:#000}
@@ -284,7 +289,6 @@ function switchView(view){currentView=view;document.getElementById('btnListView'
 function clearFiltersDirect(){document.getElementById('filterTime').value='';document.getElementById('filterBlock').value='';let s=document.getElementById('searchName');if(s){s.value='';}applyFilter();}
 function toggleHidden(){ showHidden=!showHidden; let b=document.getElementById('hiddenBtn'); b.classList.toggle('active',showHidden); b.innerText='DISCHARGE PATIENT'; if(showHidden){ switchView('list'); } else { switchView('list'); } applyFilter(); }
 function updateStatusVisibility(){let scheme=document.getElementById('fType').value;document.getElementById('thStatus').classList.toggle('hidden',scheme!=='PMJAY');}
-/* ★ ONLY CHANGE 1: GRID CONTACT / ADDRESS - ALSO FROM MASTER ★ */
 function getPhoneOf(p){ let m=p&&p.shri?masterMap[String(p.shri).trim().toUpperCase()]:null; return String(p.phone||p.mobile||p.contact||p.contactNumber||p.phoneNumber||p.mobileNumber||p.contactNo||(m&&m.phone)||'').trim(); }
 function getAddressOf(p){ let m=p&&p.shri?masterMap[String(p.shri).trim().toUpperCase()]:null; return String(p.address||p.addr||p.homeAddress||p.patientAddress||p.fullAddress||p.location||(m&&m.address)||'').trim(); }
 async function buildMasterMap(){masterMap={};try{let snap=await window._fb.getDocs(window._fb.collection(window._fb.db,'patients'));snap.forEach(d=>{let p=d.data();if(p.deleted)return;let shri=String(p.shriId||p.shri||d.id||'').trim().toUpperCase();let pmjay=String(p.pmjayId||p.pmjay||'').trim().toUpperCase();let name=String(p.patientName||p.name||'').trim().toUpperCase();if(!shri)return;masterMap[shri]={shri:shri,pmjayId:pmjay,pmjayName:name,cmhtId:'',cmhtName:'',phone:getPhoneOf(p),address:getAddressOf(p)};});}catch(e){}try{let snap2=await window._fb.getDocs(window._fb.collection(window._fb.db,'cmht_patients'));snap2.forEach(d=>{let p=d.data();if(p.deleted)return;let shri=String(p.shriId||p.shri||d.id||'').trim().toUpperCase();let cmht=String(p.cmhtId||p.cmht||p.pmjayId||p.pmjay||'').trim().toUpperCase();let name=String(p.patientName||p.name||'').trim().toUpperCase();if(!shri)return;if(!masterMap[shri])masterMap[shri]={shri:shri,pmjayId:'',pmjayName:'',cmhtId:'',cmhtName:'',phone:'',address:''};masterMap[shri].cmhtId=cmht;masterMap[shri].cmhtName=name;if(!masterMap[shri].phone)masterMap[shri].phone=getPhoneOf(p);if(!masterMap[shri].address)masterMap[shri].address=getAddressOf(p);});}catch(e){}return masterMap;}
@@ -423,6 +427,10 @@ function renderGrid(){
           <div class="backAvatar" data-ukey="${escHtml(ukey)}" onclick="event.stopPropagation();openPhoto('${escHtml(ukey)}','${escHtml(p.shri||'')}','${escHtml(p.name||'')}')">${avatarInner}</div>
           <div class="backName">${escHtml(p.name||'NO NAME')}</div>
           <div class="backId">SHRI: ${escHtml(p.shri||'-')} • ${escHtml(p.pmjayCmhtId||'')}</div>
+          <div class="backInfo">
+            <div class="backInfoRow"><span>CONTACT</span><b>${escHtml(contactVal)}</b></div>
+            <div class="backInfoRow"><span>ADDRESS</span><b>${escHtml(addressVal)}</b></div>
+          </div>
           <div class="backBtns">
             <button class="btnBackEdit" onclick="event.stopPropagation();openEdit(${globalIdx})">Edit</button>
             <button class="btnBackDelete" onclick="event.stopPropagation();deleteRow(${globalIdx})">Delete</button>
@@ -445,7 +453,6 @@ async function handleStatusChange(globalIdx,newStatus){let p=allPatients[globalI
 document.getElementById('fType').addEventListener('change', onSchemeChange);
 document.getElementById('rowsPerPage').addEventListener('change', renderPagination);
 document.getElementById('searchName').addEventListener('input', applyFilter);
-/* ★ ONLY CHANGE 2: SEARCH CLEAR - 'search' EVENT BHI SUNO ★ */
 document.getElementById('searchName').addEventListener('search', applyFilter);
 document.getElementById('searchName').addEventListener('change', applyFilter);
 document.getElementById('filterTime').addEventListener('change', applyFilter);
