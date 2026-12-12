@@ -62,7 +62,10 @@ select::-ms-expand{display:none!important}
 table{width:100%;border-collapse:collapse;min-width:100%;position:relative;z-index:2;table-layout:auto}
 th{padding:14px 10px;font-size:11px;color:#64748b;background:#f8fafc;text-align:left;font-weight:800;text-transform:uppercase;white-space:nowrap}
 td{padding:12px 10px;font-size:12px;border-bottom:1px solid #f1f5f9;white-space:nowrap;vertical-align:middle;position:relative}
-/* ★ ONLY ADDED: ADDRESS CELL IN LIST VIEW ★ */
+/* ★ FIXED: NAME COLUMN TOO WIDE ★ */
+#tbl th:nth-child(2){width:150px!important;max-width:150px!important}
+.nameCell{white-space:normal!important;word-break:break-word!important;line-height:1.35;max-width:150px!important;min-width:110px;width:150px}
+.nameCell b{white-space:normal!important;word-break:break-word!important;line-height:1.35;display:block}
 .addrCell{white-space:normal!important;word-break:break-word!important;line-height:1.35;max-width:220px;min-width:140px}
 .sl{background:#dbeafe;width:32px;height:24px;display:grid;place-items:center;border-radius:6px;font-weight:800;color:#1e40af;font-size:12px}
 .shri{background:#1a56db;color:#fff;padding:4px 8px;border-radius:6px;font-weight:700;font-size:11px;white-space:nowrap;display:inline-block}
@@ -431,8 +434,8 @@ async function renderTable(){
  Promise.all(toLoad.map(p=>getThumbFor(p).then(src=>{ photoLoading[p.shriId]=false; if(src) updatePhotoInDOM(p.shriId, src); }).catch(()=>{ photoLoading[p.shriId]=false; })));
  let y=document.getElementById('yearSel').value,m=document.getElementById('monthSel').value;
  let dateKey=`${y}-${String(parseInt(m)+1).padStart(2,'0')}-${selDate}`;
- /* ★ CHANGED: LIST VIEW HEADER + ADDRESS COLUMN ★ */
- let html='<tr><th>SL No</th><th>Patient Name</th><th>SHRI ID</th><th>Contact</th><th>Address</th><th>Photo</th><th>KFT Status</th><th>Date</th></tr>';
+ /* ★ CHANGED: PHOTO BETWEEN CONTACT AND ADDRESS ★ */
+ let html='<tr><th>SL No</th><th>Patient Name</th><th>SHRI ID</th><th>Contact</th><th>Photo</th><th>Address</th><th>KFT Status</th><th>Date</th></tr>';
  let gridHtml='<div class="tableWatermark"><img src="loko.png" alt="SHIJA Logo"></div>';
  for(let i=0;i<pageItems.length;i++){
   let p=pageItems[i];let cur=firebaseStatusMap[p.shriId]||false;
@@ -446,11 +449,11 @@ async function renderTable(){
     `<div class="kftCell"><span class="badgeNot" onclick="event.stopPropagation();toggleSlide('${safeShri}','${slideId}')">NOT-RECEIVED ✗</span><div class="kftSlide" id="${slideId}"><span class="q">RECEIVED?</span><button class="yes" onclick="event.stopPropagation();confirmYes('${safeShri}','${safeName}')">YES</button><button class="no" onclick="event.stopPropagation();confirmNo()">NO</button></div></div>`;
   html+=`<tr>
     <td><div class="sl">${startIndex+i+1}</div></td>
-    <td><b>${p.patientName}</b></td>
+    <td class="nameCell"><b>${p.patientName}</b></td>
     <td><span class="shri">${p.shriId||''}</span></td>
     <td>${p.contactNo||'-'}</td>
-    <td class="addrCell">${p.address||'-'}</td>
     <td>${photoHtml(p)}</td>
+    <td class="addrCell">${p.address||'-'}</td>
     <td>${badge}</td>
     <td>${dateKey}</td>
   </tr>`;
