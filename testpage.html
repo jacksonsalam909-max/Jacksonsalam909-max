@@ -1,509 +1,304 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>KFT Report - SHIJA</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>SHIJA Dialysis</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui}
-body{background:#f1f5f9;display:flex;min-height:100vh;overflow-x:hidden}
-.whiteBar{position:fixed;left:0;top:0;bottom:0;width:270px;min-width:270px;height:100vh;background:#0f172a;color:#94a3b8;display:flex;flex-direction:column;justify-content:space-between;z-index:90;overflow:hidden;transition:width .32s ease, transform .32s ease}
+body{background:#f1f5f9;display:flex;overflow-x:hidden}
+.whiteBar{position:fixed;left:0;top:0;bottom:0;width:310px!important;min-width:310px!important;height:100vh;background:#0f172a;color:#94a3b8;display:flex;flex-direction:column;justify-content:space-between;z-index:90;overflow:hidden;transition:width .32s ease, transform .32s ease}
 .whiteBar.folded{width:72px!important;min-width:72px!important}
-.mainWrap{flex:1;margin-left:270px;transition:margin-left .32s ease;min-height:100vh;display:flex;flex-direction:column;background:#eef2ff;width:calc(100% - 270px)}
-.whiteBar.folded ~ .mainWrap{margin-left:72px!important;width:calc(100% - 72px)}
+.mainWrap{flex:1;margin-left:310px!important;transition:margin-left .32s ease;min-height:100vh;display:flex;flex-direction:column;background:#f1f5f9;width:calc(100% - 310px)!important}
+.whiteBar.folded ~ .mainWrap{margin-left:72px!important;width:calc(100% - 72px)!important}
 .sHead{padding:16px 12px;display:flex;align-items:center;gap:12px;background:#fff!important;border-bottom:1px solid #e2e8f0;flex-shrink:0;overflow:hidden}
-.sLogo{width:42px;min-width:42px;height:42px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;border:1px solid #e2e8f0}
-.sLogo img{width:100%;height:100%;object-fit:contain;display:block}
-.sTitle b{color:#0f172a;font-size:16px;font-weight:900;display:block;line-height:1}
-.sTitle span{font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700;display:block;margin-top:2px}
+.sLogo{width:42px;min-width:42px;height:42px;background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden;padding:3px;border:1px solid #e2e8f0;position:relative}
+.sLogo img{width:100%;height:100%;object-fit:contain}
+.sTitle b{color:#0f172a;font-size:16px;font-weight:900}
+.sTitle span{font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700}
 .whiteBar.folded .sTitle{display:none}
 .whiteBar.folded .sHead{justify-content:center;padding:14px 0}
-.sMenu{flex:1;padding:8px 8px;overflow-y:auto;overflow-x:hidden}
+.sMenu{flex:1;padding:8px 8px;overflow-y:auto;background:#0f172a}
 .sMenu::-webkit-scrollbar{width:0}
-.sMenu a{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:12px;text-decoration:none;color:#94a3b8;font-size:13px;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;transition:.22s}
-.sMenu a:hover{background:#1e293b;color:#fff;transform:translateX(3px)}
+.sMenu a{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:12px;text-decoration:none;color:#94a3b8;font-size:13px;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;transition:.2s}
+.sMenu a:hover{background:#1e293b;color:#fff}
 .sMenu a.active{background:#1e293b;color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px #334155}
 .mi{width:36px;min-width:36px;height:36px;display:grid;place-items:center;background:#1e293b;border-radius:10px;flex-shrink:0}
 .mi svg{width:18px;height:18px;stroke:#94a3b8;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.sMenu a.active .mi{background:#2563eb}
-.sMenu a.active .mi svg{stroke:#fff}
 .ml{overflow:hidden;text-overflow:ellipsis}
 .whiteBar.folded .ml{display:none}
 .whiteBar.folded .sMenu a{justify-content:center;padding:12px 0}
 .sFoot{padding:12px;border-top:1px solid #1e293b;font-size:10px;color:#64748b}
 .whiteBar.folded .sFoot{display:none}
-.top{height:68px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:20}
-.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;color:#0f172a}
+.top{height:68px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:20;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px}
 .menuBtnTop{width:40px;height:36px;background:transparent!important;border:none!important;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
 .menuBtnTop span{display:block;width:20px;height:2.5px;background:#0f172a;border-radius:2px}
-.badgeBlue{background:#1a56db;color:#fff;padding:6px 12px;border-radius:20px;font-weight:900;font-size:11px;border:1px solid #1a56db}
-.content{flex:1;padding:20px 24px;background-color:#f8fafc;background-image: radial-gradient(circle at 1px 1px, rgba(37,99,235,0.08) 1px, transparent 0);background-size:22px 22px;max-width:100%;overflow-x:hidden}
-.filterBox{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:16px;margin:14px 0;display:flex;flex-direction:column;gap:12px}
-.filterRow1{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-select{appearance:none!important;-webkit-appearance:none!important;-moz-appearance:none!important;background-image:none!important;background:#fff!important;padding-right:12px!important;cursor:pointer}
-select::-ms-expand{display:none!important}
-.filterRow1 select{padding:10px 12px;border-radius:8px;border:1.5px solid #cbd5e1;font-weight:700;font-size:13px;outline:0}
-#pageSizeSel{padding:8px 10px;border-radius:8px;border:1.5px solid #cbd5e1;font-weight:700;font-size:13px;outline:0}
-.filterRow2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #f1f5f9;padding-top:12px}
-.searchInput{flex:1;min-width:220px;max-width:400px;padding:10px 14px;border-radius:20px;border:1.5px solid #1a56db;background:#f0f7ff;font-weight:600;font-size:12px;outline:0}
-.btnBlue{background:#1a56db;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer}
-.btnExp{background:#16a34a!important;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(22,163,74,.35)}
-.btnExp:hover{background:#15803d!important}
-.viewIcons{display:flex;gap:6px;margin-left:auto;align-items:center}
-.btnViewIcon{width:34px;height:34px;border-radius:8px;border:1.5px solid #cbd5e1;background:#f1f5f9;display:grid;place-items:center;cursor:pointer;flex-shrink:0;transition:.2s}
-.btnViewIcon svg{width:16px;height:16px;stroke:#64748b;stroke-width:2;fill:none}
-.btnViewIcon:hover{background:#e2e8f0}
-.btnViewIcon.active{background:#64748b!important;border-color:#64748b!important}
-.btnViewIcon.active svg{stroke:#fff!important}
-.btnViewIcon:active{background:#94a3b8!important}
-.tableWrap{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;overflow:visible!important;margin-top:12px;position:relative;min-height:420px}
-table{width:100%;border-collapse:collapse;min-width:100%;position:relative;z-index:2;table-layout:auto}
-th{padding:14px 10px;font-size:11px;color:#64748b;background:#f8fafc;text-align:left;font-weight:800;text-transform:uppercase;white-space:nowrap}
-td{padding:12px 10px;font-size:12px;border-bottom:1px solid #f1f5f9;white-space:nowrap;vertical-align:middle;position:relative}
-/* ★ PROPORTIONAL GAP + BIGGER FONT ★ */
-#tbl{width:100%!important;min-width:100%!important;table-layout:fixed!important;border-collapse:separate;border-spacing:0}
-#tbl th{padding:15px 14px;font-size:12px;letter-spacing:.4px;background:#f8fafc;border-bottom:1px solid #e2e8f0;vertical-align:middle;overflow:hidden}
-#tbl td{padding:14px 14px;font-size:14px;border-bottom:1px solid #f1f5f9;vertical-align:middle;overflow:visible}
-#tbl th:nth-child(1), #tbl td:nth-child(1){width:5%;text-align:center}
-#tbl th:nth-child(2), #tbl td:nth-child(2){width:19%;text-align:left}
-#tbl th:nth-child(3), #tbl td:nth-child(3){width:11%;text-align:left}
-#tbl th:nth-child(4), #tbl td:nth-child(4){width:14%;text-align:center}
-#tbl th:nth-child(5), #tbl td:nth-child(5){width:11%;text-align:left}
-#tbl th:nth-child(6), #tbl td:nth-child(6){width:6%;text-align:center}
-#tbl th:nth-child(7), #tbl td:nth-child(7){width:24%;text-align:left}
-#tbl th:nth-child(8), #tbl td:nth-child(8){width:10%;text-align:center}
-.nameCell{white-space:normal!important;word-break:break-word!important;line-height:1.45;text-align:left}
-.nameCell b{white-space:normal!important;word-break:break-word!important;line-height:1.45;display:block;text-align:left;font-weight:700;color:#0f172a;font-size:14px}
-.addrCell{white-space:normal!important;word-break:break-word!important;line-height:1.45;text-align:left;color:#334155;font-size:14px}
-.sl{background:#dbeafe;width:34px;height:26px;display:grid;place-items:center;border-radius:6px;font-weight:800;color:#1e40af;font-size:13px;margin:0 auto}
-.shri{background:#1a56db;color:#fff;padding:5px 9px;border-radius:6px;font-weight:700;font-size:12px;white-space:nowrap;display:inline-block}
-.pPhoto{width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;border:2px solid #f9a8d4;background:#fdf2f8;flex-shrink:0;cursor:pointer;margin:0 auto}
-.pPhoto:hover{border-color:#ec4899}
-.pAvatar{width:40px;height:40px;border-radius:50%;background:#ec4899;color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px;flex-shrink:0;border:2px solid #f9a8d4;cursor:pointer;margin:0 auto}
-.gridPhoto{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #f9a8d4;background:#fdf2f8;flex-shrink:0;cursor:pointer}
-.gridPhoto:hover{border-color:#ec4899}
-.gridAvatar{width:56px;height:56px;border-radius:50%;background:#ec4899;color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px;flex-shrink:0;border:3px solid #f9a8d4;cursor:pointer}
-#photoModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10001;align-items:center;justify-content:center;padding:20px;flex-direction:column}
-#photoModal.show{display:flex}
-#photoView{width:90vw;max-width:420px;aspect-ratio:1/1;object-fit:cover;border-radius:20px;border:4px solid #fff;display:block;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-#photoViewAvatar{width:200px;height:200px;border-radius:50%;background:#ec4899;color:#fff;display:none;place-items:center;font-weight:900;font-size:80px;border:4px solid #fff}
-#photoName{color:#fff;font-weight:800;margin-top:14px;font-size:15px;text-align:center}
-#photoShri{color:#94a3b8;font-weight:600;font-size:12px;margin-top:4px}
-.photoActions{margin-top:14px;display:flex;gap:10px}
-.photoActions button{padding:10px 16px;border-radius:20px;border:0;font-weight:800;cursor:pointer;font-size:12px}
-#tbl tbody tr{position:relative}
-#tbl tbody tr:hover td{background:#eff6ff!important}
-#tbl tbody tr:hover .sl{background:#2563eb;color:#fff}
-.rowPop{display:none!important}
-.gridWrap{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:12px;position:relative;min-height:520px;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:12px;align-items:start;align-content:start;grid-auto-rows:min-content}
-.whiteBar.folded ~ .mainWrap .gridWrap{grid-template-columns:repeat(5,1fr);gap:12px}
-.gridCard{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:10px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;position:relative;z-index:2;overflow:visible;transition:box-shadow .2s ease,border-color .2s ease;cursor:pointer;width:100%;aspect-ratio:1/1;align-self:start}
-.gridCard:hover{box-shadow:0 10px 20px rgba(236,72,153,0.15);border-color:#ec4899;background:#fdf2f8;z-index:20}
-.gridCard:hover .hoverPop{opacity:1;visibility:visible;transform:translate(-50%, -8px) scale(1)}
-.iconOnly{display:none!important}
-.gridCard b{font-size:12px;color:#0f172a;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.gridCard span.shriSmall{background:#f1f5f9;color:#475569;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700}
-.gridMeta{width:100%;display:flex;flex-direction:column;gap:3px}
-.gridMetaRow{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #f1f5f9;border-radius:6px;padding:4px 7px;text-align:left}
-.gridMetaRow span{font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;flex-shrink:0}
-.gridMetaRow b{font-size:10.5px;font-weight:700;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
-.gridMetaRow.addrRow{align-items:flex-start}
-.gridMetaRow.addrRow b{white-space:normal!important;word-break:break-word!important;text-overflow:clip!important;line-height:1.3}
-.hoverPop{position:absolute;bottom:100%;left:50%;transform:translate(-50%, 6px) scale(0.92);background:#0f172a;color:#fff;border-radius:12px;padding:10px 12px;min-width:180px;max-width:220px;box-shadow:0 12px 28px rgba(0,0,0,0.35);opacity:0;visibility:hidden;transition:all .2s ease;z-index:50;pointer-events:none;text-align:left}
-.hoverPop::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top-color:#0f172a}
-.hoverPop .popRow{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #1e293b;font-size:10px}
-.hoverPop .popRow:last-child{border-bottom:0}
-.hoverPop .popRow span:first-child{color:#94a3b8;font-weight:600}
-.hoverPop .popRow span:last-child{color:#fff;font-weight:700;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hoverPop .popTitle{font-size:11px;font-weight:900;color:#fff;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hidden{display:none!important}
-.pageBar{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:12px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:12px}
-.pageBtns{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.pageBtns button{padding:8px 12px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;font-weight:800;cursor:pointer;transition:.18s}
-.pageBtns button:hover{border-color:#2563eb}
-.pageBtns button.active{background:#0a1931;color:#fff;border-color:#0a1931}
-.tableWrap .tableWatermark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:420px;max-width:70%;z-index:1!important;pointer-events:none!important;opacity:0.22}
-.tableWrap .tableWatermark img{width:100%;height:auto;display:block}
-.gridWrap .tableWatermark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:420px;max-width:70%;z-index:10!important;pointer-events:none!important;opacity:0.35}
-.gridWrap .tableWatermark img{width:100%;height:auto;display:block}
+.topSearchArea{flex:1;max-width:480px;margin:0 16px;display:flex;align-items:center;gap:6px}
+.searchWrap{flex:1;position:relative}
+.search{width:100%;background:#ffffff!important;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px}
+.search input{background:#fff!important;border:0;outline:0;width:100%;font-size:13px;color:#0f172a}
+.search input::placeholder{color:#94a3b8}
+.search:focus-within{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.searchResult{position:absolute;top:100%;left:0;right:0;margin-top:8px;background:#fff;border-radius:12px;box-shadow:0 12px 30px #0002;border:1px solid #e2e8f0;max-height:340px;overflow-y:auto;display:none;z-index:100}
+.searchResult.show{display:block}
+.sItem{padding:10px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.badgePMJAY{background:#2563eb;color:#fff;padding:2px 6px;border-radius:10px;font-size:9px;font-weight:800}
+.badgeCMHT{background:#8b5cf6;color:#fff;padding:2px 6px;border-radius:10px;font-size:9px;font-weight:800}
+.bellWrap{position:relative;flex-shrink:0}
+.bellBtn{position:relative;width:42px;height:42px;min-width:42px;border:none!important;background:transparent!important;display:grid;place-items:center;cursor:pointer;transition:.2s;flex-shrink:0;outline:none}
+.bellBtn:hover{background:#f1f5f9!important;transform:scale(1.08)}
+.bellBtn svg{width:23px;height:23px;stroke:#0f172a;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bellBtn.ring svg{animation:bellRing .6s ease}
+@keyframes bellRing{0%{transform:rotate(0)}20%{transform:rotate(15deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+.bellBadge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:20px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid #fff;line-height:1}
+.bellDot{display:none!important}
+/* PAPER - RIGHT SIDE, CLOSE TO BELL */
+.notifPaper{position:fixed;top:68px;right:auto;left:auto;width:260px;max-width:92vw;height:300px;max-height:300px;background:#fff;border:1px solid #e2e8f0;border-radius:0;box-shadow:0 24px 50px rgba(0,0,0,.22);z-index:200;overflow:hidden;transform:translateY(-18px) scale(.97);transform-origin:top left;opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.34,1.4,.64,1),opacity .28s ease;display:flex;flex-direction:column}
+.notifPaper.show{transform:translateY(0) scale(1);opacity:1;pointer-events:auto}
+.notifHead{padding:12px 14px 8px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid #f1f5f9;background:#fff}
+.notifHead b{font-size:13px;font-weight:800;color:#0f172a}
+.notifHead span{font-size:11px;font-weight:700;color:#64748b}
+.notifList{flex:1;overflow-y:auto;padding:0;background:#fff;min-height:0}
+.notifItem{display:flex;gap:0;padding:12px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;text-align:left;width:100%;background:#fff;border:0}
+.notifItem:hover{background:#f8fafc}
+.notifItem b{font-size:13px;color:#0f172a;display:block;line-height:1.35;font-weight:700;text-transform:uppercase;word-break:break-word}
+.notifItem small{font-size:11.5px;color:#94a3b8;display:block;margin-top:4px;font-weight:500}
+.notifEmpty{padding:28px 14px;text-align:center;color:#64748b;font-size:12px;font-weight:600}
+.notifFooter{padding:8px;border-top:1px solid #e2e8f0;background:#fff;display:flex;justify-content:center;flex-shrink:0}
+.seeAllBtn{width:170px;height:34px;border:1px solid #e2e8f0;border-radius:0;background:#fff;color:#0f172a;font-weight:700;font-size:11.5px;cursor:pointer}
+.seeAllBtn:hover{background:#f8fafc}
+.content{flex:1;padding:20px 24px;max-width:100%}
+.head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.head h1{font-size:24px;font-weight:900;color:#0f172a}
+.head p{color:#64748b;font-size:12px;font-weight:600;margin-top:4px}
+.dateBar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #e2e8f0;padding:8px 12px;border-radius:12px;flex-wrap:wrap}
+.dateBar input{background:#f8fafc;border:1px solid #e2e8f0;padding:6px 10px;border-radius:8px;font-size:12px;outline:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
+.card{border-radius:16px;padding:18px;height:190px!important;min-height:190px;max-height:190px;text-decoration:none;color:#0f172a;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 10px rgba(15,23,42,.06);position:relative;overflow:hidden;transition:all .30s ease;border:1px solid #e2e8f0;background:#fff}
+.card:hover{transform:translateY(-5px) scale(1.01);box-shadow:0 14px 28px rgba(15,23,42,.12)}
+.card .icon{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;border:1px solid #e2e8f0;position:relative;z-index:2}
+.card .icon svg{width:22px;height:22px;stroke:#0f172a;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.card b{font-size:11px;margin-top:12px;display:block;font-weight:800;letter-spacing:.4px;text-transform:uppercase;position:relative;z-index:2;line-height:1.3;color:#0f172a}
+.card h2{font-size:24px;font-weight:900;margin:6px 0;position:relative;z-index:2;color:#0f172a}
+.card small{font-size:11px;opacity:.85;position:relative;z-index:2;font-weight:600;color:#475569}
+.cardWatermark{position:absolute;right:14px;bottom:12px;opacity:0.10;pointer-events:none;z-index:1;line-height:0;transition:.30s}
+.cardWatermark svg{width:70px;height:70px;fill:none;stroke:#0f172a;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.card:hover .cardWatermark{opacity:0.16;transform:scale(1.08) translateY(-2px)}
+.whiteBar.folded ~ .mainWrap .grid{grid-template-columns:repeat(5,1fr);gap:12px}
+.whiteBar.folded ~ .mainWrap .card{height:185px!important;min-height:185px;max-height:185px}
+/* ★ PROFESSIONAL LIGHT CARD COLOURS ★ */
+.c1{background:#eef2ff!important;border-color:#c7d2fe!important} .c1 .icon{background:#e0e7ff!important;border-color:#c7d2fe!important} .c1 .icon svg{stroke:#4338ca!important}
+.c7{background:#fef3c7!important;border-color:#fde68a!important} .c7 .icon{background:#fef9c3!important;border-color:#fde68a!important} .c7 .icon svg{stroke:#b45309!important}
+.cClaim{background:#dbeafe!important;border-color:#bfdbfe!important} .cClaim .icon{background:#eff6ff!important;border-color:#bfdbfe!important} .cClaim .icon svg{stroke:#1d4ed8!important}
+.cInpatient{background:#ffedd5!important;border-color:#fed7aa!important} .cInpatient .icon{background:#fff7ed!important;border-color:#fed7aa!important} .cInpatient .icon svg{stroke:#c2410c!important}
+.c9{background:#dcfce7!important;border-color:#bbf7d0!important} .c9 .icon{background:#f0fdf4!important;border-color:#bbf7d0!important} .c9 .icon svg{stroke:#15803d!important}
+.c2{background:#e0e7ff!important;border-color:#c7d2fe!important} .c2 .icon{background:#eef2ff!important;border-color:#c7d2fe!important} .c2 .icon svg{stroke:#3730a3!important}
+.c8{background:#cffafe!important;border-color:#a5f3fc!important} .c8 .icon{background:#ecfeff!important;border-color:#a5f3fc!important} .c8 .icon svg{stroke:#0e7490!important}
+.c4{background:#f1f5f9!important;border-color:#e2e8f0!important} .c4 .icon{background:#fff!important;border-color:#e2e8f0!important} .c4 .icon svg{stroke:#475569!important}
+.c5{background:#fce7f3!important;border-color:#fbcfe8!important} .c5 .icon{background:#fdf2f8!important;border-color:#fbcfe8!important} .c5 .icon svg{stroke:#be185d!important}
+.c6{background:#fef9c3!important;border-color:#fde68a!important} .c6 .icon{background:#fefce8!important;border-color:#fde68a!important} .c6 .icon svg{stroke:#a16207!important}
+.c10{background:#ede9fe!important;border-color:#ddd6fe!important} .c10 .icon{background:#f5f3ff!important;border-color:#ddd6fe!important} .c10 .icon svg{stroke:#6d28d9!important}
+.c11{background:#e0f2fe!important;border-color:#bae6fd!important} .c11 .icon{background:#f0f9ff!important;border-color:#bae6fd!important} .c11 .icon svg{stroke:#0369a1!important}
+.cKftEditor{background:#d1fae5!important;border-color:#a7f3d0!important} .cKftEditor .icon{background:#ecfdf5!important;border-color:#a7f3d0!important} .cKftEditor .icon svg{stroke:#047857!important}
+.cardXmasNotif{background:#fee2e2!important;border-color:#fecaca!important} .cardXmasNotif .icon{background:#fef2f2!important;border-color:#fecaca!important} .cardXmasNotif .icon svg{stroke:#b91c1c!important}
+.cardXmasSetting{background:#f1f5f9!important;border-color:#e2e8f0!important} .cardXmasSetting .icon{background:#fff!important;border-color:#e2e8f0!important} .cardXmasSetting .icon svg{stroke:#334155!important}
+/* ★ CHRISTMAS DECORATION - LIGHT & PROFESSIONAL ★ */
+.xmasLights{height:28px;background:#0f172a;display:flex;align-items:flex-start;justify-content:space-around;padding:0 18px;overflow:hidden;position:relative;flex-shrink:0}
+.xmasLights span{width:8px;height:8px;border-radius:50%;margin-top:12px;position:relative;box-shadow:0 0 8px currentColor;animation:blink 1.4s infinite}
+.xmasLights span:nth-child(odd){animation-delay:.4s}
+.xmasLights span:nth-child(3n){animation-delay:.8s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.xmasLights::before{content:'';position:absolute;top:0;left:0;right:0;height:10px;border-bottom:2px solid #334155;border-radius:0 0 50% 50%}
+.xmasBadge{display:inline-flex;align-items:center;gap:6px;background:#fef3c7;border:1px solid #fde68a;color:#92400e;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
+.snowWrap{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.snow{position:absolute;top:-12px;color:#fff;font-size:14px;opacity:.9;animation:fall linear infinite;text-shadow:0 0 6px rgba(255,255,255,.9)}
+.snow:nth-child(1){left:8%;animation-duration:9s;animation-delay:0s}
+.snow:nth-child(2){left:22%;animation-duration:12s;animation-delay:1s;font-size:11px}
+.snow:nth-child(3){left:38%;animation-duration:10s;animation-delay:2s}
+.snow:nth-child(4){left:55%;animation-duration:13s;animation-delay:.5s;font-size:12px}
+.snow:nth-child(5){left:70%;animation-duration:9s;animation-delay:1.5s}
+.snow:nth-child(6){left:86%;animation-duration:11s;animation-delay:.2s;font-size:16px}
+.snow:nth-child(7){left:94%;animation-duration:12s;animation-delay:2.5s;font-size:10px}
+@keyframes fall{0%{transform:translateY(-10px) translateX(0) rotate(0)}100%{transform:translateY(105vh) translateX(18px) rotate(180deg)}}
+.santaHat{position:absolute;top:-2px;right:-2px;font-size:14px;z-index:3;transform:rotate(18deg)}
+.xmasTree{position:absolute;right:12px;top:12px;font-size:18px;opacity:.9;z-index:2}
+.btn{padding:10px 14px;border:0;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px}.btnP{background:#059669;color:#fff}.btnG{background:#e2e8f0;color:#0f172a}
+.modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:100}
+.modalBox{background:#fff;border-radius:16px;padding:22px;width:90%;max-width:420px}
+.opt{padding:12px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;cursor:pointer;background:#f8fafc}
 #mobOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:89}
 #mobOverlay.show{display:block}
-.kftCell{position:relative;display:inline-flex;align-items:center;justify-content:center;overflow:visible!important;width:100%}
-.badgeRecv{background:#dcfce7;color:#166534;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer;border:1px solid #bbf7d0;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;min-width:110px;height:30px;padding:0 12px;position:relative;z-index:2}
-.badgeNot{background:#fee2e2;color:#991b1b;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer;border:1px solid #fecaca;display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap!important;min-width:120px;height:30px;padding:0 12px;position:relative;z-index:2}
-.kftSlide{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%) scale(0.96);transform-origin:top center;height:30px;background:#0f172a;border-radius:20px;display:flex;align-items:center;overflow:hidden;width:0;opacity:0;pointer-events:none;transition:width .25s ease, opacity .2s ease;z-index:999;box-shadow:0 10px 24px rgba(0,0,0,0.35);border:1px solid #334155}
-.kftSlide.show{width:200px!important;opacity:1;pointer-events:auto;transform:translateX(-50%) scale(1)}
-.kftSlide .q{color:#fff;font-size:10px;font-weight:700;padding-left:10px;white-space:nowrap;flex:1}
-.kftSlide button{height:100%;border:0;font-weight:900;font-size:10px;cursor:pointer;padding:0 12px;white-space:nowrap;min-width:46px;flex-shrink:0}
-.kftSlide .yes{background:#22c55e;color:#fff}
-.kftSlide .no{background:#fff;color:#0f172a;border-left:1px solid #e2e8f0}
-.gridCard .kftSlide{left:50%;top:calc(100% + 4px);transform:translateX(-50%) scale(0.96)}
-.gridCard .kftSlide.show{width:170px!important;left:50%;transform:translateX(-50%) scale(1)}
-@media(max-width:1100px){.gridWrap{grid-template-columns:repeat(3,1fr)}.whiteBar.folded ~ .mainWrap .gridWrap{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.whiteBar.folded ~ .mainWrap .grid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:900px){
-  .whiteBar{transform:translateX(-100%);width:270px!important;min-width:270px!important}
+  .whiteBar{transform:translateX(-100%);width:310px!important}
   .whiteBar.mOpen{transform:translateX(0)}
   .mainWrap{margin-left:0!important;width:100%!important}
   .whiteBar.folded ~ .mainWrap{margin-left:0!important;width:100%!important}
-  .content{padding:8px!important}
-  .filterBox{padding:8px!important;gap:6px!important}
-  .filterRow1{gap:5px!important}
-  .filterRow1 select{font-size:9px!important;padding:5px 6px!important}
-  .filterRow1 label{font-size:8px!important}
-  .searchInput{font-size:9px!important;padding:6px 8px!important;min-width:100px!important;max-width:100%}
-  .btnBlue,.btnExp{font-size:8px!important;padding:5px 7px!important}
-  .tableWrap{overflow-x:auto!important;border-radius:12px!important}
-  table{table-layout:fixed!important;min-width:100%!important}
-  th{font-size:7px!important;padding:6px 3px!important;white-space:normal!important;text-align:center}
-  #tbl th:nth-child(1){width:6%!important;text-align:center!important} #tbl th:nth-child(2){width:16%!important;text-align:center!important} #tbl th:nth-child(3){width:12%!important;text-align:center!important} #tbl th:nth-child(4){width:15%!important;text-align:center!important} #tbl th:nth-child(5){width:12%!important;text-align:center!important} #tbl th:nth-child(6){width:9%!important;text-align:center!important} #tbl th:nth-child(7){width:18%!important;text-align:center!important} #tbl th:nth-child(8){width:12%!important;text-align:center!important}
-  #tbl td:nth-child(1){text-align:center!important} #tbl td:nth-child(4){text-align:center!important} #tbl td:nth-child(6){text-align:center!important} #tbl td:nth-child(8){text-align:center!important}
-  td{font-size:8px!important;padding:8px 3px!important;white-space:normal!important;word-break:break-word;text-align:center;line-height:1.2}
-  td b{font-size:8px!important;white-space:normal!important}
-  .sl{width:18px!important;height:16px!important;font-size:8px!important;margin:0 auto}
-  .shri{font-size:7px!important;padding:2px 4px!important;white-space:normal!important}
-  .pPhoto,.pAvatar{width:26px!important;height:26px!important;font-size:10px!important;margin:0 auto}
-  .kftCell{justify-content:center;width:100%}
-  .badgeRecv,.badgeNot{font-size:7px!important;min-width:68px!important;height:22px!important;padding:0 5px!important}
-  .kftSlide{top:calc(100% + 4px)!important;left:50%!important;transform:translateX(-50%) scale(0.96)!important;height:28px!important;width:0!important}
-  .kftSlide.show{width:148px!important;transform:translateX(-50%) scale(1)!important}
-  .kftSlide .q{font-size:7px!important;padding-left:6px!important}
-  .kftSlide button{font-size:7px!important;min-width:32px!important;padding:0 6px!important}
-  .hoverPop{display:none!important;opacity:0!important;visibility:hidden!important}
-  .gridWrap{grid-template-columns:repeat(2,1fr)!important;gap:8px!important;padding:8px!important;width:100%!important;align-items:start!important;align-content:start!important;grid-auto-rows:min-content!important}
-  .whiteBar.folded ~ .mainWrap .gridWrap{grid-template-columns:repeat(2,1fr)!important}
-  .gridCard{padding:10px 6px!important;gap:5px!important;width:100%!important;min-width:0!important;height:auto!important;align-self:start!important;aspect-ratio:1/1!important}
-  .gridCard b{font-size:9px!important;white-space:normal!important}
-  .gridCard span.shriSmall{font-size:7px!important}
-  .gridPhoto,.gridAvatar{width:44px!important;height:44px!important;font-size:16px!important}
-  .pageBar{padding:5px 6px!important;gap:4px!important;border-radius:8px!important;margin-top:6px!important}
-  .pageBar label{font-size:6px!important}
-  #pageSizeSel{font-size:6px!important;padding:2px 4px!important;border-radius:5px!important;height:18px!important;min-width:32px!important}
-  .pageBtns{gap:2px!important}
-  .pageBtns button{font-size:6px!important;padding:2px 4px!important;height:18px!important;min-width:18px!important;border-radius:5px!important;line-height:1}
-  #pageInfo{font-size:6px!important}
-  .logo{font-size:11px!important;gap:5px!important}
-  .badgeBlue{font-size:7px!important;padding:3px 6px!important}
-  #adminBtn{height:22px!important;font-size:7px!important;padding:0 6px!important;border-radius:5px!important}
+  .whiteBar.folded ~ .mainWrap .grid{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .card{height:160px!important;min-height:160px;max-height:160px}
+  .content{padding:14px}
+  .topSearchArea{margin:0 8px}
+  .notifPaper{position:fixed;top:68px;right:auto;left:auto;width:260px;max-width:calc(100vw - 24px);height:300px;max-height:300px}
+  .xmasBadge{display:none}
 }
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:14px;height:150px!important;min-height:150px}.card h2{font-size:20px}.cardWatermark svg{width:55px;height:55px}}
 </style>
 </head>
 <body>
+<div class="snowWrap" aria-hidden="true"><span class="snow">❄</span><span class="snow">❅</span><span class="snow">❄</span><span class="snow">❅</span><span class="snow">❄</span><span class="snow">❅</span><span class="snow">❄</span></div>
 <div id="mobOverlay" onclick="closeMob()"></div>
-<script>if(localStorage.getItem('shija_logged')!=='1'){location.href='login.html'}if(!localStorage.getItem('shija_login_time')){localStorage.setItem('shija_login_time',Date.now().toString())}</script>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const cfg={apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"discharge-b9528.firebaseapp.com",projectId:"discharge-b9528",storageBucket:"discharge-b9528.firebasestorage.app",messagingSenderId:"1076050472607",appId:"1:1076050472607:web:736e0688a41462460efcaa"};
-let app; try{ app=initializeApp(cfg,"guard_kft_"+Math.random()); }catch(e){ app=initializeApp(cfg,"guard_kft2_"+Math.random()); }
-const dbGuard=getFirestore(app);
-try{ onSnapshot(doc(dbGuard,"system","global_logout"),(snap)=>{ if(!snap.exists()) return; let lt=snap.data().logoutTime||0; let my=parseInt(localStorage.getItem('shija_login_time')||'0'); if(lt>my && my!==0){ localStorage.removeItem('shija_logged'); localStorage.removeItem('shija_login_time'); localStorage.removeItem('shija_role'); location.href='login.html?reason=global'; } }); }catch(e){}
+<script>
+if(localStorage.getItem('shija_logged')!=='1'){location.href='login.html'}
+if(!localStorage.getItem('shija_login_time')){localStorage.setItem('shija_login_time',Date.now().toString())}
 </script>
 <div class="whiteBar" id="whiteBar">
 <div style="display:flex;flex-direction:column;height:100%;overflow:hidden">
-<div class="sHead"><div class="sLogo"><img src="logoc.png" id="logoImg" alt="SHIJA" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='flex'"><b id="logoFallback" style="display:none;width:100%;height:100%;align-items:center;justify-content:center">S</b></div><div class="sTitle"><b>SHIJA</b><span>DIALYSIS CARE</span></div></div>
+<div class="sHead"><div class="sLogo"><img src="menu.png"><span class="santaHat">🎅</span></div><div class="sTitle"><b>SHIJA</b><span>DIALYSIS CARE</span></div></div>
 <div class="sMenu">
-<a href="index.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M3 9L12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="ml">HOME</span></a>
+<a href="index.html" class="active"><span class="mi"><svg viewBox="0 0 24 24"><path d="M3 9L12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="ml">HOME</span></a>
+<a href="notification.html"><span class="mi" style="position:relative"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="sideBellBadge" style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid #0f172a">0</span></span><span class="ml">NOTIFICATION</span></a>
 <a href="total.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">TOTAL PATIENT</span></a>
 <a href="cmht.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">CMHT TOTAL PATIENT</span></a>
 <a href="claim.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">CLAIM</span></a>
-<a href="searchpatient.html"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/></svg></span><span class="ml">SEARCH PATIENT</span></a>
-<a href="gda.html"><span class="mi"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/></svg></span><span class="ml">OFFICE ASSISTANT LIST</span></a>
+<a href="inpatient.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">IN-PATIENT CLAIM</span></a>
+<a href="searchpatient.html"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><span class="ml">SEARCH PATIENT</span></a>
+<a href="gda.html"><span class="mi"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><span class="ml">OFFICE ASSISTANT LIST</span></a>
 <a href="cmhtkft.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span class="ml">CMHT KFT REPORT</span></a>
-<a href="list.html?scheme=CMHT&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></span><span class="ml">CMHT DAILY DIALYSIS</span></a>
-<a href="addcmht.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">CMHT ADD PATIENT</span></a>
-<a href="list.html?scheme=PMJAY&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></span><span class="ml">PMJAY DAILY DIALYSIS</span></a>
-<a href="list.html?scheme=PMJAY&force=1"><span class="mi"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/></svg></span><span class="ml">DAILY DIALYSIS LIST</span></a>
-<a href="discharge.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg></span><span class="ml">DISCHARGE PATIENT</span></a>
-<a href="kft.html" class="active"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">KFT REPORT</span></a>
-<a href="add.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">ADD PATIENT</span></a>
-<a href="bill.html"><span class="mi"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/></svg></span><span class="ml">BILL</span></a>
-<a href="dischargesummary.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">DISCHARGE SUMMARY</span></a>
+<a href="list.html?scheme=CMHT&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="ml">CMHT DAILY DIALYSIS</span></a>
+<a href="addcmht.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span><span class="ml">CMHT ADD PATIENT</span></a>
+<a href="list.html?scheme=PMJAY&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="ml">PMJAY DAILY DIALYSIS</span></a>
+<a href="list.html?scheme=PMJAY&force=1"><span class="mi"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/></svg></span><span class="ml">DAILY DIALYSIS LIST</span></a>
+<a href="discharge.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="ml">DISCHARGE PATIENT</span></a>
+<a href="kft.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">KFT REPORT</span></a>
+<a href="kftmaker.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span><span class="ml">KFT EDITOR</span></a>
+<a href="add.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span><span class="ml">ADD PATIENT</span></a>
+<a href="bill.html"><span class="mi"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span class="ml">BILL</span></a>
+<a href="dischargesummary.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span class="ml">DISCHARGE SUMMARY</span></a>
 </div>
 </div>
-<div class="sFoot">System Online • SHIJA</div>
+<div class="sFoot">System Online • SHIJA Hospital</div>
 </div>
 <div class="mainWrap">
-<div class="top"><div class="logo"><button type="button" class="menuBtnTop" id="menuBtnTop"><span></span><span></span><span></span></button> KFT REPORT <div class="badgeBlue">PMJAY KFT</div></div>
-<div style="display:flex;align-items:center;gap:8px">
-  <div id="adminMenuWrap" style="position:relative">
-    <button id="adminBtn" style="height:36px;padding:0 12px;border-radius:8px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-weight:700;font-size:11px;cursor:pointer">Admin ▾</button>
-    <div id="adminDropdown" style="display:none;position:absolute;top:44px;right:0;width:150px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,0.08);z-index:999;padding:4px">
-      <button id="btnLogout" style="width:100%;height:28px;border:1px solid #eee;border-radius:6px;background:#fff;color:#333;font-weight:600;font-size:10px;cursor:pointer;margin-bottom:4px">Logout</button>
-      <button id="btnLogoutAll" style="width:100%;height:28px;border:1px solid #eee;border-radius:6px;background:#fff;color:#333;font-weight:600;font-size:10px;cursor:pointer">Logout from devices</button>
-    </div>
-  </div>
+<div class="xmasLights" aria-hidden="true"><span style="background:#ef4444;color:#ef4444"></span><span style="background:#facc15;color:#facc15"></span><span style="background:#22c55e;color:#22c55e"></span><span style="background:#3b82f6;color:#3b82f6"></span><span style="background:#ef4444;color:#ef4444"></span><span style="background:#facc15;color:#facc15"></span><span style="background:#22c55e;color:#22c55e"></span><span style="background:#3b82f6;color:#3b82f6"></span><span style="background:#ef4444;color:#ef4444"></span><span style="background:#facc15;color:#facc15"></span><span style="background:#22c55e;color:#22c55e"></span><span style="background:#3b82f6;color:#3b82f6"></span></div>
+<div class="top">
+<div class="logo"><button type="button" class="menuBtnTop" id="menuBtnTop"><span></span><span></span><span></span></button> SHIJA Dialysis <span class="xmasBadge">🎄 Merry Christmas</span></div>
+<div class="topSearchArea">
+<div class="searchWrap"><form autocomplete="off" onsubmit="return false" style="margin:0;padding:0;width:100%"><div class="search"><input id="globalSearch" name="shija_home_q_9271" type="search" placeholder="Search patients - PMJAY / CMHT..." autocomplete="new-password" data-lpignore="true" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')"></div></form><div class="searchResult" id="searchResult"></div></div>
+<div class="bellWrap" id="bellWrap">
+<button type="button" class="bellBtn" id="bellBtn" title="Notification">
+  <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+  <span class="bellBadge" id="bellCount">0</span>
+  <span class="bellDot" id="bellDot"></span>
+</button>
 </div>
 </div>
-<div class="content" id="content">
-<form autocomplete="off" onsubmit="return false;" data-form-type="other" style="display:contents">
-<input type="text" name="fake_username_trap" style="display:none" tabindex="-1" autocomplete="username">
-<input type="password" name="fake_password_trap" style="display:none" tabindex="-1" autocomplete="new-password">
-<div class="filterBox">
-<div class="filterRow1">
-<label style="font-size:12px;font-weight:800">Year:</label><select id="yearSel" onchange="loadFromFirebase()"></select>
-<label style="font-size:12px;font-weight:800">Month:</label><select id="monthSel" onchange="loadFromFirebase()">
-<option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>
-</select>
-<label style="font-size:12px;font-weight:800">Date:</label><select id="daySel" onchange="setDate(this.value)"><option value="1">1st</option><option value="15">15th</option></select>
-<button class="btnExp" onclick="exportExcel()">Export Excel</button>
+<div id="adminMenuWrap" style="position:relative"><button id="adminBtn" style="height:38px;padding:0 14px;border-radius:8px;border:1px solid #d0d9ea;background:#fff;color:#0f172a;font-weight:600;font-size:12px;cursor:pointer">Admin ▾</button><div id="adminDropdown" style="display:none;position:absolute;top:44px;right:0;width:150px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,0.08);z-index:999;padding:4px"><button id="btnLogout" style="width:100%;height:28px;border:1px solid #eee;border-radius:6px;background:#fff;color:#333;font-weight:500;font-size:10px;cursor:pointer;margin-bottom:4px">Logout</button><button id="btnLogoutAll" style="width:100%;height:28px;border:1px solid #eee;border-radius:6px;background:#fff;color:#333;font-weight:500;font-size:10px;cursor:pointer">Logout from all devices</button></div></div>
 </div>
-<div class="filterRow2">
-<input id="searchAdded" type="search" name="kft_search_q_9271" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" data-1p-ignore="true" class="searchInput" placeholder="Search Patient (Name / SHRI)" oninput="resetPageAndLoad()" onfocus="this.setAttribute('autocomplete','off');">
-<button class="btnBlue" onclick="resetPageAndLoad()">Search</button>
-<div class="viewIcons">
-<button class="btnViewIcon active" id="btnList" onclick="setView('list')"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg></button>
-<button class="btnViewIcon" id="btnGrid" onclick="setView('grid')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+<div class="notifPaper" id="notifPaper">
+  <div class="notifHead"><b id="notifPaperTitle">0 unread notifications</b><span id="notifPaperCount"></span></div>
+  <div class="notifList" id="notifList"><div class="notifEmpty">Loading...</div></div>
+  <div class="notifFooter"><button class="seeAllBtn" onclick="location.href='notification.html'">See all notifications</button></div>
 </div>
-</div>
-</div>
-</form>
-<div class="tableWrap" id="tableWrap">
-  <div class="tableWatermark"><img src="loko.png" alt="SHIJA Logo"></div>
-  <div style="overflow:visible;position:relative;z-index:2"><table id="tbl"></table></div>
-</div>
-<div class="gridWrap hidden" id="gridWrap">
-  <div class="tableWatermark"><img src="loko.png" alt="SHIJA Logo"></div>
-</div>
-<div class="pageBar">
-  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><label style="font-size:12px;font-weight:800">Show:</label><select id="pageSizeSel" onchange="changePageSize()"><option value="12" selected>12</option><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="40">40</option><option value="50">50</option></select><span style="font-size:12px;font-weight:700;color:#475569">per page</span></div>
-  <div class="pageBtns" id="pageBtns"></div>
-  <span id="pageInfo" style="font-size:12px;font-weight:700;color:#475569"></span>
+<div class="main"><div class="content">
+<div class="head"><div><h1>Dashboard Overview 🎄</h1><p>Welcome back • Premium Minimal • Merry Christmas</p></div><div class="dateBar"><input type="date" id="dashDate"><button class="btn btnP" onclick="document.getElementById('expModal').style.display='grid'">Export Report</button></div></div>
+<div class="grid">
+<a href="total.html" class="card c1"><span class="xmasTree">🎄</span><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><b>PMJAY Total Patient</b><h2 id="v1">0</h2><small>All time PMJAY</small></div></a>
+<a href="cmht.html" class="card c7"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><circle cx="19" cy="8" r="3"/><path d="M20 21v-1.5a3 3 0 0 0-3-3"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><b>CMHT Total Patient</b><h2 id="vCMHT">0</h2><small>CMHT Scheme</small></div></a>
+<a href="claim.html" class="card cClaim"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>CLAIM</b><h2 style="font-size:26px;margin:6px 0">Open</h2><small>PMJAY & CMHT Claim</small></div></a>
+<a href="inpatient.html" class="card cInpatient"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>IN-PATIENT CLAIM</b><h2 style="font-size:26px;margin:6px 0">Open</h2><small>In-Patient Claim</small></div></a>
+<a href="cmhtkft.html" class="card c9"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 10a5 5 0 0 0 5 5H9a5 5 0 0 0 5-5"/><path d="M8 21h8"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><b>CMHT KFT Report</b><h2 id="vCKFT">0 Received</h2><small>16th to 30th</small></div></a>
+<a href="add.html" class="card c2"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div><b>ADD PMJAY PATIENT</b><h2 style="font-size:20px;font-weight:900;margin:6px 0">Add</h2><small>Create PMJAY record</small></div></a>
+<a href="addcmht.html" class="card c8"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><circle cx="19" cy="9" r="3"/><path d="M19 7v4M17 9h4"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div><b>ADD CMHT PATIENT</b><h2 style="font-size:20px;font-weight:900;margin:6px 0">Add</h2><small>Add CMHT record</small></div></a>
+<a href="kft.html" class="card c4"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M10 2v8l-2 8h8l-2-8V2"/><path d="M8 2h8"/></svg></div><b>PMJAY KFT REPORT</b><h2 id="v4">0 Submitted</h2><small>16th to 30th</small></div></a>
+<a href="bill.html" class="card c5"><div class="cardWatermark"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="9" y1="15" x2="15" y2="15"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><b>Bill</b><h2 id="v5">0 Print</h2><small>No prints</small></div></a>
+<a href="discharge.html" class="card c6"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><b>Discharge</b><h2 id="v6">0</h2><small>For selected date</small></div></a>
+<a href="dischargesummary.html" class="card c10"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>DISCHARGE SUMMARY</b><h2 style="font-size:26px;font-weight:900;margin:6px 0">Open</h2><small>Create discharge summary</small></div></a>
+<a href="list.html" class="card c11"><div class="cardWatermark"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><b>DAILY DIALYSIS LIST</b><h2 style="font-size:26px;font-weight:900;margin:6px 0">Open</h2><small>Daily Dialysis List - PMJAY & CMHT</small></div></a>
+<a href="kftmaker.html" class="card cKftEditor"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><b>KFT EDITOR</b><h2 style="font-size:26px;font-weight:900;margin:6px 0">Open</h2><small>Create & edit KFT report</small></div></a>
+<a href="notification.html" class="card cardXmasNotif"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><b>NOTIFICATION</b><h2 style="font-size:26px;font-weight:900;margin:6px 0"><span id="dashPending">0</span> Pending</h2><small>Approve PMJAY / CMHT requests</small></div></a>
+<a href="setting.html" class="card cardXmasSetting"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><b>SETTING</b><h2 style="font-size:26px;font-weight:900;margin:6px 0">Open</h2><small>Maintenance Mode</small></div></a>
 </div>
 </div>
+<div style="text-align:center;padding:12px;font-size:11px;color:#64748b;background:#fff;border-top:1px solid #e2e8f0">SHIJA Dialysis • Premium Minimal • 🎄 Merry Christmas</div>
 </div>
-<div id="photoModal" onclick="closePhoto()"><img id="photoView" src="" onclick="event.stopPropagation()"><div id="photoViewAvatar">S</div><div id="photoName"></div><div id="photoShri"></div><div class="photoActions"><button onclick="closePhoto()" style="background:#fff;color:#000">Close</button></div></div>
-<div id="logoutAllModal" style="position:fixed;inset:0;z-index:10002;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,0.6)">
-  <div style="background:#fff;width:90%;max-width:340px;border-radius:14px;padding:20px;text-align:center;border:1px solid #e2e8f0">
-    <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:6px">Logout from devices?</div>
-    <div style="font-size:11px;color:#64748b;margin-bottom:12px">Enter admin password</div>
-    <input type="password" id="adminPassInput" placeholder="Password" style="width:100%;height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;font-weight:600;font-size:13px;margin-bottom:8px;outline:none">
-    <div id="passError" style="color:#ef4444;font-size:11px;font-weight:700;margin-bottom:8px;display:none">Wrong password!</div>
-    <div style="display:flex;gap:8px">
-      <button id="cancelLogoutAll" style="flex:1;height:38px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;font-size:12px;cursor:pointer">Cancel</button>
-      <button id="confirmLogoutAll" style="flex:1;height:38px;border-radius:8px;border:0;background:#ef4444;color:#fff;font-weight:700;font-size:12px;cursor:pointer">Logout</button>
-    </div>
-  </div>
 </div>
+<div class="modal" id="expModal"><div class="modalBox"><h3>Export Report</h3><div class="opt" onclick="exportExcel('total')"><b>PMJAY Total Patient Record</b></div><div class="opt" onclick="exportExcel('cmht_total')"><b>CMHT Total Patient Record</b></div><div class="opt" onclick="exportExcel('kft')"><b>PMJAY KFT REPORT Record</b></div><div class="opt" onclick="exportExcel('cmhtkft')"><b>CMHT KFT REPORT Record</b></div><div class="opt" onclick="exportExcel('daily')"><b>PMJAY DAILY DIALYSIS LIST Record</b></div><div class="opt" onclick="exportExcel('cmhtdaily')"><b>CMHT Daily Dialysis Record</b></div><button class="btn btnG" style="width:100%;margin-top:10px" onclick="document.getElementById('expModal').style.display='none'">Cancel</button></div></div>
+<div id="logoutAllModal" style="position:fixed;inset:0;z-index:10002;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,0.6)"><div style="background:#fff;width:90%;max-width:340px;border-radius:14px;padding:20px;text-align:center;border:1px solid #e2e8f0"><div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:6px">Logout from all devices?</div><div style="font-size:11px;color:#64748b;margin-bottom:12px">Enter admin password</div><input type="password" id="adminPassInput" placeholder="Password" autocomplete="new-password" style="width:100%;height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;font-weight:600;font-size:13px;margin-bottom:8px;outline:none"><div id="passError" style="color:#ef4444;font-size:11px;font-weight:700;margin-bottom:8px;display:none">Wrong password!</div><div style="display:flex;gap:8px"><button id="cancelLogoutAll" style="flex:1;height:38px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;font-size:12px;cursor:pointer">Cancel</button><button id="confirmLogoutAll" style="flex:1;height:38px;border-radius:8px;border:0;background:#ef4444;color:#fff;font-weight:700;font-size:12px;cursor:pointer">Logout All</button></div></div></div>
 <script>
+window.allForSearch=[];window.notifList=[];window.notifUnread=0;
 function toggleWhiteBar(){if(window.innerWidth<=900){document.getElementById('whiteBar').classList.toggle('mOpen');document.getElementById('mobOverlay').classList.toggle('show');}else{document.getElementById('whiteBar').classList.toggle('folded');}}
 function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen');document.getElementById('mobOverlay').classList.remove('show');}
-document.addEventListener('DOMContentLoaded',function(){ 
-  document.getElementById('menuBtnTop').addEventListener('click',function(e){e.preventDefault();toggleWhiteBar();});
-  const adminBtn=document.getElementById('adminBtn');
-  const adminDropdown=document.getElementById('adminDropdown');
-  adminBtn?.addEventListener('click',(e)=>{e.stopPropagation(); adminDropdown.style.display = adminDropdown.style.display==='none' || adminDropdown.style.display==='' ? 'block':'none';});
-  document.addEventListener('click',(e)=>{ if(!e.target.closest('#adminMenuWrap')) adminDropdown.style.display='none'; });
-  document.getElementById('btnLogout')?.addEventListener('click',()=>{ if(confirm('Logout from this device?')){ localStorage.removeItem('shija_logged'); localStorage.removeItem('shija_login_time'); localStorage.removeItem('shija_role'); location.href='login.html'; } });
-  document.getElementById('btnLogoutAll')?.addEventListener('click',()=>{ adminDropdown.style.display='none'; document.getElementById('logoutAllModal').style.display='flex'; document.getElementById('adminPassInput').value=''; document.getElementById('passError').style.display='none'; });
-  document.getElementById('cancelLogoutAll')?.addEventListener('click',()=>{ document.getElementById('logoutAllModal').style.display='none'; });
-  document.getElementById('logoutAllModal')?.addEventListener('click',(e)=>{ if(e.target.id==='logoutAllModal') e.currentTarget.style.display='none'; });
-});
-let viewMode='list';
-window.setView=(mode)=>{viewMode=mode;document.getElementById('btnList').classList.toggle('active', mode==='list');document.getElementById('btnGrid').classList.toggle('active', mode==='grid');document.getElementById('tableWrap').classList.toggle('hidden', mode==='grid');document.getElementById('gridWrap').classList.toggle('hidden', mode==='list');if(mode==='grid'){ let sel=document.getElementById('pageSizeSel'); if(sel.value!=='12'){ sel.value='12'; pageSize=12; currentPage=1; } } renderTable();};
-window.closePhoto=()=>{document.getElementById('photoModal').classList.remove('show');};
-document.addEventListener('keydown',(e)=>{if(e.key==='Escape') closePhoto();});
+function toggleNotifPaper(e){if(e)e.stopPropagation();var p=document.getElementById('notifPaper');if(!p)return;var bell=document.getElementById('bellBtn');if(bell){var r=bell.getBoundingClientRect();var w=p.offsetWidth||260;var left=r.right-40;if(left<8)left=8;if(left+w>window.innerWidth-8)left=window.innerWidth-w-8;p.style.left=left+'px';p.style.top=(r.bottom+4)+'px';}p.classList.toggle('show');if(p.classList.contains('show'))renderNotifPaper();}
+function closeNotifPaper(){var p=document.getElementById('notifPaper');if(p)p.classList.remove('show');}
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmtNotifDate(ts){var t=null;if(!ts)return'';if(typeof ts==='number')t=new Date(ts);else if(ts.seconds)t=new Date(ts.seconds*1000);else if(ts.toDate)t=ts.toDate();else t=new Date(ts);if(!t||isNaN(t))return'';var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];var h=t.getHours(),ap=h>=12?'PM':'AM';h=h%12;if(h===0)h=12;return months[t.getMonth()]+' '+t.getDate()+', '+t.getFullYear()+' at '+h+':'+String(t.getMinutes()).padStart(2,'0')+' '+ap;}
+function renderNotifPaper(){
+  var list=document.getElementById('notifList');var title=document.getElementById('notifPaperTitle');if(!list)return;
+  var all=window.notifList||[];var items=all.slice(0,5);
+  if(title)title.textContent=(window.notifUnread||0)+' unread notifications';
+  if(!items.length){list.innerHTML='<div class="notifEmpty">🔔 No notifications</div>';return;}
+  list.innerHTML=items.map(function(n){
+    var name=escHtml(n.patientName||n.name||n.title||'');
+    var msg=n.message||n.text||'';
+    var text='';
+    if(msg){ text=escHtml(msg); }
+    else if(name){ text=name+' added as a patient'; }
+    else{ text='New notification'; }
+    return '<button type="button" class="notifItem" onclick="location.href=\'notification.html\'"><span style="flex:1;min-width:0"><b>'+text+'</b><small>'+fmtNotifDate(n.createdAt||n.timestamp||n.time||n.date)+'</small></span></button>';
+  }).join('');
+}
+function doGlobalSearch(){let el=document.getElementById('globalSearch');let q=(el.value||'').toLowerCase().trim();if(q.includes('admin')){el.value='';q='';document.getElementById('searchResult').classList.remove('show');return;}let box=document.getElementById('searchResult');if(!q){box.classList.remove('show');return;}let f=window.allForSearch.filter(p=>[p.name,p.shri,p.pmjay,p.contact,p.aadhaar,p.addr,p.scheme].join(' ').toLowerCase().includes(q)).slice(0,20);if(!f.length){box.innerHTML='<div class="sItem"><b>No patient</b></div>';box.classList.add('show');return;}let h='';f.forEach(p=>{let badge=p.scheme==='CMHT'?'<span class="badgeCMHT">CMHT</span>':'<span class="badgePMJAY">PMJAY</span>';h+=`<div class="sItem" onclick="location.href='searchpatient.html?shri=${encodeURIComponent(p.shri)}'"><div><b>${p.name}</b> <small>${p.shri}</small> ${badge}</div></div>`;});box.innerHTML=h;box.classList.add('show');}
+document.addEventListener('DOMContentLoaded',function(){document.getElementById('menuBtnTop').addEventListener('click',function(e){e.preventDefault();toggleWhiteBar();});var bell=document.getElementById('bellBtn');if(bell)bell.addEventListener('click',toggleNotifPaper);document.addEventListener('click',function(e){if(!e.target.closest('#bellWrap') && !e.target.closest('#notifPaper'))closeNotifPaper();if(!e.target.closest('.searchWrap') && !e.target.closest('#adminMenuWrap')){document.getElementById('searchResult').classList.remove('show');}});let gs=document.getElementById('globalSearch');if(gs){gs.value='';gs.addEventListener('focus',function(){if(this.value.toLowerCase().includes('admin')) this.value='';});gs.addEventListener('input',doGlobalSearch);}const adminBtn=document.getElementById('adminBtn');const adminDropdown=document.getElementById('adminDropdown');adminBtn.addEventListener('click',(e)=>{e.stopPropagation();adminDropdown.style.display=adminDropdown.style.display==='none'||adminDropdown.style.display===''?'block':'none';});document.addEventListener('click',(e)=>{if(!e.target.closest('#adminMenuWrap')) adminDropdown.style.display='none';});document.getElementById('btnLogout').addEventListener('click',()=>{if(confirm('Logout from this device?')){localStorage.removeItem('shija_logged');localStorage.removeItem('shija_login_time');localStorage.removeItem('shija_role');location.href='login.html';}});document.getElementById('btnLogoutAll').addEventListener('click',()=>{adminDropdown.style.display='none';document.getElementById('logoutAllModal').style.display='flex';document.getElementById('adminPassInput').value='';document.getElementById('passError').style.display='none';});document.getElementById('cancelLogoutAll').addEventListener('click',()=>{document.getElementById('logoutAllModal').style.display='none';});document.getElementById('logoutAllModal').addEventListener('click',(e)=>{if(e.target.id==='logoutAllModal') e.currentTarget.style.display='none';});});
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, query, where, serverTimestamp, setDoc, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = {apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"discharge-b9528.firebaseapp.com",projectId:"discharge-b9528",storageBucket:"discharge-b9528.firebasestorage.app",messagingSenderId:"1076050472607",appId:"1:1076050472607:web:736e0688a41462460efcaa"};
-const app = initializeApp(firebaseConfig,"kftMain_"+Math.random());
-const db = getFirestore(app);
-let yearSel=document.getElementById('yearSel'),now=new Date();
-for(let y=now.getFullYear()-2;y<=now.getFullYear()+1;y++){let o=document.createElement('option');o.value=y;o.textContent=y;if(y===now.getFullYear())o.selected=true;yearSel.appendChild(o);}
-document.getElementById('monthSel').value=now.getMonth();
-let patients=[];let currentPage=1;let pageSize=12;let selDate='1';let firebaseStatusMap={};
-let openSlideId=null;let photoCache={};let photoLoading={};let fullPhotoCache={};
-function cleanKey(k){return String(k||'').replace(/[^a-zA-Z0-9]/g,'_');}
-function escAttr(s){return String(s||'').replace(/"/g,'&quot;');}
-function getCachedThumb(shri){ try{ let v=localStorage.getItem('thumb_'+shri); if(v && v.length>100) return v; }catch(e){} return ''; }
-function setCachedThumb(shri, src){ try{ if(src && src.length<90000) localStorage.setItem('thumb_'+shri, src); }catch(e){} }
-function makeThumb(full, cb){
-  try{
-    let img=new Image(); img.onload=()=>{ let c=document.createElement('canvas'); let s=96; c.width=s; c.height=s; let ctx=c.getContext('2d'); let w=img.width,h=img.height; let m=Math.min(w,h); let sx=(w-m)/2, sy=(h-m)/2; ctx.drawImage(img,sx,sy,m,m,0,0,s,s); cb(c.toDataURL('image/jpeg',0.6)); }; img.onerror=()=>cb(''); img.src=full;
-  }catch(e){ cb(''); }
-}
-async function getThumbFor(p){
-  if(photoCache[p.shriId]) return photoCache[p.shriId];
-  let cached=getCachedThumb(p.shriId); if(cached){ photoCache[p.shriId]=cached; return cached; }
-  if(p.photo){ let t=p.photo; photoCache[p.shriId]=t; setCachedThumb(p.shriId,t); return t; }
-  try{
-    let c=cleanKey(p.shriId||p.patientName||'');
-    let snap=await getDoc(doc(db,"patient_photos",c+"_photo"));
-    if(snap.exists()){
-      let d=snap.data();
-      if(d.thumb && d.thumb.length<90000){ photoCache[p.shriId]=d.thumb; setCachedThumb(p.shriId,d.thumb); return d.thumb; }
-      if(d.full && d.full.length>100){
-        return await new Promise(res=>{ makeThumb(d.full,(t)=>{ if(t){ photoCache[p.shriId]=t; setCachedThumb(p.shriId,t); } res(t); }); });
-      }
-    }
-    let csnap=await getDocs(collection(db,"patient_photos",c+"_photo","chunks"));
-    if(!csnap.empty){ let arr=[]; csnap.forEach(d=>arr.push(d.data())); arr.sort((a,b)=>a.index-b.index); let full=arr.map(a=>a.data).join(''); if(full){ fullPhotoCache[p.shriId]=full; return await new Promise(res=>{ makeThumb(full,(t)=>{ if(t){ photoCache[p.shriId]=t; setCachedThumb(p.shriId,t); } res(t); }); }); } }
-  }catch(e){}
-  return '';
-}
-async function getFullFor(p){
-  if(fullPhotoCache[p.shriId]) return fullPhotoCache[p.shriId];
-  if(p.photo){ fullPhotoCache[p.shriId]=p.photo; return p.photo; }
-  try{
-    let c=cleanKey(p.shriId||p.patientName||'');
-    let snap=await getDoc(doc(db,"patient_photos",c+"_photo"));
-    if(snap.exists()){ let d=snap.data(); if(d.full && d.full.length>100){ fullPhotoCache[p.shriId]=d.full; return d.full; } }
-    let csnap=await getDocs(collection(db,"patient_photos",c+"_photo","chunks"));
-    if(!csnap.empty){ let arr=[]; csnap.forEach(d=>arr.push(d.data())); arr.sort((a,b)=>a.index-b.index); let full=arr.map(a=>a.data).join(''); if(full){ fullPhotoCache[p.shriId]=full; return full; } }
-    if(photoCache[p.shriId]) return photoCache[p.shriId];
-  }catch(e){}
-  return photoCache[p.shriId]||'';
-}
-window.openPhotoPopup=async(name,shri,src)=>{
-  document.getElementById('photoName').textContent=name||'';
-  document.getElementById('photoShri').textContent='SHRI: '+(shri||'');
-  let img=document.getElementById('photoView');let av=document.getElementById('photoViewAvatar');
-  if(src){ img.style.display='block'; av.style.display='none'; img.src=src; }
-  else { img.style.display='none'; av.style.display='grid'; av.textContent=(name||'S').trim().charAt(0).toUpperCase(); }
-  document.getElementById('photoModal').classList.add('show');
-  let p=patients.find(x=>x.shriId===shri);
-  if(p){ let full=await getFullFor(p); if(full && document.getElementById('photoModal').classList.contains('show')){ img.style.display='block'; av.style.display='none'; img.src=full; } }
-};
-function updatePhotoInDOM(shri, src){
-  if(!src) return;
-  document.querySelectorAll(`[data-photo-shri="${CSS.escape(shri)}"]`).forEach(el=>{ if(el.tagName==='IMG'){ el.src=src; el.style.display='block'; } });
-}
-async function loadMasterPatients(){
-  try{
-    const snap = await getDocs(collection(db,"patients"));
-    let fbPatients=[];snap.forEach(d=>{let p=d.data();if(p.deleted) return;fbPatients.push({patientName:p.patientName||p.name||'',shriId:p.shriId||p.shri||'',pmjayId:p.pmjayId||p.PMJAY||'',contactNo:p.contactNo||p.contact||'',address:p.address||'',photo:p.photo||p.photoUrl||p.photoURL||p.image||p.imageUrl||p.profilePic||p.profilePhoto||p.avatar||p.avatarUrl||''});});
-    fbPatients.sort((a,b)=>(a.patientName||'').localeCompare(b.patientName||''));patients=fbPatients;
-    fbPatients.slice(0,12).forEach(p=>{ let c=getCachedThumb(p.shriId); if(c) photoCache[p.shriId]=c; });
-    loadFromFirebase();
-  }catch(e){ console.error(e); }
-}
-function getFiltered(){
- let s=document.getElementById('searchAdded').value.toLowerCase().trim();
- if(s.includes('shija')||s.includes('admin')||s.includes('jack')){document.getElementById('searchAdded').value=''; return patients;}
- if(!s) return patients;
- return patients.filter(p=> (p.patientName||'').toLowerCase().includes(s)|| (p.shriId||'').toLowerCase().includes(s));
-}
-function escQ(s){return String(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');}
-function photoHtml(p){
-  let initial=(p.patientName||'S').trim().charAt(0).toUpperCase();
-  let src=photoCache[p.shriId]||p.photo||getCachedThumb(p.shriId)||'';
-  if(src){ photoCache[p.shriId]=src; return `<img src="${src}" class="pPhoto" data-photo-shri="${escAttr(p.shriId)}" alt="" loading="eager" decoding="async" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','${src}')" onerror="this.style.display='none'">`; }
-  return `<span class="pAvatar" data-photo-shri="${escAttr(p.shriId)}" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','')">${initial}</span>`;
-}
-function gridPhotoHtml(p){
-  let initial=(p.patientName||'S').trim().charAt(0).toUpperCase();
-  let src=photoCache[p.shriId]||p.photo||getCachedThumb(p.shriId)||'';
-  if(src){ photoCache[p.shriId]=src; return `<img src="${src}" class="gridPhoto" data-photo-shri="${escAttr(p.shriId)}" alt="" loading="eager" decoding="async" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','${src}')" onerror="this.style.display='none'">`; }
-  return `<span class="gridAvatar" data-photo-shri="${escAttr(p.shriId)}" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','')">${initial}</span>`;
-}
-function renderPageBtns(total, totalPages){
-  let wrap=document.getElementById('pageBtns');let info=document.getElementById('pageInfo');
-  if(totalPages<=1){ wrap.innerHTML=''; info.textContent = total>0 ? `Showing 1 - ${total} of ${total} patients` : ''; return; }
-  let start=(currentPage-1)*pageSize+1; let end=Math.min(currentPage*pageSize, total);
-  info.textContent=`Showing ${start} - ${end} of ${total} patients | Page ${currentPage} of ${totalPages}`;
-  let html=`<button onclick="goToPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹ Prev</button>`;
-  let s=Math.max(1, currentPage-2); let e=Math.min(totalPages, s+4); if(e-s<4) s=Math.max(1, e-4);
-  for(let i=s;i<=e;i++){ html+=`<button onclick="goToPage(${i})" class="${i===currentPage?'active':''}">${i}</button>`; }
-  html+=`<button onclick="goToPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>Next ›</button>`; wrap.innerHTML=html;
-}
-window.goToPage=(p)=>{ let filtered=getFiltered(); let totalPages = Math.max(1, Math.ceil(filtered.length/pageSize)); if(p<1) p=1; if(p>totalPages) p=totalPages; currentPage=p; renderTable(); };
-window.changePageSize=()=>{ let v=document.getElementById('pageSizeSel').value; pageSize = parseInt(v); currentPage=1; renderTable(); };
-window.resetPageAndLoad=()=>{ currentPage=1; renderTable(); };
-window.setDate=(d)=>{ selDate=d; loadFromFirebase(); };
-window.loadFromFirebase=async()=>{
- let y=document.getElementById('yearSel').value,m=document.getElementById('monthSel').value;
- try{
-  let q=query(collection(db,"kft_reports"), where("year","==",String(y)), where("month","==",String(m)), where("day","==",String(selDate)));
-  let snap=await getDocs(q);firebaseStatusMap={};snap.forEach(d=>{let data=d.data();firebaseStatusMap[data.shriId]=data.statusBool;});currentPage=1; renderTable();
- }catch(e){ firebaseStatusMap={}; renderTable(); }
-};
-function closeAllSlides(){ document.querySelectorAll('.kftSlide.show').forEach(el=>el.classList.remove('show')); openSlideId=null; }
-document.addEventListener('click',(e)=>{ if(!e.target.closest('.kftCell')) closeAllSlides(); });
-window.toggleSlide=(shri, id)=>{
-  let el=document.getElementById(id);
-  if(!el) return;
-  let isOpen=el.classList.contains('show');
-  closeAllSlides();
-  if(!isOpen){ el.classList.add('show'); openSlideId=id; }
-};
-window.confirmYes=async(shri, pname)=>{
-  closeAllSlides();
-  let y=document.getElementById('yearSel').value,m=document.getElementById('monthSel').value;
-  let cur=firebaseStatusMap[shri]||false; let newVal=!cur;
-  firebaseStatusMap[shri]=newVal; renderTable();
-  try{ const docId = `${y}_${m}_${selDate}_${shri}`.replace(/[^a-zA-Z0-9_]/g,'_'); await setDoc(doc(db, "kft_reports", docId), {year: String(y), month: String(m), day: String(selDate), shriId: shri, patientName: pname||shri, status: newVal? "Submitted":"Not-yet", statusBool: newVal, createdAt: serverTimestamp(), localTime: new Date().toLocaleString()});}catch(e){}
-};
-window.confirmNo=()=>{ closeAllSlides(); };
-async function renderTable(){
- let filtered=getFiltered();let totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));if(currentPage>totalPages)currentPage=totalPages;
- let pageItems=filtered.slice((currentPage-1)*pageSize,currentPage*pageSize);let startIndex=(currentPage-1)*pageSize;
- let toLoad=pageItems.filter(p=>!photoCache[p.shriId] && !p.photo && !photoLoading[p.shriId] && !getCachedThumb(p.shriId));
- toLoad.forEach(p=>{ photoLoading[p.shriId]=true; });
- Promise.all(toLoad.map(p=>getThumbFor(p).then(src=>{ photoLoading[p.shriId]=false; if(src) updatePhotoInDOM(p.shriId, src); }).catch(()=>{ photoLoading[p.shriId]=false; })));
- let y=document.getElementById('yearSel').value,m=document.getElementById('monthSel').value;
- let dateKey=`${y}-${String(parseInt(m)+1).padStart(2,'0')}-${selDate}`;
- let html='<colgroup><col style="width:5%"><col style="width:19%"><col style="width:11%"><col style="width:14%"><col style="width:11%"><col style="width:6%"><col style="width:24%"><col style="width:10%"></colgroup><tr><th>SL No</th><th>Patient Name</th><th>SHRI ID</th><th>KFT Status</th><th>Contact</th><th>Photo</th><th>Address</th><th>Date</th></tr>';
- let gridHtml='<div class="tableWatermark"><img src="loko.png" alt="SHIJA Logo"></div>';
- for(let i=0;i<pageItems.length;i++){
-  let p=pageItems[i];let cur=firebaseStatusMap[p.shriId]||false;
-  let safeShri=(p.shriId||'').replace(/'/g,"\\'");
-  let safeName=(p.patientName||'').replace(/'/g,"\\'");
-  let slideId=`slide_${startIndex+i}`;
-  let gridSlideId=`gslide_${startIndex+i}`;
-  let badge=cur?
-    `<div class="kftCell"><span class="badgeRecv" onclick="event.stopPropagation();toggleSlide('${safeShri}','${slideId}')">RECEIVED ✓</span><div class="kftSlide" id="${slideId}"><span class="q">NOT-RECEIVED?</span><button class="yes" onclick="event.stopPropagation();confirmYes('${safeShri}','${safeName}')">YES</button><button class="no" onclick="event.stopPropagation();confirmNo()">NO</button></div></div>`
-    :
-    `<div class="kftCell"><span class="badgeNot" onclick="event.stopPropagation();toggleSlide('${safeShri}','${slideId}')">NOT-RECEIVED ✗</span><div class="kftSlide" id="${slideId}"><span class="q">RECEIVED?</span><button class="yes" onclick="event.stopPropagation();confirmYes('${safeShri}','${safeName}')">YES</button><button class="no" onclick="event.stopPropagation();confirmNo()">NO</button></div></div>`;
-  html+=`<tr>
-    <td><div class="sl">${startIndex+i+1}</div></td>
-    <td class="nameCell"><b>${p.patientName}</b></td>
-    <td><span class="shri">${p.shriId||''}</span></td>
-    <td>${badge}</td>
-    <td>${p.contactNo||'-'}</td>
-    <td>${photoHtml(p)}</td>
-    <td class="addrCell">${p.address||'-'}</td>
-    <td>${dateKey}</td>
-  </tr>`;
-  let gridBadge=cur?
-    `<div class="kftCell"><span class="badgeRecv" onclick="event.stopPropagation();toggleSlide('${safeShri}','${gridSlideId}')">RECEIVED ✓</span><div class="kftSlide" id="${gridSlideId}"><span class="q">NOT-RECEIVED?</span><button class="yes" onclick="event.stopPropagation();confirmYes('${safeShri}','${safeName}')">YES</button><button class="no" onclick="event.stopPropagation();confirmNo()">NO</button></div></div>`
-    :
-    `<div class="kftCell"><span class="badgeNot" onclick="event.stopPropagation();toggleSlide('${safeShri}','${gridSlideId}')">NOT-RECEIVED ✗</span><div class="kftSlide" id="${gridSlideId}"><span class="q">RECEIVED?</span><button class="yes" onclick="event.stopPropagation();confirmYes('${safeShri}','${safeName}')">YES</button><button class="no" onclick="event.stopPropagation();confirmNo()">NO</button></div></div>`;
-  gridHtml+=`<div class="gridCard">
-    <div class="hoverPop"><div class="popTitle">${p.patientName||'No Name'}</div><div class="popRow"><span>SHRI ID:</span><span>${p.shriId||'-'}</span></div><div class="popRow"><span>Contact:</span><span>${p.contactNo||'-'}</span></div><div class="popRow"><span>PMJAY ID:</span><span>${p.pmjayId||'-'}</span></div><div class="popRow"><span>KFT:</span><span>${cur?'RECEIVED':'NOT-RECEIVED'}</span></div><div class="popRow"><span>Date:</span><span>${dateKey}</span></div></div>
-    ${gridPhotoHtml(p)}
-    <b>${p.patientName||'No Name'}</b><div class="gridMeta"><div class="gridMetaRow"><span>SHRI ID</span><b>${p.shriId||'-'}</b></div><div class="gridMetaRow"><span>Contact</span><b>${p.contactNo||'-'}</b></div><div class="gridMetaRow"><span>PMJAY ID</span><b>${p.pmjayId||'-'}</b></div><div class="gridMetaRow addrRow"><span>Address</span><b>${p.address||'-'}</b></div></div><div>${gridBadge}</div>
-  </div>`;
- }
- if(filtered.length===0) html+=`<tr><td colspan="8" style="text-align:center;padding:20px">No patient found</td></tr>`;
- document.getElementById('tbl').innerHTML=html;
- document.getElementById('gridWrap').innerHTML=gridHtml;
- renderPageBtns(filtered.length, totalPages);
-}
-window.renderTable=renderTable;
-window.exportExcel=()=>{
-  let y=document.getElementById('yearSel').value,m=document.getElementById('monthSel').value;
-  let months=["January","February","March","April","May","June","July","August","September","October","November","December"];
-  let dateKey=`${months[m]}_${selDate}_${y}`;let filtered=getFiltered();
-  let rows=filtered.map((p,i)=>{let cur=firebaseStatusMap[p.shriId]||false;return {SL:i+1,Name:p.patientName,SHRI_ID:p.shriId,Contact:p.contactNo||'',KFT_Status:cur?'Received':'Not-Received',Date:dateKey};});
-  let ws=XLSX.utils.json_to_sheet(rows);let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"KFT "+dateKey);XLSX.writeFile(wb,`KFT_${dateKey}.xlsx`);
-};
+import { getFirestore, collection, getDocs, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const config={apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"discharge-b9528.firebaseapp.com",projectId:"discharge-b9528",storageBucket:"discharge-b9528.firebasestorage.app",messagingSenderId:"1076050472607",appId:"1:1076050472607:web:736e0688a41462460efcaa"};
+const app=initializeApp(config);const db=getFirestore(app);
+let todayStr=new Date().toISOString().slice(0,10);let dd=document.getElementById('dashDate');if(dd){dd.value=todayStr;dd.addEventListener('change',loadDashboard);}
+async function loadDashboard(){try{let snap=await getDocs(collection(db,"patients"));document.getElementById('v1').textContent=snap.size;window.allForSearch=[];snap.forEach(d=>{let p=d.data();window.allForSearch.push({name:p.patientName||p.name||'',shri:p.shriId||p.shri||d.id,pmjay:p.pmjayId||p.pmjay||'',contact:p.contactNo||'',aadhaar:p.aadhaar||'',addr:p.address||'',scheme:'PMJAY'});});let csnap=await getDocs(collection(db,"cmht_patients"));document.getElementById('vCMHT').textContent=csnap.size;csnap.forEach(d=>{let p=d.data();window.allForSearch.push({name:p.patientName||p.name||'',shri:p.shriId||p.shri||d.id,pmjay:p.cmhtId||p.cmht||'',contact:p.contactNo||'',aadhaar:p.aadhaar||'',addr:p.address||'',scheme:'CMHT'});});window.allForSearch.sort((a,b)=>a.name.localeCompare(b.name));}catch(e){}}
+loadDashboard();
+window.exportExcel=async(type)=>{let sel=document.getElementById('dashDate').value;let wb=XLSX.utils.book_new();let ws=XLSX.utils.json_to_sheet([{Date:sel}]);XLSX.utils.book_append_sheet(wb,ws,"Export");XLSX.writeFile(wb,`${type}_${sel}.xlsx`);document.getElementById('expModal').style.display='none';};
 const ADMIN_PASSWORD="jack8189";
-document.getElementById('confirmLogoutAll')?.addEventListener('click',async()=>{
-  let pass=document.getElementById('adminPassInput').value.trim();
-  if(pass!==ADMIN_PASSWORD){ document.getElementById('passError').style.display='block'; return; }
-  document.getElementById('passError').style.display='none';
-  let btn=document.getElementById('confirmLogoutAll'); btn.innerText='...'; btn.disabled=true;
-  try{
-    await setDoc(doc(db, "system","global_logout"),{ logoutTime: Date.now(), timestamp: serverTimestamp(), triggeredBy:'admin' },{merge:true});
-    alert('All devices logged out!');
-    localStorage.removeItem('shija_logged'); localStorage.removeItem('shija_login_time'); location.href='login.html';
-  }catch(err){ alert(err.message); btn.innerText='Logout'; btn.disabled=false; }
-});
-document.getElementById('adminPassInput')?.addEventListener('keydown',(e)=>{ if(e.key==='Enter') document.getElementById('confirmLogoutAll').click(); });
-loadMasterPatients();
+const adminApp2=initializeApp(config,"admin_idx_"+Math.random());
+const adminDb=getFirestore(adminApp2);
+document.getElementById('confirmLogoutAll')?.addEventListener('click',async()=>{let pass=document.getElementById('adminPassInput').value.trim();if(pass!==ADMIN_PASSWORD){document.getElementById('passError').style.display='block';return;}document.getElementById('passError').style.display='none';let btn=document.getElementById('confirmLogoutAll');btn.innerText='...';btn.disabled=true;try{await setDoc(doc(adminDb,"system","global_logout"),{logoutTime:Date.now(),timestamp:serverTimestamp(),triggeredBy:'admin'},{merge:true});alert('All devices logged out!');localStorage.removeItem('shija_logged');localStorage.removeItem('shija_login_time');location.href='login.html';}catch(err){alert(err.message);btn.innerText='Logout All';btn.disabled=false;}});
+document.getElementById('adminPassInput')?.addEventListener('keydown',(e)=>{if(e.key==='Enter') document.getElementById('confirmLogoutAll').click();});
+try{onSnapshot(doc(db,"system","global_logout"),(snap)=>{if(!snap.exists()) return;let lt=snap.data().logoutTime||0;let my=parseInt(localStorage.getItem('shija_login_time')||'0');if(lt>my&&my!==0){localStorage.removeItem('shija_logged');localStorage.removeItem('shija_login_time');localStorage.removeItem('shija_role');alert('🔒 Logged out by admin');location.href='login.html?reason=global';}});}catch(e){}
+let lastPending=-1;
+function applyNotifSnapshot(snap, isPending){
+  let arr=[]; snap.forEach(d=>{let data=d.data(); if(isPending && (data.status||'pending')!=='pending') return; arr.push({id:d.id,...data});});
+  arr.sort((a,b)=>{let ta=a.createdAt?.seconds||a.createdAt||0, tb=b.createdAt?.seconds||b.createdAt||0; if(typeof ta==='object')ta=ta.seconds||0; if(typeof tb==='object')tb=tb.seconds||0; return tb-ta;});
+  return arr;
+}
+try{
+  onSnapshot(collection(db,"notifications"),(snap)=>{
+    let arr=applyNotifSnapshot(snap,false);
+    window.notifList=arr;
+    window.notifUnread=arr.filter(d=>d.read!==true && d.isRead!==true && (d.status||'unread')!=='read').length;
+    if(document.getElementById('notifPaper')?.classList.contains('show'))renderNotifPaper();
+    let dash=document.getElementById('dashPending'); if(dash) dash.textContent=window.notifUnread;
+  });
+}catch(e){}
+try{
+  onSnapshot(collection(db,"pending_patients"),(snap)=>{
+    let pending=0; snap.forEach(d=>{ if((d.data().status||'pending')==='pending') pending++; });
+    let bell=document.getElementById('bellCount'); let dot=document.getElementById('bellDot'); let side=document.getElementById('sideBellBadge'); let btn=document.getElementById('bellBtn');
+    if(!(window.notifList||[]).length && pending>0){
+      let arr=[]; snap.forEach(d=>{let data=d.data(); if((data.status||'pending')==='pending') arr.push({id:d.id,patientName:data.patientName||data.name,message:(data.patientName||data.name||'')+' added as a patient',createdAt:data.createdAt||data.timestamp});});
+      window.notifList=arr; window.notifUnread=pending;
+      if(document.getElementById('notifPaper')?.classList.contains('show'))renderNotifPaper();
+    }
+    if(bell){ bell.textContent = pending>99 ? '99+' : pending; bell.style.display = pending>0 ? 'flex':'none'; }
+    if(dot){ dot.style.display = pending>0 ? 'block':'none'; }
+    if(side){ side.textContent = pending>99 ? '99+' : pending; side.style.display = pending>0 ? 'flex':'none'; }
+    if(btn && pending>lastPending && lastPending!==-1 && pending>0){ btn.classList.remove('ring'); void btn.offsetWidth; btn.classList.add('ring'); }
+    lastPending=pending;
+  });
+}catch(e){}
 </script>
 <script type="module" src="maintenance.js"></script>
 </body>
