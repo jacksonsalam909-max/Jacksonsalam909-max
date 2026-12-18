@@ -88,7 +88,7 @@ tr:hover td.remarkTd{background:#fef3c7!important}
 .remarkInput:focus{border-color:#d97706;box-shadow:0 0 0 3px rgba(217,119,6,.15)}
 .remarkInput::placeholder{color:#a8a29e;font-weight:500}
 .remarkInput.editing{border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.15)!important;background:#eff6ff!important}
-.remarkInput.locked{background:#f8fafc!important;border-color:#e2e8f0!important;color:#475569!important;cursor:default}
+.remarkInput.locked{background:#f8fafc!important;border-color:#e2e8f0!important;color:#475569!important;cursor:not-allowed!important;pointer-events:none!important}
 .remarkSaved{font-size:10px;font-weight:800;color:#059669;margin-top:3px;display:block;min-height:13px;text-align:left}
 .actionBtns{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
 .actBtn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;justify-content:center;width:100%;min-width:100px;transition:.2s}
@@ -280,8 +280,8 @@ function remarkHtml(p){
   let val=remarkMap[p.shriId]||'';let isEditing=!!remarkEditMode[p.shriId];
   let isLocked=!!remarkSaved[p.shriId] && !isEditing;
   let cls=isLocked?'remarkInput locked':'remarkInput editing';
-  let ro=isLocked?'readonly':'';
-  return `<input class="${cls}" id="rmkInput_${escAttr(p.shriId)}" type="text" placeholder="Type remark..." value="${escAttr(val)}" ${ro} onkeydown="if(event.key==='Enter'){event.preventDefault();saveRemark('${escQ(p.shriId)}','${escQ(p.patientName)}',document.getElementById('rmkBtn_${escAttr(p.shriId)}'));}" onclick="if(this.readOnly){toggleRemarkBtn('${escQ(p.shriId)}','${escQ(p.patientName)}',document.getElementById('rmkBtn_${escAttr(p.shriId)}'))}"><span class="remarkSaved" id="rmkSaved_${escAttr(p.shriId)}"></span>`;
+  let ro=isLocked?'readonly disabled':'';
+  return `<input class="${cls}" id="rmkInput_${escAttr(p.shriId)}" type="text" placeholder="Type remark..." value="${escAttr(val)}" ${ro} onkeydown="if(event.key==='Enter'){event.preventDefault();saveRemark('${escQ(p.shriId)}','${escQ(p.patientName)}',document.getElementById('rmkBtn_${escAttr(p.shriId)}'));}"><span class="remarkSaved" id="rmkSaved_${escAttr(p.shriId)}"></span>`;
 }
 function actionHtml(p){
   let safeShri=String(p.shriId||'').replace(/'/g,"\\'");let safeName=String(p.patientName||'').replace(/'/g,"\\'");let isEditing=!!remarkEditMode[p.shriId];
