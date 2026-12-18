@@ -1,320 +1,360 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Collection Report</title>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>UPLOAD FILES - EVERYDAY DISCHARGE</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui}
-body{background:#f1f5f9;display:flex;overflow-x:hidden}
-.whiteBar{position:fixed;left:0;top:0;bottom:0;width:310px!important;min-width:310px!important;height:100vh;background:#0f172a;color:#94a3b8;display:flex;flex-direction:column;justify-content:space-between;z-index:90;overflow:hidden;transition:width .32s ease, transform .32s ease}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter;-webkit-tap-highlight-color:transparent}
+html,body{background:#f8fafc;min-height:100vh;overflow-x:hidden}
+body{display:flex}
+.whiteBar{position:fixed;left:0;top:0;bottom:0;width:270px;min-width:270px;height:100vh;background:#0f172a;display:flex;flex-direction:column;justify-content:space-between;z-index:90;transition:.32s;scrollbar-width:none!important;-ms-overflow-style:none!important}
 .whiteBar.folded{width:72px!important;min-width:72px!important}
-.mainWrap{flex:1;margin-left:310px!important;transition:margin-left .32s ease;min-height:100vh;display:flex;flex-direction:column;background:#f1f5f9;width:calc(100% - 310px)!important}
+.mainWrap{flex:1;margin-left:270px;transition:.32s;width:calc(100% - 270px);min-height:100vh;background:#f8fafc}
 .whiteBar.folded ~ .mainWrap{margin-left:72px!important;width:calc(100% - 72px)!important}
-.sHead{padding:16px 12px;display:flex;align-items:center;gap:12px;background:#fff!important;border-bottom:1px solid #e2e8f0;flex-shrink:0;overflow:hidden}
-.sLogo{width:42px;min-width:42px;height:42px;background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden;padding:3px;border:1px solid #e2e8f0}
+.sHead{padding:18px 14px;display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #e2e8f0}
+.sLogo{width:46px;height:46px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;border:1px solid #e2e8f0;overflow:hidden}
 .sLogo img{width:100%;height:100%;object-fit:contain}
-.sTitle b{color:#0f172a;font-size:16px;font-weight:900}
-.sTitle span{font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700}
-.whiteBar.folded .sTitle{display:none}
-.whiteBar.folded .sHead{justify-content:center;padding:14px 0}
-.sMenu{flex:1;padding:8px 8px;overflow-y:auto;background:#0f172a}
-.sMenu::-webkit-scrollbar{width:0}
-.sMenu a{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:12px;text-decoration:none;color:#94a3b8;font-size:13px;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;transition:.2s}
-.sMenu a:hover{background:#1e293b;color:#fff}
-.sMenu a.active{background:#1e293b;color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px #334155}
-.mi{width:36px;min-width:36px;height:36px;display:grid;place-items:center;background:#1e293b;border-radius:10px;flex-shrink:0}
+.sTitle b{color:#0f172a;font-size:18px;font-weight:900;display:block;line-height:1}
+.sTitle span{font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;display:block;margin-top:2px}
+.whiteBar.folded .sTitle,.whiteBar.folded .ml,.whiteBar.folded .footFull{display:none}
+.sMenu{flex:1;padding:8px;overflow-y:auto;scrollbar-width:none!important}
+.sMenu::-webkit-scrollbar,.whiteBar::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.sMenu a{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:12px;text-decoration:none;color:#94a3b8;font-size:13.5px;font-weight:500;margin-bottom:2px;white-space:nowrap;border-left:3px solid transparent}
+.sMenu a:hover{background:#1e293b!important;color:#fff!important;border-left-color:#2563eb}
+.sMenu a.active{background:#1e293b;color:#fff;font-weight:600;border-left-color:#2563eb}
+.mi{width:34px;min-width:34px;height:34px;display:grid;place-items:center;background:#1e293b;border-radius:8px}
 .mi svg{width:18px;height:18px;stroke:#94a3b8;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.ml{overflow:hidden;text-overflow:ellipsis}
-.whiteBar.folded .ml{display:none}
-.whiteBar.folded .sMenu a{justify-content:center;padding:12px 0}
-.sFoot{padding:12px;border-top:1px solid #1e293b;font-size:10px;color:#64748b}
-.whiteBar.folded .sFoot{display:none}
-.top{height:68px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:20;gap:12px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;color:#0f172a}
-.menuBtnTop{width:40px;height:36px;background:transparent!important;border:none!important;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
-.menuBtnTop span{display:block;width:20px;height:2.5px;background:#0f172a;border-radius:2px}
-.topRight{display:flex;align-items:center;gap:10px;margin-left:auto}
-.content{flex:1;padding:20px 24px;max-width:100%;width:100%}
-.btn{padding:10px 14px;border:0;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px}.btnP{background:#059669;color:#fff}.btnG{background:#e2e8f0;color:#0f172a}
-.filterBox{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 16px #00000010}
-.filterRow1{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.filterRow1 label{font-size:12px;font-weight:800;color:#0f172a}
-.filterRow1 select{padding:10px 12px;border-radius:10px;border:1.5px solid #e2e8f0;font-weight:700;font-size:13px;outline:0;background:#fff}
-.filterRow2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid #f1f5f9;padding-top:14px;width:100%}
-.searchInput{flex:1!important;min-width:0!important;max-width:none!important;width:100%!important;padding:14px 18px!important;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff;font-weight:600;font-size:14px;outline:0}
-.searchInput:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
-.btnBlue{background:#2563eb;color:#fff;border:0;padding:14px 24px;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
-.btnExp{background:#059669!important;color:#fff;border:0;padding:10px 14px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
-.listWrap{margin-top:14px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px #00000010;width:100%}
-.listScroll{overflow-x:auto;width:100%}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:1280px;table-layout:auto}
-th{padding:12px 6px;font-size:10.5px;color:#334155;background:#f8fafc;text-align:center;font-weight:800;text-transform:uppercase;white-space:nowrap;border-bottom:1.5px solid #e2e8f0}
-th.lightHead{background:#eef2ff!important;color:#312e81!important}
-th.slHead{min-width:70px!important;width:70px!important}
-th.photoHead{min-width:70px!important;width:70px!important}
-th.testHead{min-width:132px}
-th.allHead{background:#dcfce7!important;color:#166534!important;min-width:148px}
-th.remarkHead{background:#fef3c7!important;color:#92400e!important;min-width:220px}
-th.actionHead{background:#ede9fe!important;color:#5b21b6!important;min-width:110px}
-td{padding:10px 6px;font-size:13px;border-bottom:1px solid #f1f5f9;vertical-align:top;text-align:center;border-right:1px solid #f1f5f9;overflow:hidden}
-td:last-child{border-right:0}
-td.testTd,td.allTd{padding:0!important;vertical-align:middle!important}
-td.testTd{background:var(--tint)!important}
-td.testTd.collected{background:var(--tc)!important}
-td.allTd{background:#f1f5f9}
-td.allTd.collected{background:#dcfce7}
-td.slTd{min-width:70px!important;width:70px!important;vertical-align:middle!important;padding:10px 6px!important}
-td.photoTd{min-width:70px!important;width:70px!important;vertical-align:middle!important;padding:8px 4px!important}
-td.remarkTd{background:#fffbeb!important;min-width:220px;vertical-align:top}
-td.actionTd{background:#eef2ff!important;vertical-align:top}
-tr:hover td{background:#f8fafc}
-tr:hover td.testTd:not(.collected){filter:brightness(.97)}
-tr:hover td.remarkTd{background:#fef3c7!important}
-.sl{background:#ede9fe;width:48px;height:32px;display:grid;place-items:center;border-radius:8px;font-weight:800;color:#6d28d9;font-size:14px;margin:0 auto}
-.nameCell{text-align:left!important;white-space:normal!important;word-break:break-word!important;line-height:1.35;min-width:190px;max-width:240px;vertical-align:top}
-.nameCell b{font-size:13.5px;display:block;color:#0f172a;line-height:1.3}
-.contactRow{display:flex;align-items:center;gap:6px;margin-top:5px}
-.callBtn{width:20px;height:20px;min-width:20px;border-radius:50%;background:#16a34a!important;border:1.5px solid #16a34a;display:grid;place-items:center;text-decoration:none;flex-shrink:0;transition:.2s;box-shadow:0 1px 4px rgba(22,163,74,.4)}
-.callBtn:hover{background:#15803d!important;transform:scale(1.1)}
-.callBtn svg{width:10px;height:10px;stroke:#fff!important;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.contactNum{font-size:12px;color:#0f172a;font-weight:700;text-decoration:none}
-.contactNum:hover{color:#059669;text-decoration:underline}
-.noContact{font-size:11px;color:#94a3b8;font-weight:600}
-.shriTag{background:#2563eb;color:#fff;padding:5px 8px;border-radius:6px;font-weight:800;font-size:11px;white-space:nowrap}
-.avatar{width:40px;height:40px;border-radius:50%;background:#2563eb;color:#fff;display:grid;place-items:center;font-weight:900;font-size:16px;flex-shrink:0;overflow:hidden;border:2px solid #dbeafe;cursor:pointer;margin:0 auto}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.remarkInput{width:100%;min-width:190px;padding:9px 10px;border-radius:8px;border:1.5px solid #fcd34d;background:#fff;font-size:12px;font-weight:600;color:#422006;outline:0;white-space:normal}
-.remarkInput:focus{border-color:#d97706;box-shadow:0 0 0 3px rgba(217,119,6,.15)}
-.remarkInput::placeholder{color:#a8a29e;font-weight:500}
-.remarkInput.editing{border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.15)!important;background:#eff6ff!important}
-.remarkInput.locked{background:#f8fafc!important;border-color:#e2e8f0!important;color:#475569!important;cursor:default}
-.remarkSaved{font-size:10px;font-weight:800;color:#059669;margin-top:3px;display:block;min-height:13px;text-align:left}
-.actionBtns{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
-.actBtn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;justify-content:center;width:100%;min-width:100px;transition:.2s}
-.actBtn svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.actSave{background:#059669!important;color:#fff!important}
-.actSave:hover{background:#047857!important}
-.actEdit{background:#ef4444!important;color:#fff!important;border:1.5px solid #ef4444!important}
-.actEdit:hover{background:#dc2626!important}
-.testCell{display:flex;width:100%;height:100%;min-height:56px;margin:0;padding:0}
-.badgeRecv,.badgeNot{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-weight:800;cursor:pointer;display:flex!important;align-items:center;justify-content:center;white-space:nowrap!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:56px!important;padding:0 8px!important;box-sizing:border-box;font-size:12px!important;line-height:1;text-decoration:none!important}
-.badgeRecv.test-VIRAL{color:#db2777!important}
-.badgeNot.test-VIRAL{color:#be185d!important}
-.badgeRecv.test-CALCIUM{color:#0f766e!important}
-.badgeNot.test-CALCIUM{color:#0f766e!important}
-.badgeRecv.test-PHOSPHATE{color:#92400e!important}
-.badgeNot.test-PHOSPHATE{color:#92400e!important}
-.badgeRecv.test-ALL{color:#059669!important;font-size:12px!important;font-weight:900!important}
-.badgeNot.test-ALL{color:#1e293b!important;font-size:12px!important;font-weight:800!important}
-.badgeRecv:hover,.badgeNot:hover{text-decoration:none!important}
-.empty{text-align:center;padding:40px 20px;color:#64748b;font-weight:700;background:#fff;border-radius:16px;border:1px dashed #cbd5e1;margin-top:14px}
-.pageBar{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:14px;box-shadow:0 4px 16px #00000010}
-.pageBtns{display:flex;gap:6px;flex-wrap:wrap}
-.pageBtns button{padding:8px 12px;border-radius:8px;border:1.5px solid #e2e8f0;background:#fff;font-weight:800;cursor:pointer;color:#0f172a}
-.pageBtns button.active{background:#0f172a;color:#fff;border-color:#0f172a}
-.confirmOverlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:10002;display:none;align-items:center;justify-content:center;padding:16px}
-.confirmOverlay.show{display:flex}
-.confirmBox{background:#fff;border-radius:12px;width:100%;max-width:260px!important;padding:14px 14px 12px!important;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
-.confirmBox h3{font-size:13px!important;font-weight:800!important;color:#0f172a;margin-bottom:4px;line-height:1.3}
-.confirmBox p{font-size:11px!important;color:#64748b;font-weight:500;margin-bottom:12px}
-.confirmBtns{display:flex;gap:8px}
-.confirmBtns button{flex:1;height:32px!important;border-radius:8px!important;border:0;font-weight:700!important;font-size:12px!important;cursor:pointer}
-.confirmYes{background:#059669;color:#fff}
-.confirmYes:hover{background:#047857}
-.confirmNo{background:#f1f5f9;color:#0f172a;border:1px solid #e2e8f0}
-.confirmNo:hover{background:#e2e8f0}
-#photoModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10001;align-items:center;justify-content:center;padding:20px;flex-direction:column}
-#photoModal.show{display:flex}
-#photoView{width:90vw;max-width:420px;aspect-ratio:1/1;object-fit:cover;border-radius:20px;border:4px solid #fff}
-#photoViewAvatar{width:200px;height:200px;border-radius:50%;background:#2563eb;color:#fff;display:none;place-items:center;font-weight:900;font-size:80px;border:4px solid #fff}
-#photoName{color:#fff;font-weight:800;margin-top:14px}
-#photoShri{color:#94a3b8;font-size:12px;margin-top:4px}
+.sMenu a:hover svg,.sMenu a.active svg{stroke:#fff}
+.sMenu a.active .mi{background:#3c25eb}
+.sFoot{padding:12px;border-top:1px solid #1e293b;font-size:11px;color:#64748b;text-align:center}
+.whiteBar:not(.folded) .footFold{display:none}
+.whiteBar.folded .sMenu a{justify-content:center!important;padding:12px 0!important;gap:0!important}
+.whiteBar.folded .sHead{justify-content:center!important;padding:12px 0!important}
+.top{height:72px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:20}
+.logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:18px;color:#0f172a}
+.menuBtnTop{width:42px;height:40px;background:#fff;border:none!important;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.menuBtnTop span{display:block;width:22px;height:2.6px;background:#0f172a;border-radius:2px}
 #mobOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:89}
 #mobOverlay.show{display:block}
-.hidden{display:none!important}
+.btnBack{background:#fff!important;color:#0f172a!important;border:1.5px solid #cbd5e1!important;border-radius:4px!important;padding:8px 18px!important;font-weight:800!important;text-decoration:none!important;font-size:13px!important}
+.content{padding:14px;background:#f8fafc}
+.dailyControls{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.filterLeft{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.searchBox{position:relative;min-width:180px;max-width:260px;flex:1}
+.searchBox input{width:100%;padding:9px 12px 9px 36px;border:1.5px solid #e2e8f0;border-radius:20px;font-weight:600;background:#f8fafc;outline:0;font-size:13px}
+.searchBox svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:#64748b;fill:none;stroke-width:2}
+.filterWrap{position:relative}
+.filterBtn{padding:8px 12px;border-radius:8px;border:1.5px solid #e2e8f0;background:#fff;font-weight:800;font-size:11px;color:#0f172a;cursor:pointer;display:flex;align-items:center;gap:6px}
+.filterBtn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.dropdown{position:absolute;top:110%;left:0;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.15);padding:6px;display:none;z-index:20;min-width:150px}
+.dropdown.show{display:block}
+.dropdown div{padding:8px 10px;border-radius:6px;cursor:pointer;font-weight:700;font-size:13px}
+.dropdown div:hover{background:#0f172a;color:#fff}
+.dateNav{display:flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #e2e8f0;border-radius:8px;padding:2px 4px}
+.dateArrow{width:28px;height:28px;border-radius:6px;border:1.5px solid #e2e8f0;background:#fff;cursor:pointer;display:grid;place-items:center;font-weight:900}
+.dateNav input{border:none;font-weight:800;font-size:13px;width:118px;text-align:center;outline:0;background:#fff}
+.pager{display:flex;gap:8px;align-items:center}
+.pager button{padding:8px 14px;border-radius:8px;border:1.5px solid #e2e8f0;background:#fff;font-weight:800;cursor:pointer}
+.pager button:disabled{opacity:.35}
+.pager span{font-weight:900;font-size:13px}
+.patientBlock{margin-bottom:20px;border-radius:14px;overflow:visible!important}
+.headerTop{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px 14px 0 0;padding:12px 14px}
+.pTitle{font-size:14px;font-weight:900;color:#0f172a;white-space:pre-wrap;word-break:break-word}
+.pTags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pTags span{background:#f8fafc;border:1px solid #e2e8f0;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;color:#64748b}
+.uploadSection{position:relative;display:flex;gap:10px;flex-wrap:wrap;padding:12px 12px 62px;background:#fff;border:1.5px solid #e2e8f0;border-top:0;border-radius:0 0 14px 14px;overflow:visible!important}
+.uploadCol{flex:1;min-width:0;background:#f8fafc;border-radius:10px;padding:10px;border:1px solid #f1f5f9;display:flex;flex-direction:column;align-items:center}
+.uploadCol b{font-size:10px;font-weight:900}
+.yellowBox{width:100%;border:2px dashed #facc15;border-radius:8px;background:#fffef0;padding:8px;font-size:11px;font-weight:700;min-height:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center;word-break:break-all}
+.yellowBox.uploaded{background:#f0fdf4!important;border-color:#86efac!important;border-style:solid!important}
+.yellowBox.dragOver{background:#fef08a!important;border-color:#eab308!important;border-style:solid!important}
+.delIcon{width:26px;min-width:26px;height:26px;background:#fff;border:1.5px solid #e2e8f0;border-radius:6px;display:grid;place-items:center;cursor:pointer;margin-left:6px}
+.delIcon svg{width:11px;height:11px;stroke:#94a3b8;stroke-width:2;fill:none}
+.bottomBar{position:absolute;bottom:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;overflow:visible!important;z-index:5}
+.leftActions{display:flex;gap:6px}
+.rightActions{position:relative;display:flex;align-items:center;margin-left:auto;overflow:visible!important}
+.btn{padding:8px 14px;border-radius:8px;border:0;font-weight:800;font-size:11px;cursor:pointer}
+.btnEdit{background:#fff;border:1.5px solid #e2e8f0!important;color:#0f172a}
+.btnSave{background:#22c55e;color:#fff;border:1.5px solid #16a34a}
+.btnYellow{background:#facc15;color:#000;border:1.5px solid #eab308}
+.claimSlide{position:absolute;right:100%;top:50%;margin-right:14px;transform:translateY(-50%) translateX(30px);width:272px;background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.18);padding:8px 10px;display:flex;gap:8px;align-items:center;opacity:0;pointer-events:none;transition:.36s;z-index:60}
+.claimSlide.open{opacity:1;pointer-events:auto;transform:translateY(-50%) translateX(0)}
+.claimInput{border:2px solid #6366f1;border-radius:8px;padding:7px 9px;font-weight:800;flex:1;background:#f0f4ff;outline:0;font-size:11px;min-width:120px}
+#fileModal{display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;background:rgba(0,0,0,0.82)!important;z-index:999999;align-items:center;justify-content:center;padding:12px}
+#fileModal.show{display:flex!important}
+.popupCard{background:#ffffff!important;border-radius:8px!important;width:94vw!important;max-width:600px!important;max-height:90vh!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;box-shadow:0 24px 80px rgba(0,0,0,.6)!important}
+.popupHead{padding:10px 12px!important;background:#ffffff!important;border-bottom:1px solid #e5e7eb!important;display:flex!important;justify-content:space-between!important;align-items:center!important}
+.popupHead b{font-size:14px!important;font-weight:700!important;color:#111827!important;text-transform:uppercase!important;max-width:50%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.headBtns{display:flex;gap:8px;align-items:center}
+.btnDownload{background:#6366f1!important;color:#fff!important;border:none!important;padding:6px 14px!important;border-radius:6px!important;font-weight:700!important;font-size:12px!important;cursor:pointer!important}
+.btnClose{background:#ffffff!important;color:#111827!important;border:1px solid #d1d5db!important;padding:6px 14px!important;border-radius:6px!important;font-weight:700!important;font-size:12px!important;cursor:pointer!important}
+.popupBody{flex:1!important;overflow:auto!important;background:#111827!important;display:block!important;padding:0!important}
+.popupBody img{width:100%!important;height:auto!important;display:block!important;background:#fff!important}
+.popupBody iframe{width:100%!important;height:78vh!important;border:0!important;background:#fff!important}
 @media(max-width:900px){
-  .whiteBar{transform:translateX(-100%);width:310px!important}
-  .whiteBar.mOpen{transform:translateX(0)}
-  .mainWrap{margin-left:0!important;width:100%!important}
-  .whiteBar.folded ~ .mainWrap{margin-left:0!important;width:100%!important}
-  .content{padding:14px}
+.whiteBar{transform:translateX(-100%);width:270px!important;min-width:270px!important}
+.whiteBar.mOpen{transform:translateX(0)}
+.mainWrap{margin-left:0!important;width:100%!important}
+.dailyControls{flex-direction:column;align-items:stretch}
+.uploadSection{flex-direction:column}
+.uploadCol{min-width:0;width:100%}
+.claimSlide{right:0;top:auto;bottom:calc(100% + 12px);margin-right:0;transform:translateY(12px);width:100%;max-width:320px}
+.claimSlide.open{transform:translateY(0)}
+.rightActions{position:static}
 }
-@media(max-width:520px){.filterRow1 select{flex:1;min-width:0}.btnBlue{width:100%}}
 </style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"discharge-b9528.firebaseapp.com",projectId:"discharge-b9528",storageBucket:"discharge-b9528.firebasestorage.app",messagingSenderId:"1076050472607",appId:"1:1076050472607:web:736e0688a41462460efcaa"};
+const app=initializeApp(cfg,"top_only_final");
+const db=getFirestore(app);
+window._fb={db,collection,getDocs,doc,setDoc,deleteDoc,CHUNK_SIZE:800000};
+</script>
+<script>
+function toggleWhiteBar(){if(window.innerWidth<=900){document.getElementById('whiteBar').classList.toggle('mOpen');document.getElementById('mobOverlay').classList.toggle('show');}else{document.getElementById('whiteBar').classList.toggle('folded');}}
+function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen');document.getElementById('mobOverlay').classList.remove('show');}
+function toggleDrop(id,btn){document.querySelectorAll('.dropdown').forEach(d=>{if(d.id!==id)d.classList.remove('show')});document.getElementById(id).classList.toggle('show');document.getElementById(btn).classList.toggle('open');}
+</script>
 </head>
 <body>
 <div id="mobOverlay" onclick="closeMob()"></div>
-<script>
-if(localStorage.getItem('shija_logged')!=='1'){location.href='login.html'}
-if(!localStorage.getItem('shija_login_time')){localStorage.setItem('shija_login_time',Date.now().toString())}
-</script>
-<div class="whiteBar" id="whiteBar">
-<div style="display:flex;flex-direction:column;height:100%;overflow:hidden">
-<div class="sHead"><div class="sLogo"><img src="menu.png"></div><div class="sTitle"><b>SHIJA</b><span>DIALYSIS CARE</span></div></div>
-<div class="sMenu">
+<div class="whiteBar" id="whiteBar"><div style="display:flex;flex-direction:column;height:100%;overflow:hidden"><div class="sHead"><div class="sLogo"><img src="logoc.png" alt="SHIJA"></div><div class="sTitle"><b>SHIJA</b><span>DIALYSIS CARE</span></div></div><div class="sMenu">
 <a href="index.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M3 9L12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="ml">HOME</span></a>
-<a href="notification.html"><span class="mi" style="position:relative"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="sideBellBadge" style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:20px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid #0f172a">0</span></span><span class="ml">NOTIFICATION</span></a>
 <a href="total.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">TOTAL PATIENT</span></a>
 <a href="cmht.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">CMHT TOTAL PATIENT</span></a>
-<a href="claim.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">CLAIM</span></a>
-<a href="inpatient.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">IN-PATIENT CLAIM</span></a>
+<a href="claim.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span class="ml">CLAIM</span></a>
 <a href="searchpatient.html"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><span class="ml">SEARCH PATIENT</span></a>
-<a href="gda.html"><span class="mi"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><span class="ml">OFFICE ASSISTANT LIST</span></a>
+<a href="gda.html"><span class="mi"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/></svg></span><span class="ml">OFFICE ASSISTANT</span></a>
 <a href="cmhtkft.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span class="ml">CMHT KFT REPORT</span></a>
-<a href="list.html?scheme=CMHT&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="ml">CMHT DAILY DIALYSIS</span></a>
-<a href="addcmht.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span><span class="ml">CMHT ADD PATIENT</span></a>
-<a href="list.html?scheme=PMJAY&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="ml">PMJAY DAILY DIALYSIS</span></a>
-<a href="list.html?scheme=PMJAY&force=1"><span class="mi"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/></svg></span><span class="ml">DAILY DIALYSIS LIST</span></a>
-<a href="discharge.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="ml">DISCHARGE PATIENT</span></a>
+<a href="list.html?scheme=CMHT&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></span><span class="ml">CMHT DAILY DIALYSIS</span></a>
+<a href="addcmht.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">CMHT ADD PATIENT</span></a>
+<a href="list.html?scheme=PMJAY&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></span><span class="ml">DAILY DIALYSIS LIST</span></a>
+<a href="addlist.html"><span class="mi"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span><span class="ml">ADD LIST</span></a>
+<a href="discharge.html" class="active"><span class="mi"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="ml">DISCHARGE PATIENT</span></a>
 <a href="kft.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">KFT REPORT</span></a>
-<a href="collection.html" class="active"><span class="mi"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L5.5 19a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L14 9.5V3"/><path d="M7 15h10"/></svg></span><span class="ml">COLLECTION REPORT</span></a>
-<a href="kftmaker.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span><span class="ml">KFT EDITOR</span></a>
-<a href="add.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span><span class="ml">ADD PATIENT</span></a>
+<a href="add.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">ADD PATIENT FOR PMJAY</span></a>
 <a href="bill.html"><span class="mi"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span class="ml">BILL</span></a>
-<a href="dischargesummary.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span class="ml">DISCHARGE SUMMARY</span></a>
-</div>
-</div>
-<div class="sFoot">System Online • SHIJA Hospital</div>
-</div>
+<a href="dischargesummary.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">DISCHARGE SUMMARY</span></a>
+</div></div><div class="sFoot"><span class="footFull">SHIJA • UPLOAD</span><span class="footFold">☰</span></div></div>
 <div class="mainWrap">
-<div class="top">
-<div class="logo"><button type="button" class="menuBtnTop" id="menuBtnTop"><span></span><span></span><span></span></button> Collection Report</div>
-<div class="topRight">
-<div id="adminMenuWrap" style="position:relative"><button id="adminBtn" style="height:38px;padding:0 14px;border-radius:8px;border:1px solid #d0d9ea;background:#fff;color:#0f172a;font-weight:600;font-size:12px;cursor:pointer">Admin ▾</button><div id="adminDropdown" style="display:none;position:absolute;top:44px;right:0;width:150px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,0.08);z-index:999;padding:4px"><button id="btnLogout" style="width:100%;height:28px;border:1px solid #eee;border-radius:6px;background:#fff;color:#333;font-weight:500;font-size:10px;cursor:pointer;margin-bottom:4px">Logout</button><button id="btnLogoutAll" style="width:100%;height:28px;border:1px solid #eee;border-radius:6px;background:#fff;color:#333;font-weight:500;font-size:10px;cursor:pointer">Logout from all devices</button></div></div>
-</div>
-</div>
+<div class="top"><div class="logo"><button type="button" class="menuBtnTop" onclick="toggleWhiteBar()"><span></span><span></span><span></span></button> UPLOAD FILES</div><a href="discharge.html" class="btnBack">BACK</a></div>
 <div class="content">
-<div class="filterBox">
-<div class="filterRow1">
-<label>Year:</label><select id="yearSel" onchange="loadFromFirebase()"></select>
-<label>Quarter:</label><select id="quarterSel" onchange="loadFromFirebase()"><option value="Q1">Q1 - Jan to Mar (1st Jan)</option><option value="Q2">Q2 - Apr to Jun (1st Apr)</option><option value="Q3">Q3 - Jul to Sep (1st Jul)</option><option value="Q4">Q4 - Oct to Dec (1st Oct)</option></select>
-<button class="btnExp" onclick="exportExcel()">Export Excel</button>
+<div class="dailyControls">
+<div class="filterLeft">
+<div class="searchBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="searchInput" placeholder="Search SHRI / PMJAY / Name" oninput="filterSearch()"></div>
+<div class="dateNav"><button class="dateArrow" onclick="changeDate(-1)">◀</button><input type="date" id="fDate"><button class="dateArrow" onclick="changeDate(1)">▶</button></div>
+<div class="filterWrap"><button class="filterBtn" id="timeBtn" onclick="toggleDrop('timeDrop','timeBtn')">TIME <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="dropdown" id="timeDrop"><div onclick="setTime('All')">All Time</div><div onclick="setTime('7AM')">7AM</div><div onclick="setTime('12PM')">12PM</div><div onclick="setTime('5PM')">5PM</div><div onclick="setTime('9PM')">9PM</div></div></div>
+<div class="filterWrap"><button class="filterBtn" id="blockBtn" onclick="toggleDrop('blockDrop','blockBtn')">BLOCK <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="dropdown" id="blockDrop"><div onclick="setBlock('All')">All Blocks</div><div onclick="setBlock('MAIN')">MAIN</div><div onclick="setBlock('ITOCHA')">ITOCHA</div></div></div>
 </div>
-<div class="filterRow2">
-<input id="searchAdded" type="search" class="searchInput" placeholder="🔍 Search Patient (Name / SHRI / Remark)..." oninput="resetPageAndLoad()">
-<button class="btnBlue" onclick="resetPageAndLoad()">Search</button>
+<div class="pager"><button id="prevBtn" onclick="prevPage()">PREV</button><span id="pageInfo">1 / 1</span><button id="nextBtn" onclick="nextPage()">NEXT</button></div>
+</div>
+<div id="allPatients"><div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:20px;text-align:center;font-weight:700">Loading everyday discharge patients...</div></div>
 </div>
 </div>
-<div class="listWrap"><div class="listScroll"><table id="tbl"></table></div></div>
-<div id="emptyBox" class="empty hidden">No patient found</div>
-<div class="pageBar"><div style="display:flex;gap:6px;align-items:center"><label style="font-size:12px;font-weight:800">Show:</label><select id="pageSizeSel" onchange="changePageSize()" style="padding:8px 10px;border-radius:8px;border:1.5px solid #e2e8f0;font-weight:700"><option value="12" selected>12</option><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="50">50</option><option value="100">100</option></select><span style="font-size:12px;font-weight:700">per page</span></div><div class="pageBtns" id="pageBtns"></div><span id="pageInfo" style="font-size:12px;font-weight:700;color:#475569"></span></div>
-<div style="text-align:center;padding:12px;font-size:11px;color:#64748b">SHIJA Dialysis • Premium Minimal</div>
-</div></div>
-<div id="confirmOverlay" class="confirmOverlay" onclick="if(event.target===this)closeConfirmPopup()"><div class="confirmBox"><h3 id="confirmTitle">Mark as Collected?</h3><p id="confirmSub">Are you sure?</p><div class="confirmBtns"><button class="confirmNo" onclick="closeConfirmPopup()">NO</button><button class="confirmYes" onclick="confirmPopupYes()">YES</button></div></div></div>
-<div id="photoModal" onclick="closePhoto()"><img id="photoView" src="" onclick="event.stopPropagation()"><div id="photoViewAvatar">S</div><div id="photoName"></div><div id="photoShri"></div><div style="margin-top:14px"><button onclick="closePhoto()" style="padding:10px 18px;border-radius:20px;border:0;font-weight:800;cursor:pointer;background:#fff">Close</button></div></div>
-<div id="logoutAllModal" style="position:fixed;inset:0;z-index:10002;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,0.6)"><div style="background:#fff;width:90%;max-width:340px;border-radius:14px;padding:20px;text-align:center;border:1px solid #e2e8f0"><div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:6px">Logout from all devices?</div><div style="font-size:11px;color:#64748b;margin-bottom:12px">Enter admin password</div><input type="password" id="adminPassInput" placeholder="Password" autocomplete="new-password" style="width:100%;height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;font-weight:600;font-size:13px;margin-bottom:8px;outline:none"><div id="passError" style="color:#ef4444;font-size:11px;font-weight:700;margin-bottom:8px;display:none">Wrong password!</div><div style="display:flex;gap:8px"><button id="cancelLogoutAll" style="flex:1;height:38px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:600;font-size:12px;cursor:pointer">Cancel</button><button id="confirmLogoutAll" style="flex:1;height:38px;border-radius:8px;border:0;background:#ef4444;color:#fff;font-weight:700;font-size:12px;cursor:pointer">Logout All</button></div></div></div>
+<div id="fileModal">
+<div class="popupCard">
+<div class="popupHead">
+<b id="modalName">BASANTA.jpg</b>
+<div class="headBtns">
+<button class="btnDownload" onclick="downloadCurrent()">Download</button>
+<button class="btnClose" onclick="closeModal()">CLOSE</button>
+</div>
+</div>
+<div id="paperBox" class="popupBody"></div>
+</div>
+</div>
+<input type="file" id="hiddenFile" accept="image/*,application/pdf" style="display:none">
 <script>
-window.notifList=[];window.notifUnread=0;
-function toggleWhiteBar(){if(window.innerWidth<=900){document.getElementById('whiteBar').classList.toggle('mOpen');document.getElementById('mobOverlay').classList.toggle('show');}else{document.getElementById('whiteBar').classList.toggle('folded');}}
-function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen');document.getElementById('mobOverlay').classList.remove('show');}
-document.addEventListener('DOMContentLoaded',function(){document.getElementById('menuBtnTop').addEventListener('click',function(e){e.preventDefault();toggleWhiteBar();});const adminBtn=document.getElementById('adminBtn');const adminDropdown=document.getElementById('adminDropdown');adminBtn.addEventListener('click',(e)=>{e.stopPropagation();adminDropdown.style.display=adminDropdown.style.display==='none'||adminDropdown.style.display===''?'block':'none';});document.addEventListener('click',(e)=>{if(!e.target.closest('#adminMenuWrap')) adminDropdown.style.display='none';});document.getElementById('btnLogout').addEventListener('click',()=>{if(confirm('Logout from this device?')){localStorage.removeItem('shija_logged');localStorage.removeItem('shija_login_time');localStorage.removeItem('shija_role');location.href='login.html';}});document.getElementById('btnLogoutAll').addEventListener('click',()=>{adminDropdown.style.display='none';document.getElementById('logoutAllModal').style.display='flex';document.getElementById('adminPassInput').value='';document.getElementById('passError').style.display='none';});document.getElementById('cancelLogoutAll').addEventListener('click',()=>{document.getElementById('logoutAllModal').style.display='none';});document.getElementById('logoutAllModal').addEventListener('click',(e)=>{if(e.target.id==='logoutAllModal') e.currentTarget.style.display='none';});});
-window.closePhoto=()=>{document.getElementById('photoModal').classList.remove('show');};
-</script>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, query, where, serverTimestamp, setDoc, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = {apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"discharge-b9528.firebaseapp.com",projectId:"discharge-b9528",storageBucket:"discharge-b9528.firebasestorage.app",messagingSenderId:"1076050472607",appId:"1:1076050472607:web:736e0688a41462460efcaa"};
-const app = initializeApp(firebaseConfig,"collectionIdx_"+Math.random());
-const db = getFirestore(app);
-let yearSel=document.getElementById('yearSel'),now=new Date();
-for(let y=now.getFullYear()-2;y<=now.getFullYear()+1;y++){let o=document.createElement('option');o.value=y;o.textContent=y;if(y===now.getFullYear())o.selected=true;yearSel.appendChild(o);}
-document.getElementById('quarterSel').value='Q'+(Math.floor(now.getMonth()/3)+1);
-let patients=[];let currentPage=1;let pageSize=12;let firebaseStatusMap={};let remarkMap={};let remarkEditMode={};let remarkSaved={};
-let photoCache={};let photoLoading={};let fullPhotoCache={};
-let pendingAction=null;
-const TESTS=[
- {code:'VIRAL',label:'VIRAL MARKERS(BCR)',short:'VIRAL MARKERS(BCR)',color:'#be185d',tint:'#fdf2f8'},
- {code:'CALCIUM',label:'CALCIUM',short:'CALCIUM',color:'#0f766e',tint:'#f0fdfa'},
- {code:'PHOSPHATE',label:'PHOSPHATE',short:'PHOSPHATE',color:'#92400e',tint:'#fffbeb'}
-];
-const QUARTER_LABEL={Q1:'Q1 - 1st Jan',Q2:'Q2 - 1st Apr',Q3:'Q3 - 1st Jul',Q4:'Q4 - 1st Oct'};
-function todayISO(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
-function cleanKey(k){return String(k||'').replace(/[^a-zA-Z0-9]/g,'_');}
-function cleanPhone(p){return String(p||'').replace(/[^0-9+]/g,'');}
-function escAttr(s){return String(s||'').replace(/"/g,'&quot;');}
-function escQ(s){return String(s||'').replace(/'/g,"\\'").replace(/"/g,'&quot;');}
-function getCachedThumb(shri){try{let v=localStorage.getItem('thumb_'+shri);if(v&&v.length>100)return v;}catch(e){}return '';}
-function setCachedThumb(shri,src){try{if(src&&src.length<90000)localStorage.setItem('thumb_'+shri,src);}catch(e){}}
-function makeThumb(full,cb){try{let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let s=96;c.width=s;c.height=s;let ctx=c.getContext('2d');let w=img.width,h=img.height;let m=Math.min(w,h);let sx=(w-m)/2,sy=(h-m)/2;ctx.drawImage(img,sx,sy,m,m,0,0,s,s);cb(c.toDataURL('image/jpeg',0.6));};img.onerror=()=>cb('');img.src=full;}catch(e){cb('');}}
-async function getThumbFor(p){if(photoCache[p.shriId])return photoCache[p.shriId];let cached=getCachedThumb(p.shriId);if(cached){photoCache[p.shriId]=cached;return cached;}if(p.photo){photoCache[p.shriId]=p.photo;setCachedThumb(p.shriId,p.photo);return p.photo;}try{let c=cleanKey(p.shriId||p.patientName||'');let snap=await getDoc(doc(db,"patient_photos",c+"_photo"));if(snap.exists()){let d=snap.data();if(d.thumb&&d.thumb.length<90000){photoCache[p.shriId]=d.thumb;setCachedThumb(p.shriId,d.thumb);return d.thumb;}if(d.full&&d.full.length>100){return await new Promise(res=>{makeThumb(d.full,(t)=>{if(t){photoCache[p.shriId]=t;setCachedThumb(p.shriId,t);}res(t);});});}}let csnap=await getDocs(collection(db,"patient_photos",c+"_photo","chunks"));if(!csnap.empty){let arr=[];csnap.forEach(d=>arr.push(d.data()));arr.sort((a,b)=>a.index-b.index);let full=arr.map(a=>a.data).join('');if(full){fullPhotoCache[p.shriId]=full;return await new Promise(res=>{makeThumb(full,(t)=>{if(t){photoCache[p.shriId]=t;setCachedThumb(p.shriId,t);}res(t);});});}}}catch(e){}return '';}
-async function getFullFor(p){if(fullPhotoCache[p.shriId])return fullPhotoCache[p.shriId];if(p.photo){fullPhotoCache[p.shriId]=p.photo;return p.photo;}try{let c=cleanKey(p.shriId||p.patientName||'');let snap=await getDoc(doc(db,"patient_photos",c+"_photo"));if(snap.exists()){let d=snap.data();if(d.full&&d.full.length>100){fullPhotoCache[p.shriId]=d.full;return d.full;}}let csnap=await getDocs(collection(db,"patient_photos",c+"_photo","chunks"));if(!csnap.empty){let arr=[];csnap.forEach(d=>arr.push(d.data()));arr.sort((a,b)=>a.index-b.index);let full=arr.map(a=>a.data).join('');if(full){fullPhotoCache[p.shriId]=full;return full;}}if(photoCache[p.shriId])return photoCache[p.shriId];}catch(e){}return photoCache[p.shriId]||'';}
-window.openPhotoPopup=async(name,shri,src)=>{document.getElementById('photoName').textContent=name||'';document.getElementById('photoShri').textContent='SHRI: '+(shri||'');let img=document.getElementById('photoView');let av=document.getElementById('photoViewAvatar');if(src){img.style.display='block';av.style.display='none';img.src=src;}else{img.style.display='none';av.style.display='grid';av.textContent=(name||'S').trim().charAt(0).toUpperCase();}document.getElementById('photoModal').classList.add('show');let p=patients.find(x=>x.shriId===shri);if(p){let full=await getFullFor(p);if(full&&document.getElementById('photoModal').classList.contains('show')){img.style.display='block';av.style.display='none';img.src=full;}}};
-function updatePhotoInDOM(shri,src){if(!src)return;document.querySelectorAll(`[data-photo-shri="${CSS.escape(shri)}"]`).forEach(el=>{if(el.tagName==='IMG'){el.src=src;el.style.display='block';}});}
-async function loadMasterPatients(){try{const snap=await getDocs(collection(db,"patients"));let fb=[];snap.forEach(d=>{let p=d.data();if(p.deleted)return;fb.push({patientName:p.patientName||p.name||'',shriId:p.shriId||p.shri||'',contactNo:p.contactNo||p.contact||'',address:p.address||'',photo:p.photo||p.photoUrl||''});});fb.sort((a,b)=>(a.patientName||'').localeCompare(b.patientName||''));patients=fb;loadFromFirebase();}catch(e){console.error(e);}}
-function getFiltered(){let s=document.getElementById('searchAdded').value.toLowerCase().trim();if(!s)return patients;return patients.filter(p=>(p.patientName||'').toLowerCase().includes(s)||(p.shriId||'').toLowerCase().includes(s)||(remarkMap[p.shriId]||'').toLowerCase().includes(s)||(p.address||'').toLowerCase().includes(s)||(p.contactNo||'').includes(s));}
-function getRec(shri,test){if(!firebaseStatusMap[shri])firebaseStatusMap[shri]={};if(!firebaseStatusMap[shri][test])firebaseStatusMap[shri][test]={statusBool:false,collectedDate:''};return firebaseStatusMap[shri][test];}
-function isAllCollected(shri){return TESTS.every(t=>getRec(shri,t.code).statusBool);}
-function photoHtml(p){let initial=(p.patientName||'S').trim().charAt(0).toUpperCase();let src=photoCache[p.shriId]||p.photo||getCachedThumb(p.shriId)||'';if(src){photoCache[p.shriId]=src;return `<span class="avatar" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','${src}')"><img src="${src}" data-photo-shri="${escAttr(p.shriId)}" onerror="this.style.display='none'"></span>`;}return `<span class="avatar" onclick="event.stopPropagation();openPhotoPopup('${escQ(p.patientName)}','${escQ(p.shriId)}','')">${initial}</span>`;}
-function nameCellHtml(p){
-  let phone=cleanPhone(p.contactNo||'');let contactHtml='';
-  if(phone){contactHtml=`<div class="contactRow"><a class="callBtn" href="tel:${phone}" title="Call ${escAttr(p.contactNo)}" onclick="event.stopPropagation()"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a><a class="contactNum" href="tel:${phone}" onclick="event.stopPropagation()">${p.contactNo}</a></div>`;}
-  else{contactHtml=`<div class="contactRow"><span class="noContact">No contact</span></div>`;}
-  return `<b>${p.patientName}</b>${contactHtml}`;
+let all=[],filtered=[],currentPage=1,perPage=3,docsCache={},fTime='All',fBlock='All';
+let focusShri=null;
+function localISO(d){let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day;}
+function getToday(){return localISO(new Date());}
+async function loadAll(){
+let params=new URLSearchParams(window.location.search);
+focusShri=(params.get('shri')||'').trim();
+let snap=await window._fb.getDocs(window._fb.collection(window._fb.db,"discharges"));
+all=[];snap.forEach(d=>{let o=d.data();o._id=d.id;if(!o.claimId)all.push(o);});
+let snap2=await window._fb.getDocs(window._fb.collection(window._fb.db,"patient_docs"));
+docsCache={};snap2.forEach(d=>{let data=d.data();data._id=d.id;let k=data.shri||data.shriId;if(!k)return;if(!docsCache[k])docsCache[k]=[];docsCache[k].push(data);});
+let today=getToday();
+document.getElementById('fDate').value=today;
+if(focusShri){
+let fp=all.find(p=>p.shri===focusShri||p.shriId===focusShri);
+if(fp&&fp.date&&fp.date===today)document.getElementById('fDate').value=fp.date;
+else if(fp&&fp.date)focusShri=null;
 }
-window.loadFromFirebase=async()=>{let y=document.getElementById('yearSel').value;let q=document.getElementById('quarterSel').value;try{let qq=query(collection(db,"collection_reports"),where("year","==",String(y)),where("quarter","==",String(q)));let snap=await getDocs(qq);firebaseStatusMap={};snap.forEach(d=>{let data=d.data();if(!firebaseStatusMap[data.shriId])firebaseStatusMap[data.shriId]={};firebaseStatusMap[data.shriId][data.test]={statusBool:data.statusBool||false,collectedDate:data.collectedDate||data.date||''};});}catch(e){firebaseStatusMap={};}
-try{let rq=query(collection(db,"collection_remarks"),where("year","==",String(y)),where("quarter","==",String(q)));let rsnap=await getDocs(rq);remarkMap={};remarkEditMode={};remarkSaved={};rsnap.forEach(d=>{let data=d.data();if(data.shriId){let r=(data.remark||'').trim();remarkMap[data.shriId]=data.remark||'';remarkEditMode[data.shriId]=false;remarkSaved[data.shriId]=r.length>0;}});}catch(e){remarkMap={};remarkEditMode={};remarkSaved={};}
-currentPage=1;renderTable();};
-window.goToPage=(p)=>{let f=getFiltered();let tp=Math.max(1,Math.ceil(f.length/pageSize));if(p<1)p=1;if(p>tp)p=tp;currentPage=p;renderTable();};
-window.changePageSize=()=>{pageSize=parseInt(document.getElementById('pageSizeSel').value);currentPage=1;renderTable();};
-window.resetPageAndLoad=()=>{currentPage=1;renderTable();};
-window.saveRemark=async(shri,pname,btnEl)=>{let inp=document.getElementById('rmkInput_'+shri);let val=inp?inp.value||'':'';remarkMap[shri]=val;remarkEditMode[shri]=false;remarkSaved[shri]=val.trim().length>0;let y=document.getElementById('yearSel').value;let q=document.getElementById('quarterSel').value;let lbl=document.getElementById('rmkSaved_'+shri);let btn=btnEl||document.getElementById('rmkBtn_'+shri);if(btn){if(remarkSaved[shri]){btn.className='actBtn actEdit';btn.setAttribute('style','background:#ef4444!important;color:#fff!important');btn.innerHTML='✎ Edit';}else{btn.className='actBtn actSave';btn.setAttribute('style','background:#059669!important;color:#fff!important');btn.innerHTML='✓ Save';}}if(inp){inp.readOnly=remarkSaved[shri];if(remarkSaved[shri]){inp.classList.remove('editing');inp.classList.add('locked');}else{inp.classList.remove('locked');inp.classList.add('editing');}}if(lbl)lbl.textContent='Saving...';try{const docId=`${y}_${q}_${shri}`.replace(/[^a-zA-Z0-9_]/g,'_');await setDoc(doc(db,"collection_remarks",docId),{year:String(y),quarter:String(q),quarterLabel:QUARTER_LABEL[q],shriId:shri,patientName:pname||shri,remark:val,updatedAt:serverTimestamp(),localTime:new Date().toLocaleString()});if(lbl)lbl.textContent=val.trim()?'✓ Saved':'✓ Cleared';}catch(e){if(lbl)lbl.textContent='❌ Not saved';}renderTable();};
-window.toggleRemarkBtn=(shri,pname,btn)=>{let inp=document.getElementById('rmkInput_'+shri);if(!inp)return;let isEditBtn=btn && (btn.classList.contains('actEdit')||btn.textContent.includes('Edit'));if(isEditBtn){remarkEditMode[shri]=true;renderTable();setTimeout(()=>{let ni=document.getElementById('rmkInput_'+shri);if(ni){ni.focus();ni.select();}let lbl=document.getElementById('rmkSaved_'+shri);if(lbl)lbl.textContent='✎ Editing...';},50);return;}saveRemark(shri,pname,btn);};
-window.openConfirmPopup=(test,shri,pname)=>{let cur=test==='ALL'?isAllCollected(shri):getRec(shri,test).statusBool;let label=test==='ALL'?'ALL REPORTS':(TESTS.find(t=>t.code===test)?.label||test);let qText=cur?`Mark ${label} as NOT COLLECTED?`:`Mark ${label} as COLLECTED?`;pendingAction={test,shri,pname};document.getElementById('confirmTitle').textContent=qText;document.getElementById('confirmSub').textContent='Are you sure?';document.getElementById('confirmOverlay').classList.add('show');};
-window.closeConfirmPopup=()=>{pendingAction=null;document.getElementById('confirmOverlay').classList.remove('show');};
-window.confirmPopupYes=async()=>{if(!pendingAction)return;let {test,shri,pname}=pendingAction;document.getElementById('confirmOverlay').classList.remove('show');pendingAction=null;if(test==='ALL'){await doAllYes(shri,pname);}else{await doSingleYes(test,shri,pname);}};
-async function doSingleYes(test,shri,pname){let y=document.getElementById('yearSel').value;let q=document.getElementById('quarterSel').value;let rec=getRec(shri,test);let newVal=!rec.statusBool;let newDate=newVal?todayISO():'';firebaseStatusMap[shri][test]={statusBool:newVal,collectedDate:newDate};renderTable();try{let tObj=TESTS.find(t=>t.code===test);const docId=`${y}_${q}_${test}_${shri}`.replace(/[^a-zA-Z0-9_]/g,'_');await setDoc(doc(db,"collection_reports",docId),{year:String(y),quarter:String(q),quarterLabel:QUARTER_LABEL[q],test:test,testName:tObj?tObj.label:test,shriId:shri,patientName:pname||shri,status:newVal?"Collected":"Not-Collected",statusBool:newVal,collectedDate:newDate,date:newDate,createdAt:serverTimestamp(),localTime:new Date().toLocaleString()});}catch(e){}}
-async function doAllYes(shri,pname){let y=document.getElementById('yearSel').value;let q=document.getElementById('quarterSel').value;let all=isAllCollected(shri);let newVal=!all;let newDate=newVal?todayISO():'';TESTS.forEach(t=>{firebaseStatusMap[shri][t.code]={statusBool:newVal,collectedDate:newDate};});renderTable();try{for(let t of TESTS){const docId=`${y}_${q}_${t.code}_${shri}`.replace(/[^a-zA-Z0-9_]/g,'_');await setDoc(doc(db,"collection_reports",docId),{year:String(y),quarter:String(q),quarterLabel:QUARTER_LABEL[q],test:t.code,testName:t.label,shriId:shri,patientName:pname||shri,status:newVal?"Collected":"Not-Collected",statusBool:newVal,collectedDate:newDate,date:newDate,createdAt:serverTimestamp(),localTime:new Date().toLocaleString()});}}catch(e){}}
-function testBadgeHtml(test,shri,pname,idx,prefix){
-  let rec=getRec(shri,test);let cur=rec.statusBool||false;let safeShri=String(shri||'').replace(/'/g,"\\'");let safeName=String(pname||'').replace(/'/g,"\\'");
-  let badge=cur?`<span class="badgeRecv test-${test}" onclick="event.stopPropagation();openConfirmPopup('${test}','${safeShri}','${safeName}')">COLLECTED ✓</span>`:`<span class="badgeNot test-${test}" onclick="event.stopPropagation();openConfirmPopup('${test}','${safeShri}','${safeName}')">NOT COLLECTED ✗</span>`;
-  return `<div class="testCell">${badge}</div>`;
+applyFilter();
 }
-function allBadgeHtml(shri,pname,idx,prefix){
-  let all=isAllCollected(shri);let safeShri=String(shri||'').replace(/'/g,"\\'");let safeName=String(pname||'').replace(/'/g,"\\'");
-  let badge=all?`<span class="badgeRecv test-ALL" onclick="event.stopPropagation();openConfirmPopup('ALL','${safeShri}','${safeName}')">ALL COLLECTED ✓</span>`:`<span class="badgeNot test-ALL" onclick="event.stopPropagation();openConfirmPopup('ALL','${safeShri}','${safeName}')">ALL NOT COLLECTED ✗</span>`;
-  return `<div class="testCell">${badge}</div>`;
+function applyFilter(){
+let date=document.getElementById('fDate').value;
+let search=document.getElementById('searchInput').value.toLowerCase().trim();
+if(!date){filtered=[];currentPage=1;renderPage();return;}
+filtered=all.filter(p=>{
+if(String(p.date||'').slice(0,10)!==date)return false;
+if(fTime!=='All'&& (p.time||'').toUpperCase()!==fTime.toUpperCase())return false;
+if(fBlock!=='All'&& (p.block||'').toUpperCase()!==fBlock.toUpperCase())return false;
+if(search){
+let s=((p.patientName||p.name||'')+' '+(p.shri||p.shriId||'')+' '+(p.pmjayCmhtId||p.pmjayId||'')).toLowerCase();
+if(s.indexOf(search)===-1)return false;
 }
-function remarkHtml(p){
-  let val=remarkMap[p.shriId]||'';let isEditing=!!remarkEditMode[p.shriId];
-  let isLocked=!!remarkSaved[p.shriId] && !isEditing;
-  let cls=isLocked?'remarkInput locked':'remarkInput editing';
-  let ro=isLocked?'readonly':'';
-  return `<input class="${cls}" id="rmkInput_${escAttr(p.shriId)}" type="text" placeholder="Type remark..." value="${escAttr(val)}" ${ro} onkeydown="if(event.key==='Enter'){event.preventDefault();saveRemark('${escQ(p.shriId)}','${escQ(p.patientName)}',document.getElementById('rmkBtn_${escAttr(p.shriId)}'));}"><span class="remarkSaved" id="rmkSaved_${escAttr(p.shriId)}"></span>`;
+return true;
+});
+if(focusShri){
+let f=filtered.find(p=>p.shri===focusShri||p.shriId===focusShri);
+if(f){
+let rest=filtered.filter(p=>p!==f);
+rest.sort((a,b)=>new Date(b.dischargedAt||0)-new Date(a.dischargedAt||0));
+filtered=[f,...rest];
+}else{
+filtered.sort((a,b)=>new Date(b.dischargedAt||0)-new Date(a.dischargedAt||0));
 }
-function actionHtml(p){
-  let safeShri=String(p.shriId||'').replace(/'/g,"\\'");let safeName=String(p.patientName||'').replace(/'/g,"\\'");let isEditing=!!remarkEditMode[p.shriId];
-  if(isEditing){return `<div class="actionBtns"><button class="actBtn actSave" id="rmkBtn_${escAttr(p.shriId)}" style="background:#059669!important;color:#fff!important" onclick="event.stopPropagation();toggleRemarkBtn('${safeShri}','${safeName}',this)">✓ Save</button></div>`;}
-  if(remarkSaved[p.shriId]){return `<div class="actionBtns"><button class="actBtn actEdit" id="rmkBtn_${escAttr(p.shriId)}" style="background:#ef4444!important;color:#fff!important" onclick="event.stopPropagation();toggleRemarkBtn('${safeShri}','${safeName}',this)">✎ Edit</button></div>`;}
-  return `<div class="actionBtns"><button class="actBtn actSave" id="rmkBtn_${escAttr(p.shriId)}" style="background:#059669!important;color:#fff!important" onclick="event.stopPropagation();toggleRemarkBtn('${safeShri}','${safeName}',this)">✓ Save</button></div>`;
+}else{
+filtered.sort((a,b)=>new Date(b.dischargedAt||0)-new Date(a.dischargedAt||0));
 }
-async function renderTable(){
-let filtered=getFiltered();let totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));if(currentPage>totalPages)currentPage=totalPages;
-let pageItems=filtered.slice((currentPage-1)*pageSize,currentPage*pageSize);let startIndex=(currentPage-1)*pageSize;
-let toLoad=pageItems.filter(p=>!photoCache[p.shriId]&&!p.photo&&!photoLoading[p.shriId]&&!getCachedThumb(p.shriId));toLoad.forEach(p=>{photoLoading[p.shriId]=true;});
-Promise.all(toLoad.map(p=>getThumbFor(p).then(src=>{photoLoading[p.shriId]=false;if(src)updatePhotoInDOM(p.shriId,src);}).catch(()=>{photoLoading[p.shriId]=false;})));
-let html='<tr><th class="lightHead slHead">SL</th><th class="lightHead">Patient Name</th><th class="lightHead">SHRI ID</th><th class="allHead">ALL REPORTS</th>'+TESTS.map(t=>`<th class="testHead" style="background:${t.tint}!important;color:${t.color}!important">${t.label}</th>`).join('')+'<th class="lightHead photoHead">Photo</th><th class="remarkHead">Remark</th><th class="actionHead">Action</th></tr>';
-for(let i=0;i<pageItems.length;i++){let p=pageItems[i];let allCol=isAllCollected(p.shriId);
-html+=`<tr><td class="slTd"><div class="sl">${startIndex+i+1}</div></td><td class="nameCell">${nameCellHtml(p)}</td><td><span class="shriTag">${p.shriId||''}</span></td><td class="allTd ${allCol?'collected':''}">${allBadgeHtml(p.shriId,p.patientName,startIndex+i,'slide')}</td>`;
-TESTS.forEach(t=>{let rec=getRec(p.shriId,t.code);html+=`<td class="testTd ${rec.statusBool?'collected':''}" style="--tc:${t.color};--tint:${t.tint}">${testBadgeHtml(t.code,p.shriId,p.patientName,startIndex+i,'slide')}</td>`;});
-html+=`<td class="photoTd">${photoHtml(p)}</td><td class="remarkTd">${remarkHtml(p)}</td><td class="actionTd">${actionHtml(p)}</td></tr>`;}
-if(filtered.length===0)html+=`<tr><td colspan="10" style="text-align:center;padding:20px">No patient found</td></tr>`;
-document.getElementById('tbl').innerHTML=html;document.getElementById('emptyBox').classList.toggle('hidden',filtered.length>0);
-let wrap=document.getElementById('pageBtns');let info=document.getElementById('pageInfo');
-if(totalPages<=1){wrap.innerHTML='';info.textContent=filtered.length>0?`Showing 1 - ${filtered.length} of ${filtered.length}`:'';return;}
-let start=(currentPage-1)*pageSize+1;let end=Math.min(currentPage*pageSize,filtered.length);info.textContent=`Showing ${start} - ${end} of ${filtered.length} | Page ${currentPage} of ${totalPages}`;
-let h=`<button onclick="goToPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹ Prev</button>`;let s=Math.max(1,currentPage-2);let e=Math.min(totalPages,s+4);if(e-s<4)s=Math.max(1,e-4);for(let i=s;i<=e;i++){h+=`<button onclick="goToPage(${i})" class="${i===currentPage?'active':''}">${i}</button>`;}h+=`<button onclick="goToPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>Next ›</button>`;wrap.innerHTML=h;}
-window.renderTable=renderTable;
-window.exportExcel=()=>{let y=document.getElementById('yearSel').value;let q=document.getElementById('quarterSel').value;let filtered=getFiltered();let rows=filtered.map((p,i)=>{let r={SL:i+1,Name:p.patientName,SHRI_ID:p.shriId,Contact:p.contactNo||'',Remark:remarkMap[p.shriId]||'',Year:y,Quarter:QUARTER_LABEL[q],ALL_REPORTS:isAllCollected(p.shriId)?'Collected':'Not-Collected'};TESTS.forEach(t=>{let rec=getRec(p.shriId,t.code);r[t.short]=rec.statusBool?'Collected':'Not-Collected';});return r;});let ws=XLSX.utils.json_to_sheet(rows);let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Collection "+q);XLSX.writeFile(wb,`Collection_${y}_${q}.xlsx`);};
-loadMasterPatients();
-const ADMIN_PASSWORD="jack8189";
-const adminApp2=initializeApp(firebaseConfig,"admin_coll_"+Math.random());
-const adminDb=getFirestore(adminApp2);
-document.getElementById('confirmLogoutAll')?.addEventListener('click',async()=>{let pass=document.getElementById('adminPassInput').value.trim();if(pass!==ADMIN_PASSWORD){document.getElementById('passError').style.display='block';return;}document.getElementById('passError').style.display='none';let btn=document.getElementById('confirmLogoutAll');btn.innerText='...';btn.disabled=true;try{await setDoc(doc(adminDb,"system","global_logout"),{logoutTime:Date.now(),timestamp:serverTimestamp(),triggeredBy:'admin'},{merge:true});alert('All devices logged out!');localStorage.removeItem('shija_logged');localStorage.removeItem('shija_login_time');location.href='login.html';}catch(err){alert(err.message);btn.innerText='Logout All';btn.disabled=false;}});
-document.getElementById('adminPassInput')?.addEventListener('keydown',(e)=>{if(e.key==='Enter') document.getElementById('confirmLogoutAll').click();});
-try{onSnapshot(doc(db,"system","global_logout"),(snap)=>{if(!snap.exists()) return;let lt=snap.data().logoutTime||0;let my=parseInt(localStorage.getItem('shija_login_time')||'0');if(lt>my&&my!==0){localStorage.removeItem('shija_logged');localStorage.removeItem('shija_login_time');localStorage.removeItem('shija_role');alert('🔒 Logged out by admin');location.href='login.html?reason=global';}});}catch(e){}
-try{onSnapshot(collection(db,"pending_patients"),(snap)=>{let pending=0; snap.forEach(d=>{ if((d.data().status||'pending')==='pending') pending++; });let side=document.getElementById('sideBellBadge');if(side){ side.textContent = pending>99 ? '99+' : pending; side.style.display = pending>0 ? 'flex':'none'; }});}catch(e){}
+currentPage=1;renderPage();
+}
+function filterSearch(){applyFilter();}
+function setTime(t){fTime=t;document.getElementById('timeDrop').classList.remove('show');document.getElementById('timeBtn').classList.remove('open');document.getElementById('timeBtn').innerHTML=(t==='All'?'TIME':t)+' <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';applyFilter();}
+function setBlock(b){fBlock=b;document.getElementById('blockDrop').classList.remove('show');document.getElementById('blockBtn').classList.remove('open');document.getElementById('blockBtn').innerHTML=(b==='All'?'BLOCK':b)+' <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';applyFilter();}
+function changeDate(d){let inp=document.getElementById('fDate');let base=inp.value?new Date(inp.value+'T00:00:00'):new Date();base.setDate(base.getDate()+d);inp.value=localISO(base);focusShri=null;applyFilter();}
+document.getElementById('fDate').addEventListener('change',()=>{focusShri=null;applyFilter();});
+function renderPage(){
+let total=Math.ceil(filtered.length/perPage)||1;
+if(currentPage>total)currentPage=total;
+document.getElementById('pageInfo').textContent=currentPage+' / '+total;
+document.getElementById('prevBtn').disabled=currentPage<=1;
+document.getElementById('nextBtn').disabled=currentPage>=total;
+let start=(currentPage-1)*perPage;
+let pageData=filtered.slice(start,start+perPage);
+let html='';
+pageData.forEach(p=>{
+let shri=p.shri||p.shriId||'';let pmjay=p.pmjayCmhtId||p.pmjayId||p.pmjay||'';let rawName=p.patientName||p.name||'UNKNOWN';
+let displayName=String(rawName).trim().split(/\s+/).join('  ').toUpperCase();
+let docs=docsCache[shri]||[];let get=(t)=>docs.find(d=>d.type===t);
+let s=get('discharge_summary');let ph=get('discharge_photo');let fb=get('feedback_form');
+let dropAttrs=(type)=>`ondragover="onDragOver(event,this)" ondragleave="onDragLeave(event,this)" ondrop="onDropFile(event,'${shri}','${type}')"`;
+html+=`<div class="patientBlock">
+<div class="headerTop"><div class="pTitle">${displayName}</div><div class="pTags"><span>SHRI: ${shri||'-'}</span><span>PMJAY: ${pmjay||'-'}</span><span>DATE: ${p.date||'-'} • TIME: ${p.time||'-'} • BLOCK: ${p.block||'-'}</span></div></div>
+<div class="uploadSection" data-shri="${shri}" data-id="${p._id}" data-name="${rawName.replace(/"/g,'')}" data-pmjay="${pmjay}">
+<div class="uploadCol"><b>DISCHARGE SUMMARY</b><div style="display:flex;width:100%;margin-top:8px"><div class="yellowBox ${s?'uploaded':''}" ${dropAttrs('discharge_summary')} onclick="handleBox('${shri}','discharge_summary')">${s?s.fileName:'Click or Drop'}</div><button class="delIcon" onclick="delFile('${shri}','discharge_summary')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div></div>
+<div class="uploadCol"><b>DISCHARGE PHOTO</b><div style="display:flex;width:100%;margin-top:8px"><div class="yellowBox ${ph?'uploaded':''}" ${dropAttrs('discharge_photo')} onclick="handleBox('${shri}','discharge_photo')">${ph?ph.fileName:'Click or Drop'}</div><button class="delIcon" onclick="delFile('${shri}','discharge_photo')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div></div>
+<div class="uploadCol"><b>FEEDBACK FORM</b><div style="display:flex;width:100%;margin-top:8px"><div class="yellowBox ${fb?'uploaded':''}" ${dropAttrs('feedback_form')} onclick="handleBox('${shri}','feedback_form')">${fb?fb.fileName:'Click or Drop'}</div><button class="delIcon" onclick="delFile('${shri}','feedback_form')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div></div>
+<div class="bottomBar"><div class="leftActions"><button class="btn btnEdit" onclick="editP('${shri}')">EDIT</button><button class="btn btnSave" onclick="saveP('${shri}')">SAVE</button></div><div class="rightActions"><div id="claim_${shri}" class="claimSlide"><input id="inp_${shri}" class="claimInput" placeholder="CLAIM ID"><button class="btn btnSave" onclick="doClaim('${shri}','${p._id}')">ADD</button><button class="btn btnEdit" onclick="toggleClaim('${shri}')">✕</button></div><button class="btn btnYellow" onclick="toggleClaim('${shri}')">CLAIM</button></div></div>
+</div></div>`;
+});
+if(html==='')html='<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:30px;text-align:center;font-weight:800;color:#64748b">No discharge patients for '+document.getElementById('fDate').value+'</div>';
+document.getElementById('allPatients').innerHTML=html;
+}
+function prevPage(){if(currentPage>1){currentPage--;renderPage();}}
+function nextPage(){let t=Math.ceil(filtered.length/perPage)||1;if(currentPage<t){currentPage++;renderPage();}}
+let pendShri=null,pendType=null;
+function handleBox(shri,type){let docs=docsCache[shri]||[];let d=docs.find(x=>x.type===type);if(d)openFile(shri,type);else trig(shri,type);}
+function editP(shri){trig(shri,'discharge_summary');}
+function saveP(shri){alert('✓ Saved '+(docsCache[shri]?.length||0)+' files for '+shri);}
+function trig(shri,type){pendShri=shri;pendType=type;let i=document.getElementById('hiddenFile');i.value='';i.click();}
+function onDragOver(e,el){e.preventDefault();e.stopPropagation();el.classList.add('dragOver');}
+function onDragLeave(e,el){e.preventDefault();el.classList.remove('dragOver');}
+function onDropFile(e,shri,type){e.preventDefault();e.stopPropagation();let el=e.currentTarget;if(el)el.classList.remove('dragOver');let file=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(file)uploadFile(shri,type,file);}
+async function uploadFile(shri,type,file){
+if(!file)return;
+let clean=shri.replace(/[^a-zA-Z0-9]/g,'_');
+let b64=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});
+let id=clean+'_'+type+'_'+Date.now();let chunks=[];for(let i=0;i<b64.length;i+=window._fb.CHUNK_SIZE){chunks.push(b64.substring(i,i+window._fb.CHUNK_SIZE));}
+await window._fb.setDoc(window._fb.doc(window._fb.db,'patient_docs',id),{type:type,shri:shri,fileName:file.name,createdAt:Date.now(),saved:true});
+for(let j=0;j<chunks.length;j++){await window._fb.setDoc(window._fb.doc(window._fb.db,'patient_docs',id,'chunks',String(j)),{index:j,data:chunks[j]});}
+if(!docsCache[shri])docsCache[shri]=[];docsCache[shri]=docsCache[shri].filter(x=>x.type!==type);docsCache[shri].push({_id:id,type:type,shri:shri,fileName:file.name});renderPage();
+}
+document.getElementById('hiddenFile').addEventListener('change',async function(){
+let file=this.files[0];if(!file||!pendShri)return;
+await uploadFile(pendShri,pendType,file);
+});
+async function getFull(id){let snap=await window._fb.getDocs(window._fb.collection(window._fb.db,'patient_docs',id,'chunks'));let arr=[];snap.forEach(d=>arr.push(d.data()));arr.sort((a,b)=>a.index-b.index);return arr.map(a=>a.data).join('');}
+async function openFile(shri,type){
+let docs=docsCache[shri]||[];let doc=docs.find(d=>d.type===type);if(!doc)return;
+let data=await getFull(doc._id);
+window._fb.curData=data;window._fb.curName=doc.fileName;
+document.getElementById('modalName').textContent=doc.fileName;
+let box=document.getElementById('paperBox');
+if(data.startsWith('data:application/pdf')||doc.fileName.toLowerCase().endsWith('.pdf')){
+box.innerHTML='<iframe src="'+data+'"></iframe>';
+}else{
+box.innerHTML='<img src="'+data+'" alt="'+doc.fileName+'">';
+}
+let modal=document.getElementById('fileModal');
+modal.style.display='flex';
+modal.classList.add('show');
+document.body.style.overflow='hidden';
+}
+function closeModal(){
+let modal=document.getElementById('fileModal');
+modal.classList.remove('show');
+modal.style.display='none';
+document.body.style.overflow='';
+}
+function downloadCurrent(){
+let a=document.createElement('a');
+a.href=window._fb.curData;
+a.download=window._fb.curName;
+a.click();
+}
+async function delFile(shri,type){
+let docs=docsCache[shri]||[];let doc=docs.find(d=>d.type===type);if(!doc)return;
+if(!confirm('Delete '+doc.fileName+' ?'))return;
+let csnap=await window._fb.getDocs(window._fb.collection(window._fb.db,'patient_docs',doc._id,'chunks'));
+for(let c of csnap.docs){await window._fb.deleteDoc(window._fb.doc(window._fb.db,'patient_docs',doc._id,'chunks',c.id));}
+await window._fb.deleteDoc(window._fb.doc(window._fb.db,'patient_docs',doc._id));
+docsCache[shri]=docsCache[shri].filter(x=>x._id!==doc._id);
+renderPage();
+}
+function toggleClaim(shri){document.getElementById('claim_'+shri).classList.toggle('open');}
+async function doClaim(shri,did){
+let inp=document.getElementById('inp_'+shri);
+let cid=inp.value.trim().toUpperCase();
+if(!cid){alert('Enter CLAIM ID');return;}
+let p = all.find(x=>x._id===did);
+try{
+await window._fb.setDoc(window._fb.doc(window._fb.db,'discharges',did),{
+  claimId:cid,
+  claimStatus:'CLAIMED',
+  claimedAt:new Date().toISOString(),
+  status:'claimed',
+  claimDate:new Date().toISOString().slice(0,10)
+},{merge:true});
+await window._fb.setDoc(window._fb.doc(window._fb.db,'claims',did),{
+  dischargeId:did,
+  shri:shri,
+  shriId:shri,
+  patientName:p?.patientName||p?.name||'',
+  name:p?.patientName||p?.name||'',
+  pmjayCmhtId:p?.pmjayCmhtId||'',
+  date:p?.date||'',
+  time:p?.time||'',
+  block:p?.block||'',
+  claimId:cid,
+  claimStatus:'CLAIMED',
+  claimedAt:new Date().toISOString(),
+  claimDate:new Date().toISOString().slice(0,10)
+},{merge:true});
+all=all.filter(x=>x._id!==did);
+applyFilter();
+alert('✓ '+cid+' CLAIMED - Check claim.html');
+}catch(e){alert('Error: '+e.message)}
+}
+window.addEventListener('load',()=>{
+setTimeout(loadAll,700);
+document.getElementById('fileModal').addEventListener('click',e=>{
+if(e.target.id==='fileModal')closeModal();
+});
+});
+window.addEventListener('click',e=>{
+if(!e.target.closest('.filterWrap')){
+document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('show'));
+document.querySelectorAll('.filterBtn').forEach(b=>b.classList.remove('open'));
+}
+});
 </script>
 <script type="module" src="maintenance.js"></script>
 </body>
