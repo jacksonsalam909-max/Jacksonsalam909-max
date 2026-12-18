@@ -98,7 +98,7 @@ tr:hover td.remarkTd{background:#fef3c7!important}
 .actEdit{background:#fff;color:#0f172a;border:1.5px solid #e2e8f0}
 .actEdit:hover{background:#f8fafc;border-color:#cbd5e1}
 .testCell{display:flex;width:100%;height:100%;min-height:56px;margin:0;padding:0}
-.badgeRecv,.badgeNot{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-weight:800;cursor:pointer;display:flex!important;align-items:center;justify-content:center;white-space:nowrap!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:56px!important;padding:0 8px!important;box-sizing:border-box;font-size:12px!important;line-height:1}
+.badgeRecv,.badgeNot{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-weight:800;cursor:pointer;display:flex!important;align-items:center;justify-content:center;white-space:nowrap!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:56px!important;padding:0 8px!important;box-sizing:border-box;font-size:12px!important;line-height:1;text-decoration:none!important}
 .badgeRecv.test-VIRAL{color:#db2777!important}
 .badgeNot.test-VIRAL{color:#be185d!important}
 .badgeRecv.test-CALCIUM{color:#0f766e!important}
@@ -107,7 +107,7 @@ tr:hover td.remarkTd{background:#fef3c7!important}
 .badgeNot.test-PHOSPHATE{color:#92400e!important}
 .badgeRecv.test-ALL{color:#059669!important;font-size:12px!important;font-weight:900!important}
 .badgeNot.test-ALL{color:#1e293b!important;font-size:12px!important;font-weight:800!important}
-.badgeRecv:hover,.badgeNot:hover{text-decoration:underline}
+.badgeRecv:hover,.badgeNot:hover{text-decoration:none!important}
 .empty{text-align:center;padding:40px 20px;color:#64748b;font-weight:700;background:#fff;border-radius:16px;border:1px dashed #cbd5e1;margin-top:14px}
 .pageBar{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:14px;box-shadow:0 4px 16px #00000010}
 .pageBtns{display:flex;gap:6px;flex-wrap:wrap}
@@ -260,7 +260,7 @@ window.goToPage=(p)=>{let f=getFiltered();let tp=Math.max(1,Math.ceil(f.length/p
 window.changePageSize=()=>{pageSize=parseInt(document.getElementById('pageSizeSel').value);currentPage=1;renderTable();};
 window.resetPageAndLoad=()=>{currentPage=1;renderTable();};
 window.saveRemark=async(shri,pname,elOrVal)=>{let val=typeof elOrVal==='string'?elOrVal:(elOrVal?elOrVal.value||'':'');let inp=document.getElementById('rmkInput_'+CSS.escape(shri));if(inp)val=inp.value||'';remarkMap[shri]=val;let y=document.getElementById('yearSel').value;let q=document.getElementById('quarterSel').value;let lbl=document.getElementById('rmkSaved_'+CSS.escape(shri));if(lbl)lbl.textContent='Saving...';try{const docId=`${y}_${q}_${shri}`.replace(/[^a-zA-Z0-9_]/g,'_');await setDoc(doc(db,"collection_remarks",docId),{year:String(y),quarter:String(q),quarterLabel:QUARTER_LABEL[q],shriId:shri,patientName:pname||shri,remark:val,updatedAt:serverTimestamp(),localTime:new Date().toLocaleString()});remarkEditMode[shri]=false;if(lbl)lbl.textContent=val?'✓ Saved':'✓ Cleared';let btn=document.getElementById('rmkBtn_'+CSS.escape(shri));if(btn){btn.className='actBtn actEdit';btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit';}if(inp){inp.readOnly=true;inp.classList.remove('editing');inp.classList.add('locked');}setTimeout(()=>{if(lbl)lbl.textContent='';},1500);}catch(e){if(lbl)lbl.textContent='❌ Not saved';}};
-window.toggleRemarkBtn=(shri,pname,btn)=>{let inp=document.getElementById('rmkInput_'+CSS.escape(shri));if(!inp)return;if(remarkEditMode[shri]){saveRemark(shri,pname);}else{remarkEditMode[shri]=true;inp.readOnly=false;inp.classList.remove('locked');inp.classList.add('editing');inp.focus();inp.select();let lbl=document.getElementById('rmkSaved_'+CSS.escape(shri));if(lbl)lbl.textContent='✎ Editing...';if(btn){btn.className='actBtn actSave';btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Save';}}};
+window.toggleRemarkBtn=(shri,pname,btn)=>{let inp=document.getElementById('rmkInput_'+CSS.escape(shri));if(!inp)return;if(remarkEditMode[shri]||!remarkMap[shri]){saveRemark(shri,pname);return;}remarkEditMode[shri]=true;inp.readOnly=false;inp.classList.remove('locked');inp.classList.add('editing');inp.focus();inp.select();let lbl=document.getElementById('rmkSaved_'+CSS.escape(shri));if(lbl)lbl.textContent='✎ Editing...';if(btn){btn.className='actBtn actSave';btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Save';}};
 window.openConfirmPopup=(test,shri,pname)=>{let cur=test==='ALL'?isAllCollected(shri):getRec(shri,test).statusBool;let label=test==='ALL'?'ALL REPORTS':(TESTS.find(t=>t.code===test)?.label||test);let qText=cur?`Mark ${label} as NOT COLLECTED?`:`Mark ${label} as COLLECTED?`;pendingAction={test,shri,pname};document.getElementById('confirmTitle').textContent=qText;document.getElementById('confirmSub').textContent='Are you sure?';document.getElementById('confirmOverlay').classList.add('show');};
 window.closeConfirmPopup=()=>{pendingAction=null;document.getElementById('confirmOverlay').classList.remove('show');};
 window.confirmPopupYes=async()=>{if(!pendingAction)return;let {test,shri,pname}=pendingAction;document.getElementById('confirmOverlay').classList.remove('show');pendingAction=null;if(test==='ALL'){await doAllYes(shri,pname);}else{await doSingleYes(test,shri,pname);}};
@@ -277,9 +277,11 @@ function allBadgeHtml(shri,pname,idx,prefix){
   return `<div class="testCell">${badge}</div>`;
 }
 function remarkHtml(p){
-  let val=remarkMap[p.shriId]||'';let isSaved=!!val;let isEditing=!!remarkEditMode[p.shriId];
-  let ro=isEditing?'':'readonly';let cls=isEditing?'remarkInput editing':(isSaved?'remarkInput locked':'remarkInput');
-  return `<input class="${cls}" id="rmkInput_${escAttr(p.shriId)}" type="text" placeholder="Type remark..." value="${escAttr(val)}" ${ro} onkeydown="if(event.key==='Enter'){event.preventDefault();saveRemark('${escQ(p.shriId)}','${escQ(p.patientName)}',this);}"><span class="remarkSaved" id="rmkSaved_${escAttr(p.shriId)}"></span>`;
+  let val=remarkMap[p.shriId]||'';let isEditing=!!remarkEditMode[p.shriId];
+  let isLocked=!!val && !isEditing;
+  let cls=isLocked?'remarkInput locked':'remarkInput editing';
+  let ro=isLocked?'readonly':'';
+  return `<input class="${cls}" id="rmkInput_${escAttr(p.shriId)}" type="text" placeholder="Type remark..." value="${escAttr(val)}" ${ro} onkeydown="if(event.key==='Enter'){event.preventDefault();saveRemark('${escQ(p.shriId)}','${escQ(p.patientName)}',this);}" onclick="if(this.readOnly){toggleRemarkBtn('${escQ(p.shriId)}','${escQ(p.patientName)}',document.getElementById('rmkBtn_${escAttr(p.shriId)}'))}"><span class="remarkSaved" id="rmkSaved_${escAttr(p.shriId)}"></span>`;
 }
 function actionHtml(p){
   let safeShri=String(p.shriId||'').replace(/'/g,"\\'");let safeName=String(p.patientName||'').replace(/'/g,"\\'");let val=remarkMap[p.shriId]||'';let isEditing=!!remarkEditMode[p.shriId];
