@@ -88,7 +88,7 @@ tr:hover td.remarkTd{background:#fef3c7!important}
 .remarkInput:focus{border-color:#d97706;box-shadow:0 0 0 3px rgba(217,119,6,.15)}
 .remarkInput::placeholder{color:#a8a29e;font-weight:500}
 .remarkInput.editing{border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.15)!important;background:#eff6ff!important}
-.remarkInput.locked{background:#f8fafc!important;border-color:#e2e8f0!important;color:#475569!important;cursor:not-allowed!important;pointer-events:none!important}
+.remarkInput.locked{background:#f8fafc!important;border-color:#e2e8f0!important;color:#475569!important;cursor:default}
 .remarkSaved{font-size:10px;font-weight:800;color:#059669;margin-top:3px;display:block;min-height:13px;text-align:left}
 .actionBtns{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
 .actBtn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;justify-content:center;width:100%;min-width:100px;transition:.2s}
@@ -260,7 +260,7 @@ window.goToPage=(p)=>{let f=getFiltered();let tp=Math.max(1,Math.ceil(f.length/p
 window.changePageSize=()=>{pageSize=parseInt(document.getElementById('pageSizeSel').value);currentPage=1;renderTable();};
 window.resetPageAndLoad=()=>{currentPage=1;renderTable();};
 window.saveRemark=async(shri,pname,btnEl)=>{let inp=document.getElementById('rmkInput_'+shri);let val=inp?inp.value||'':'';remarkMap[shri]=val;remarkEditMode[shri]=false;remarkSaved[shri]=true;let y=document.getElementById('yearSel').value;let q=document.getElementById('quarterSel').value;let lbl=document.getElementById('rmkSaved_'+shri);let btn=btnEl||document.getElementById('rmkBtn_'+shri);if(btn){btn.className='actBtn actEdit';btn.setAttribute('style','background:#ef4444!important;color:#fff!important');btn.innerHTML='✎ Edit';}if(inp){inp.readOnly=true;inp.classList.remove('editing');inp.classList.add('locked');}if(lbl)lbl.textContent='Saving...';try{const docId=`${y}_${q}_${shri}`.replace(/[^a-zA-Z0-9_]/g,'_');await setDoc(doc(db,"collection_remarks",docId),{year:String(y),quarter:String(q),quarterLabel:QUARTER_LABEL[q],shriId:shri,patientName:pname||shri,remark:val,updatedAt:serverTimestamp(),localTime:new Date().toLocaleString()});if(lbl)lbl.textContent='✓ Saved';}catch(e){if(lbl)lbl.textContent='❌ Not saved';}renderTable();};
-window.toggleRemarkBtn=(shri,pname,btn)=>{let inp=document.getElementById('rmkInput_'+shri);if(!inp)return;let isEditBtn=btn && (btn.classList.contains('actEdit')||btn.textContent.includes('Edit'));if(isEditBtn){remarkEditMode[shri]=true;inp.readOnly=false;inp.classList.remove('locked');inp.classList.add('editing');inp.focus();inp.select();let lbl=document.getElementById('rmkSaved_'+shri);if(lbl)lbl.textContent='✎ Editing...';btn.className='actBtn actSave';btn.setAttribute('style','background:#059669!important;color:#fff!important');btn.innerHTML='✓ Save';return;}saveRemark(shri,pname,btn);};
+window.toggleRemarkBtn=(shri,pname,btn)=>{let inp=document.getElementById('rmkInput_'+shri);if(!inp)return;let isEditBtn=btn && (btn.classList.contains('actEdit')||btn.textContent.includes('Edit'));if(isEditBtn){remarkEditMode[shri]=true;inp.disabled=false;inp.readOnly=false;inp.removeAttribute('readonly');inp.classList.remove('locked');inp.classList.add('editing');inp.focus();inp.select();let lbl=document.getElementById('rmkSaved_'+shri);if(lbl)lbl.textContent='✎ Editing...';btn.className='actBtn actSave';btn.setAttribute('style','background:#059669!important;color:#fff!important');btn.innerHTML='✓ Save';return;}saveRemark(shri,pname,btn);};
 window.openConfirmPopup=(test,shri,pname)=>{let cur=test==='ALL'?isAllCollected(shri):getRec(shri,test).statusBool;let label=test==='ALL'?'ALL REPORTS':(TESTS.find(t=>t.code===test)?.label||test);let qText=cur?`Mark ${label} as NOT COLLECTED?`:`Mark ${label} as COLLECTED?`;pendingAction={test,shri,pname};document.getElementById('confirmTitle').textContent=qText;document.getElementById('confirmSub').textContent='Are you sure?';document.getElementById('confirmOverlay').classList.add('show');};
 window.closeConfirmPopup=()=>{pendingAction=null;document.getElementById('confirmOverlay').classList.remove('show');};
 window.confirmPopupYes=async()=>{if(!pendingAction)return;let {test,shri,pname}=pendingAction;document.getElementById('confirmOverlay').classList.remove('show');pendingAction=null;if(test==='ALL'){await doAllYes(shri,pname);}else{await doSingleYes(test,shri,pname);}};
@@ -280,7 +280,7 @@ function remarkHtml(p){
   let val=remarkMap[p.shriId]||'';let isEditing=!!remarkEditMode[p.shriId];
   let isLocked=!!remarkSaved[p.shriId] && !isEditing;
   let cls=isLocked?'remarkInput locked':'remarkInput editing';
-  let ro=isLocked?'readonly disabled':'';
+  let ro=isLocked?'readonly':'';
   return `<input class="${cls}" id="rmkInput_${escAttr(p.shriId)}" type="text" placeholder="Type remark..." value="${escAttr(val)}" ${ro} onkeydown="if(event.key==='Enter'){event.preventDefault();saveRemark('${escQ(p.shriId)}','${escQ(p.patientName)}',document.getElementById('rmkBtn_${escAttr(p.shriId)}'));}"><span class="remarkSaved" id="rmkSaved_${escAttr(p.shriId)}"></span>`;
 }
 function actionHtml(p){
