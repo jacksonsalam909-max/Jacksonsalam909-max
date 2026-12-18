@@ -52,7 +52,7 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .btnExp{background:#059669!important;color:#fff;border:0;padding:10px 14px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
 .listWrap{margin-top:14px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px #00000010;width:100%}
 .listScroll{overflow-x:auto;width:100%}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:1240px;table-layout:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;table-layout:auto}
 th{padding:12px 6px;font-size:10.5px;color:#334155;background:#f8fafc;text-align:center;font-weight:800;text-transform:uppercase;white-space:nowrap;border-bottom:1.5px solid #e2e8f0}
 th.lightHead{background:#eef2ff!important;color:#312e81!important}
 th.photoHead{min-width:100px!important;width:100px!important}
@@ -73,7 +73,6 @@ td.actionTd{background:#eef2ff!important;vertical-align:top}
 tr:hover td{background:#f8fafc}
 tr:hover td.testTd:not(.collected){filter:brightness(.97)}
 tr:hover td.remarkTd{background:#fef3c7!important}
-.sl{background:#ede9fe;width:30px;height:24px;display:grid;place-items:center;border-radius:6px;font-weight:800;color:#6d28d9;font-size:12px;margin:0 auto}
 .nameCell{text-align:left!important;white-space:normal!important;word-break:break-word!important;line-height:1.35;min-width:190px;max-width:240px;vertical-align:top}
 .nameCell b{font-size:13.5px;display:block;color:#0f172a;line-height:1.3}
 .contactRow{display:flex;align-items:center;gap:6px;margin-top:5px}
@@ -296,19 +295,19 @@ let filtered=getFiltered();let totalPages=Math.max(1,Math.ceil(filtered.length/p
 let pageItems=filtered.slice((currentPage-1)*pageSize,currentPage*pageSize);let startIndex=(currentPage-1)*pageSize;
 let toLoad=pageItems.filter(p=>!photoCache[p.shriId]&&!p.photo&&!photoLoading[p.shriId]&&!getCachedThumb(p.shriId));toLoad.forEach(p=>{photoLoading[p.shriId]=true;});
 Promise.all(toLoad.map(p=>getThumbFor(p).then(src=>{photoLoading[p.shriId]=false;if(src)updatePhotoInDOM(p.shriId,src);}).catch(()=>{photoLoading[p.shriId]=false;})));
-let html='<tr><th class="lightHead">SL</th><th class="lightHead">Patient Name</th><th class="lightHead">SHRI ID</th><th class="allHead">ALL REPORTS</th>'+TESTS.map(t=>`<th class="testHead" style="background:${t.tint}!important;color:${t.color}!important">${t.label}</th>`).join('')+'<th class="lightHead photoHead">Photo</th><th class="remarkHead">Remark</th><th class="actionHead">Action</th></tr>';
+let html='<tr><th class="lightHead photoHead">Photo</th><th class="lightHead">Patient Name</th><th class="lightHead">SHRI ID</th><th class="allHead">ALL REPORTS</th>'+TESTS.map(t=>`<th class="testHead" style="background:${t.tint}!important;color:${t.color}!important">${t.label}</th>`).join('')+'<th class="remarkHead">Remark</th><th class="actionHead">Action</th></tr>';
 for(let i=0;i<pageItems.length;i++){let p=pageItems[i];let allCol=isAllCollected(p.shriId);
-html+=`<tr><td><div class="sl">${startIndex+i+1}</div></td><td class="nameCell">${nameCellHtml(p)}</td><td><span class="shriTag">${p.shriId||''}</span></td><td class="allTd ${allCol?'collected':''}">${allBadgeHtml(p.shriId,p.patientName,startIndex+i,'slide')}</td>`;
+html+=`<tr><td class="photoTd">${photoHtml(p)}</td><td class="nameCell">${nameCellHtml(p)}</td><td><span class="shriTag">${p.shriId||''}</span></td><td class="allTd ${allCol?'collected':''}">${allBadgeHtml(p.shriId,p.patientName,startIndex+i,'slide')}</td>`;
 TESTS.forEach(t=>{let rec=getRec(p.shriId,t.code);html+=`<td class="testTd ${rec.statusBool?'collected':''}" style="--tc:${t.color};--tint:${t.tint}">${testBadgeHtml(t.code,p.shriId,p.patientName,startIndex+i,'slide')}</td>`;});
-html+=`<td class="photoTd">${photoHtml(p)}</td><td class="remarkTd">${remarkHtml(p)}</td><td class="actionTd">${actionHtml(p)}</td></tr>`;}
-if(filtered.length===0)html+=`<tr><td colspan="10" style="text-align:center;padding:20px">No patient found</td></tr>`;
+html+=`<td class="remarkTd">${remarkHtml(p)}</td><td class="actionTd">${actionHtml(p)}</td></tr>`;}
+if(filtered.length===0)html+=`<tr><td colspan="9" style="text-align:center;padding:20px">No patient found</td></tr>`;
 document.getElementById('tbl').innerHTML=html;document.getElementById('emptyBox').classList.toggle('hidden',filtered.length>0);
 let wrap=document.getElementById('pageBtns');let info=document.getElementById('pageInfo');
 if(totalPages<=1){wrap.innerHTML='';info.textContent=filtered.length>0?`Showing 1 - ${filtered.length} of ${filtered.length}`:'';return;}
 let start=(currentPage-1)*pageSize+1;let end=Math.min(currentPage*pageSize,filtered.length);info.textContent=`Showing ${start} - ${end} of ${filtered.length} | Page ${currentPage} of ${totalPages}`;
 let h=`<button onclick="goToPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹ Prev</button>`;let s=Math.max(1,currentPage-2);let e=Math.min(totalPages,s+4);if(e-s<4)s=Math.max(1,e-4);for(let i=s;i<=e;i++){h+=`<button onclick="goToPage(${i})" class="${i===currentPage?'active':''}">${i}</button>`;}h+=`<button onclick="goToPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>Next ›</button>`;wrap.innerHTML=h;}
 window.renderTable=renderTable;
-window.exportExcel=()=>{let y=document.getElementById('yearSel').value;let q=document.getElementById('quarterSel').value;let filtered=getFiltered();let rows=filtered.map((p,i)=>{let r={SL:i+1,Name:p.patientName,SHRI_ID:p.shriId,Contact:p.contactNo||'',Remark:remarkMap[p.shriId]||'',Year:y,Quarter:QUARTER_LABEL[q],ALL_REPORTS:isAllCollected(p.shriId)?'Collected':'Not-Collected'};TESTS.forEach(t=>{let rec=getRec(p.shriId,t.code);r[t.short]=rec.statusBool?'Collected':'Not-Collected';});return r;});let ws=XLSX.utils.json_to_sheet(rows);let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Collection "+q);XLSX.writeFile(wb,`Collection_${y}_${q}.xlsx`);};
+window.exportExcel=()=>{let y=document.getElementById('yearSel').value;let q=document.getElementById('quarterSel').value;let filtered=getFiltered();let rows=filtered.map((p,i)=>{let r={Name:p.patientName,SHRI_ID:p.shriId,Contact:p.contactNo||'',Remark:remarkMap[p.shriId]||'',Year:y,Quarter:QUARTER_LABEL[q],ALL_REPORTS:isAllCollected(p.shriId)?'Collected':'Not-Collected'};TESTS.forEach(t=>{let rec=getRec(p.shriId,t.code);r[t.short]=rec.statusBool?'Collected':'Not-Collected';});return r;});let ws=XLSX.utils.json_to_sheet(rows);let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Collection "+q);XLSX.writeFile(wb,`Collection_${y}_${q}.xlsx`);};
 loadMasterPatients();
 const ADMIN_PASSWORD="jack8189";
 const adminApp2=initializeApp(firebaseConfig,"admin_coll_"+Math.random());
