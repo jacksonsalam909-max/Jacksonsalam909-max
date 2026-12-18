@@ -112,6 +112,7 @@ const cfg={apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"discharg
 const app=initializeApp(cfg,"top_only_final");
 const db=getFirestore(app);
 window._fb={db,collection,getDocs,doc,setDoc,deleteDoc,CHUNK_SIZE:800000};
+window._fbReady=true;
 </script>
 <script>
 function toggleWhiteBar(){if(window.innerWidth<=900){document.getElementById('whiteBar').classList.toggle('mOpen');document.getElementById('mobOverlay').classList.toggle('show');}else{document.getElementById('whiteBar').classList.toggle('folded');}}
@@ -172,7 +173,17 @@ let all=[],filtered=[],currentPage=1,perPage=3,docsCache={},fTime='All',fBlock='
 let focusShri=null;
 function localISO(d){let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day;}
 function getToday(){return localISO(new Date());}
-/* ONLY NEW CODE - AUTO RENAME ON DOWNLOAD / DRAG OUT - NO SYMBOLS */
+function normalizeDate(v){
+if(!v)return '';
+if(typeof v==='object'&&v.seconds){return localISO(new Date(v.seconds*1000));}
+if(typeof v==='number'){return localISO(new Date(v));}
+let s=String(v).trim();
+if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+let m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+if(m){return m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0');}
+let d=new Date(s);if(!isNaN(d))return localISO(d);
+return s;
+}
 function getUniqueDownloadName(orig){
 let name=String(orig||'file');
 let dot=name.lastIndexOf('.');
@@ -189,32 +200,37 @@ function onDragOut(e,shri,type){
 let docs=docsCache[shri]||[];let doc=docs.find(d=>d.type===type);if(!doc)return;
 let newName=getUniqueDownloadName(doc.fileName);
 window._fb.dragOutName=newName;
-if(e.dataTransfer){
-try{e.dataTransfer.setData('text/plain',newName);}catch(err){}
-}
+if(e.dataTransfer){try{e.dataTransfer.setData('text/plain',newName);}catch(err){}}
 }
 async function loadAll(){
+try{
+if(!window._fb||!window._fbReady){document.getElementById('allPatients').innerHTML='<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:20px;text-align:center;font-weight:800;color:#ef4444">Firebase not ready - refresh page</div>';return;}
 let params=new URLSearchParams(window.location.search);
 focusShri=(params.get('shri')||'').trim();
 let snap=await window._fb.getDocs(window._fb.collection(window._fb.db,"discharges"));
-all=[];snap.forEach(d=>{let o=d.data();o._id=d.id;if(!o.claimId)all.push(o);});
+all=[];snap.forEach(d=>{let o=d.data();o._id=d.id;o._dateNorm=normalizeDate(o.date||o.dischargeDate||o.createdAt);if(!o.claimId)all.push(o);});
 let snap2=await window._fb.getDocs(window._fb.collection(window._fb.db,"patient_docs"));
 docsCache={};snap2.forEach(d=>{let data=d.data();data._id=d.id;let k=data.shri||data.shriId;if(!k)return;if(!docsCache[k])docsCache[k]=[];docsCache[k].push(data);});
 let today=getToday();
 document.getElementById('fDate').value=today;
 if(focusShri){
 let fp=all.find(p=>p.shri===focusShri||p.shriId===focusShri);
-if(fp&&fp.date&&fp.date===today)document.getElementById('fDate').value=fp.date;
-else if(fp&&fp.date)focusShri=null;
+if(fp&&fp._dateNorm&&fp._dateNorm===today)document.getElementById('fDate').value=fp._dateNorm;
+else if(fp&&fp._dateNorm)focusShri=null;
 }
+console.log('LOADED discharges:',all.length,'today:',today,all.map(x=>x._dateNorm));
 applyFilter();
+}catch(e){
+console.error(e);
+document.getElementById('allPatients').innerHTML='<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:20px;text-align:center;font-weight:800;color:#ef4444">Load failed: '+e.message+'<br><button onclick="location.reload()" style="margin-top:10px;padding:8px 16px;border-radius:8px;border:0;background:#0f172a;color:#fff;font-weight:800">RETRY</button></div>';
+}
 }
 function applyFilter(){
 let date=document.getElementById('fDate').value;
 let search=document.getElementById('searchInput').value.toLowerCase().trim();
 if(!date){filtered=[];currentPage=1;renderPage();return;}
 filtered=all.filter(p=>{
-if(String(p.date||'').slice(0,10)!==date)return false;
+if((p._dateNorm||normalizeDate(p.date))!==date)return false;
 if(fTime!=='All'&& (p.time||'').toUpperCase()!==fTime.toUpperCase())return false;
 if(fBlock!=='All'&& (p.block||'').toUpperCase()!==fBlock.toUpperCase())return false;
 if(search){
@@ -267,7 +283,7 @@ html+=`<div class="patientBlock">
 <div class="bottomBar"><div class="leftActions"><button class="btn btnEdit" onclick="editP('${shri}')">EDIT</button><button class="btn btnSave" onclick="saveP('${shri}')">SAVE</button></div><div class="rightActions"><div id="claim_${shri}" class="claimSlide"><input id="inp_${shri}" class="claimInput" placeholder="CLAIM ID"><button class="btn btnSave" onclick="doClaim('${shri}','${p._id}')">ADD</button><button class="btn btnEdit" onclick="toggleClaim('${shri}')">✕</button></div><button class="btn btnYellow" onclick="toggleClaim('${shri}')">CLAIM</button></div></div>
 </div></div>`;
 });
-if(html==='')html='<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:30px;text-align:center;font-weight:800;color:#64748b">No discharge patients for '+document.getElementById('fDate').value+'</div>';
+if(html==='')html='<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:30px;text-align:center;font-weight:800;color:#64748b">No discharge patients for '+document.getElementById('fDate').value+'<br><span style="font-size:12px;font-weight:600">Total loaded: '+all.length+' | Dates in DB: '+[...new Set(all.map(x=>x._dateNorm))].join(', ')+'</span><br><button onclick="document.getElementById(\'fDate\').value=\'\';applyFilter()" style="margin-top:10px;padding:8px 14px;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:800">SHOW ALL DATES</button></div>';
 document.getElementById('allPatients').innerHTML=html;
 }
 function prevPage(){if(currentPage>1){currentPage--;renderPage();}}
@@ -365,8 +381,12 @@ applyFilter();
 alert('✓ '+cid+' CLAIMED - Check claim.html');
 }catch(e){alert('Error: '+e.message)}
 }
+function startLoad(){
+let tries=0;
+let t=setInterval(()=>{tries++;if(window._fbReady||tries>20){clearInterval(t);loadAll();}},100);
+}
 window.addEventListener('load',()=>{
-setTimeout(loadAll,700);
+startLoad();
 document.getElementById('fileModal').addEventListener('click',e=>{
 if(e.target.id==='fileModal')closeModal();
 });
