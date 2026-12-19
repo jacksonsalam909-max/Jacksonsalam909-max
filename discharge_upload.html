@@ -19,7 +19,8 @@ body{display:flex}
 .sTitle b{color:#0f172a;font-size:18px;font-weight:900;display:block;line-height:1}
 .sTitle span{font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;display:block;margin-top:2px}
 .whiteBar.folded .sTitle,.whiteBar.folded .ml,.whiteBar.folded .footFull{display:none}
-.sMenu{flex:1;padding:8px;overflow-y:auto}
+.sMenu{flex:1;padding:8px;overflow-y:auto;scrollbar-width:none!important;-ms-overflow-style:none!important}
+.sMenu::-webkit-scrollbar{display:none!important;width:0!important}
 .sMenu a{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:12px;text-decoration:none;color:#94a3b8;font-size:13.5px;font-weight:500;margin-bottom:2px;white-space:nowrap;border-left:3px solid transparent}
 .sMenu a:hover{background:#1e293b!important;color:#fff!important;border-left-color:#2563eb}
 .sMenu a.active{background:#1e293b;color:#fff;font-weight:600;border-left-color:#2563eb}
@@ -276,7 +277,7 @@ html+=`<div class="patientBlock">
 <div class="uploadSection" data-shri="${shri}" data-id="${p._id}" data-name="${rawName.replace(/"/g,'')}" data-pmjay="${pmjay}">
 <div class="uploadCol"><b>DISCHARGE SUMMARY</b><div style="display:flex;width:100%;margin-top:8px"><div class="yellowBox ${s?'uploaded':''}" ${dragOutAttrs('discharge_summary')} ${dropAttrs('discharge_summary')} onclick="handleBox('${shri}','discharge_summary')">${s?s.fileName:'Click or Drop'}</div><button class="delIcon" onclick="delFile('${shri}','discharge_summary')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div></div>
 <div class="uploadCol"><b>DISCHARGE PHOTO</b><div style="display:flex;width:100%;margin-top:8px"><div class="yellowBox ${ph?'uploaded':''}" ${dragOutAttrs('discharge_photo')} ${dropAttrs('discharge_photo')} onclick="handleBox('${shri}','discharge_photo')">${ph?ph.fileName:'Click or Drop'}</div><button class="delIcon" onclick="delFile('${shri}','discharge_photo')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div></div>
-<div class="uploadCol"><b>FEEDBACK FORM</b><div style="display:flex;width:100%;margin-top:8px"><div class="yellowBox ${fb?'uploaded':''}" ${dragOutAttrs('feedback_form')} ${dropAttrs('feedback_form')} onclick="handleBox('${shri}','feedback_form')">${fb?fb.fileName:'Click or Drop'}</div><button class="delIcon" onclick="delFile('${shri}','feedback_form')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div></div>
+<div class="uploadCol"><b>FEEDBACK FORM</b><div style="display:flex;width:100%;margin-top:8px"><div class="yellowBox ${fb?'uploaded':''}" ${dragOutAttrs('feedback_form')} ${dropAttrs('feedback_form')} onclick="handleBox('${shri}','feedback_form')">${fb?fb.fileName:'Click or Drop'}</div><button class="delIcon" onclick="delFile('${shri}','feedback_form')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="18" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div></div>
 <div class="bottomBar"><div class="leftActions"><button class="btn btnEdit" onclick="editP('${shri}')">EDIT</button><button class="btn btnSave" onclick="saveP('${shri}')">SAVE</button></div><div class="rightActions"><div id="claim_${shri}" class="claimSlide"><input id="inp_${shri}" class="claimInput" placeholder="CLAIM ID"><button class="btn btnSave" onclick="doClaim('${shri}','${p._id}')">ADD</button><button class="btn btnEdit" onclick="toggleClaim('${shri}')">✕</button></div><button class="btn btnYellow" onclick="toggleClaim('${shri}')">CLAIM</button></div></div>
 </div></div>`;
 });
@@ -287,7 +288,7 @@ function prevPage(){if(currentPage>1){currentPage--;renderPage();}}
 function nextPage(){let t=Math.ceil(filtered.length/perPage)||1;if(currentPage<t){currentPage++;renderPage();}}
 let pendShri=null,pendType=null;
 function handleBox(shri,type){let docs=docsCache[shri]||[];let d=docs.find(x=>x.type===type);if(d)openFile(shri,type);else trig(shri,type);}
-function editP(shri){trig(shri,'discharge_summary');}
+function editP(shri){let docs=docsCache[shri]||[];let d=docs.find(x=>x.type==='discharge_summary');if(d){openFile(shri,'discharge_summary');}else{alert('No Discharge Summary yet - click the yellow box to upload');}}
 function saveP(shri){alert('✓ Saved '+(docsCache[shri]?.length||0)+' files for '+shri);}
 function trig(shri,type){pendShri=shri;pendType=type;let i=document.getElementById('hiddenFile');i.value='';i.click();}
 function onDragOver(e,el){e.preventDefault();e.stopPropagation();el.classList.add('dragOver');}
