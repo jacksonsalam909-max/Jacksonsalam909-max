@@ -19,7 +19,8 @@ body{display:flex}
 .sTitle b{color:#0f172a;font-size:18px;font-weight:900;display:block;line-height:1}
 .sTitle span{font-size:11px;color:#64748b;text-transform:uppercase;font-weight:700;display:block;margin-top:2px}
 .whiteBar.folded .sTitle,.whiteBar.folded .ml,.whiteBar.folded .footFull{display:none}
-.sMenu{flex:1;padding:8px;overflow-y:auto}
+.sMenu{flex:1;padding:8px;overflow-y:auto;scrollbar-width:none!important}
+.sMenu::-webkit-scrollbar{display:none!important}
 .sMenu a{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:12px;text-decoration:none;color:#94a3b8;font-size:13.5px;font-weight:500;margin-bottom:2px;white-space:nowrap;border-left:3px solid transparent}
 .sMenu a:hover{background:#1e293b!important;color:#fff!important;border-left-color:#2563eb}
 .sMenu a.active{background:#1e293b;color:#fff;font-weight:600;border-left-color:#2563eb}
@@ -33,8 +34,7 @@ body{display:flex}
 .whiteBar.folded .sHead{justify-content:center!important;padding:12px 0!important}
 .top{height:72px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:20}
 .logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:18px;color:#0f172a}
-.menuBtnTop{width:42px;height:40px;background:#fff;border:none!important;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
-.menuBtnTop span{display:block;width:22px;height:2.6px;background:#0f172a;border-radius:2px}
+.menuBtnTop{display:none!important}
 #mobOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:89}
 #mobOverlay.show{display:block}
 .btnBack{background:#fff!important;color:#0f172a!important;border:1.5px solid #cbd5e1!important;border-radius:4px!important;padding:8px 18px!important;font-weight:800!important;text-decoration:none!important;font-size:13px!important}
@@ -140,7 +140,7 @@ function toggleDrop(id,btn){document.querySelectorAll('.dropdown').forEach(d=>{i
 <a href="dischargesummary.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">DISCHARGE SUMMARY</span></a>
 </div></div><div class="sFoot"><span class="footFull">SHIJA • UPLOAD</span><span class="footFold">☰</span></div></div>
 <div class="mainWrap">
-<div class="top"><div class="logo"><button type="button" class="menuBtnTop" onclick="toggleWhiteBar()"><span></span><span></span><span></span></button> UPLOAD FILES</div><a href="discharge.html" class="btnBack">BACK</a></div>
+<div class="top"><div class="logo">UPLOAD FILES</div><a href="discharge.html" class="btnBack">BACK</a></div>
 <div class="content">
 <div class="dailyControls">
 <div class="filterLeft">
@@ -205,7 +205,7 @@ async function loadAll(){
 try{
 if(!window._fb||!window._fbReady){document.getElementById('allPatients').innerHTML='<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:20px;text-align:center;font-weight:800;color:#ef4444">Firebase not ready - refresh page</div>';return;}
 let params=new URLSearchParams(window.location.search);
-focusShri=(params.get('shri')||'').trim();
+focusShri=(params.get('shri')||params.get('shriId')||'').trim();
 let snap=await window._fb.getDocs(window._fb.collection(window._fb.db,"discharges"));
 all=[];snap.forEach(d=>{let o=d.data();o._id=d.id;o._dateNorm=normalizeDate(o.date||o.dischargeDate||o.createdAt);if(!o.claimId)all.push(o);});
 let snap2=await window._fb.getDocs(window._fb.collection(window._fb.db,"patient_docs"));
@@ -213,9 +213,9 @@ docsCache={};snap2.forEach(d=>{let data=d.data();data._id=d.id;let k=data.shri||
 let today=getToday();
 document.getElementById('fDate').value=today;
 if(focusShri){
-let fp=all.find(p=>p.shri===focusShri||p.shriId===focusShri);
-if(fp&&fp._dateNorm&&fp._dateNorm===today)document.getElementById('fDate').value=fp._dateNorm;
-else if(fp&&fp._dateNorm)focusShri=null;
+let fp=all.find(p=>String(p.shri||p.shriId||'')===focusShri);
+if(fp&&fp._dateNorm){document.getElementById('fDate').value=fp._dateNorm;}
+else{focusShri=null;}
 }
 applyFilter();
 }catch(e){
@@ -225,6 +225,10 @@ document.getElementById('allPatients').innerHTML='<div style="background:#fff;bo
 function applyFilter(){
 let date=document.getElementById('fDate').value;
 let search=document.getElementById('searchInput').value.toLowerCase().trim();
+if(focusShri){
+let fp=all.find(p=>String(p.shri||p.shriId||'')===focusShri);
+if(fp){filtered=[fp];currentPage=1;renderPage();return;}
+}
 if(!date){filtered=[];currentPage=1;renderPage();return;}
 filtered=all.filter(p=>{
 if((p._dateNorm||normalizeDate(p.date))!==date)return false;
@@ -236,21 +240,10 @@ if(s.indexOf(search)===-1)return false;
 }
 return true;
 });
-if(focusShri){
-let f=filtered.find(p=>p.shri===focusShri||p.shriId===focusShri);
-if(f){
-let rest=filtered.filter(p=>p!==f);
-rest.sort((a,b)=>new Date(b.dischargedAt||0)-new Date(a.dischargedAt||0));
-filtered=[f,...rest];
-}else{
 filtered.sort((a,b)=>new Date(b.dischargedAt||0)-new Date(a.dischargedAt||0));
-}
-}else{
-filtered.sort((a,b)=>new Date(b.dischargedAt||0)-new Date(a.dischargedAt||0));
-}
 currentPage=1;renderPage();
 }
-function filterSearch(){applyFilter();}
+function filterSearch(){if(focusShri){focusShri=null;}applyFilter();}
 function setTime(t){fTime=t;document.getElementById('timeDrop').classList.remove('show');document.getElementById('timeBtn').classList.remove('open');document.getElementById('timeBtn').innerHTML=(t==='All'?'TIME':t)+' <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';applyFilter();}
 function setBlock(b){fBlock=b;document.getElementById('blockDrop').classList.remove('show');document.getElementById('blockBtn').classList.remove('open');document.getElementById('blockBtn').innerHTML=(b==='All'?'BLOCK':b)+' <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';applyFilter();}
 function changeDate(d){let inp=document.getElementById('fDate');let base=inp.value?new Date(inp.value+'T00:00:00'):new Date();base.setDate(base.getDate()+d);inp.value=localISO(base);focusShri=null;applyFilter();}
