@@ -199,14 +199,10 @@ function patientDateNorm(p){
   for(let f of fields){ let n=normalizeDate(f); if(n) return n; }
   return '';
 }
-function saveSelectedDate(d){ try{ localStorage.setItem('upload_selected_date', d); localStorage.setItem('discharge_selected_date', d); }catch(e){} }
+/* DEFAULT = PRESENT DATE. Only ?date= or ?shri= overrides it. No localStorage memory. */
 function getInitialDate(params){
   let urlDate=params.get('date')||params.get('dischargeDate')||params.get('selectedDate');
   if(urlDate){ let n=normalizeDate(urlDate); if(n) return n; }
-  try{
-    let ls=localStorage.getItem('upload_selected_date')||localStorage.getItem('discharge_selected_date');
-    if(ls){ let n=normalizeDate(ls); if(n) return n; }
-  }catch(e){}
   return getToday();
 }
 function getUniqueDownloadName(orig){
@@ -242,7 +238,6 @@ if(focusShri){
   if(fp&&fp._dateNorm) initDate=fp._dateNorm;
 }
 document.getElementById('fDate').value=initDate;
-saveSelectedDate(initDate);
 applyFilter();
 }catch(e){
 document.getElementById('allPatients').innerHTML='<div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:20px;text-align:center;font-weight:800;color:#ef4444">Load failed: '+e.message+'<br><button onclick="location.reload()" style="margin-top:10px;padding:8px 16px;border-radius:8px;border:0;background:#0f172a;color:#fff;font-weight:800">RETRY</button></div>';
@@ -280,8 +275,8 @@ currentPage=1;renderPage();
 function filterSearch(){applyFilter();}
 function setTime(t){fTime=t;document.getElementById('timeDrop').classList.remove('show');document.getElementById('timeBtn').classList.remove('open');document.getElementById('timeBtn').innerHTML=(t==='All'?'TIME':t)+' <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';applyFilter();}
 function setBlock(b){fBlock=b;document.getElementById('blockDrop').classList.remove('show');document.getElementById('blockBtn').classList.remove('open');document.getElementById('blockBtn').innerHTML=(b==='All'?'BLOCK':b)+' <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';applyFilter();}
-function changeDate(d){let inp=document.getElementById('fDate');let base=inp.value?new Date(inp.value+'T00:00:00'):new Date();base.setDate(base.getDate()+d);inp.value=localISO(base);focusShri=null;saveSelectedDate(inp.value);applyFilter();}
-document.getElementById('fDate').addEventListener('change',()=>{focusShri=null;saveSelectedDate(document.getElementById('fDate').value);applyFilter();});
+function changeDate(d){let inp=document.getElementById('fDate');let base=inp.value?new Date(inp.value+'T00:00:00'):new Date();base.setDate(base.getDate()+d);inp.value=localISO(base);focusShri=null;applyFilter();}
+document.getElementById('fDate').addEventListener('change',()=>{focusShri=null;applyFilter();});
 function renderPage(){
 let total=Math.ceil(filtered.length/perPage)||1;
 if(currentPage>total)currentPage=total;
