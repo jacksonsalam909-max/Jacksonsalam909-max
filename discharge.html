@@ -170,7 +170,7 @@ function getPrev(p){let v=p.prev!=null?p.prev:(p.lastDialysis!=null?p.lastDialys
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, getDocs, getDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDoc, doc, deleteDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg={apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"discharge-b9528.firebaseapp.com",projectId:"discharge-b9528",storageBucket:"discharge-b9528.firebasestorage.app",messagingSenderId:"1076050472607",appId:"1:1076050472607:web:736e0688a41462460efcaa"};
 const app=initializeApp(cfg,"discharge_"+Date.now());const db=getFirestore(app);
 let allDischarge=[],filtered=[],masterMap={},currentPage=1,pageSize=12;
@@ -262,11 +262,39 @@ async function loadMaster(){
 }
 async function init(){
   await loadMaster();
-  var snap=await getDocs(collection(db,'discharges'));allDischarge=[];snap.forEach(d=>{var o=d.data();o._id=d.id;allDischarge.push(o);});
+  var snap=await getDocs(collection(db,'discharges'));allDischarge=[];snap.forEach(d=>{var o=d.data();o._id=d.id;if(!o.date&&o.dischargeDate)o.date=o.dischargeDate;allDischarge.push(o);});
   try{
     var snap2=await getDocs(collection(db,'daily_dialysis_lists'));
     var remarkMap={};
-    snap2.forEach(d=>{var dd=d.data();(dd.patients||[]).forEach(pp=>{var k=String(pp.shri||'').trim().toUpperCase();if(k && pp.remark) remarkMap[k]=pp.remark;});});
+    var existing={};
+    allDischarge.forEach(o=>{existing[String(o.date||'')+'_'+String(o.shriId||o.shri||'').trim().toUpperCase()]=true;});
+    snap2.forEach(d=>{
+      var dd=d.data();
+      var listDate=dd.date||String(d.id).slice(0,10);
+      var listScheme=dd.scheme||(String(d.id).endsWith('_CMHT')?'CMHT':'PMJAY');
+      (dd.patients||[]).forEach(pp=>{
+        var k=String(pp.shri||'').trim().toUpperCase();if(k && pp.remark) remarkMap[k]=pp.remark;
+        var isDischarge=(pp.patientStatus==='DISCHARGE'||pp.discharged===true||pp.hidden===true);
+        if(!isDischarge) return;
+        if(listScheme!=='PMJAY') return;
+        var key=listDate+'_'+k;
+        if(existing[key]) return;
+        existing[key]=true;
+        var obj={
+          _id:listDate+'_'+cleanKey(pp.shri||''),
+          patientName:pp.name||pp.patientName||'',name:pp.name||pp.patientName||'',
+          shri:pp.shri||'',shriId:pp.shri||'',
+          pmjayCmhtId:pp.pmjayCmhtId||pp.pmjayId||'',pmjayId:pp.pmjayCmhtId||pp.pmjayId||'',
+          date:listDate,dischargeDate:listDate,
+          time:String(pp.time||'').toUpperCase().replace(/\s+/g,'').replace(':00',''),
+          block:String(pp.block||'').toUpperCase(),
+          prev:pp.prev||'',remark:pp.remark||'N/A',scheme:listScheme,
+          dischargedAt:listDate+'T00:00:00.000Z'
+        };
+        allDischarge.push(obj);
+        setDoc(doc(db,'discharges',obj._id),obj,{merge:true}).catch(()=>{});
+      });
+    });
     allDischarge.forEach(o=>{var k=String(o.shriId||o.shri||'').trim().toUpperCase();if((!o.remark || o.remark==='N/A') && remarkMap[k]){o.remark=remarkMap[k];o.remarkView=remarkMap[k];}});
   }catch(e){}
   allDischarge.sort((a,b)=>new Date(b.dischargedAt||0)-new Date(a.dischargedAt||0));
