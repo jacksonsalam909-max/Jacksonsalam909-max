@@ -75,7 +75,6 @@ td.remarkCell{text-align:center!important;vertical-align:middle!important}
 .blockMain{background:#dcfce7!important;color:#14532d!important;border:1px solid #bbf7d0!important}
 .blockItocha{background:#fef9c3!important;color:#854d0e!important;border:1px solid #fef08a!important}
 .blockBlank{background:#fee2e2!important;color:#991b1b!important;border:1px solid #fecaca!important}
-/* FONT FILLS CARD + FULL ADDRESS + CONTACT */
 .gridWrap{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;padding:15px;position:relative;z-index:2;width:100%!important;box-sizing:border-box!important;align-items:start!important;align-content:start!important;grid-auto-rows:auto!important}
 .whiteBar.folded ~ .mainWrap .gridWrap{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .gridWrap.show{display:grid!important}
@@ -270,9 +269,9 @@ td.status-col .selWrap{display:inline-block!important}
 <div id="logoutAllModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:201;align-items:center;justify-content:center"><div class="dragBox" style="background:#fff;padding:18px;border-radius:14px;width:90%;max-width:340px;display:flex;flex-direction:column;gap:12px"><h3>Admin Password - drag anywhere</h3><input id="adminPassInput" type="password" placeholder="Password" style="padding:10px;border:1px solid #e2e8f0;border-radius:8px"><div id="passError" style="display:none;color:#ef4444;font-size:12px;font-weight:700">Wrong password</div><div style="display:flex;gap:8px;justify-content:flex-end"><button id="cancelLogoutAll" type="button" style="padding:10px 14px;border-radius:8px;border:1px solid #eee;background:#fff;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px"><span class="bIco small"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>Cancel</button><button id="confirmLogoutAll" type="button" style="padding:10px 14px;border-radius:8px;border:0;background:#ef4444;color:#fff;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px"><span class="bIco small"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>Logout All</button></div></div></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, getDoc, getDocs, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"discharge-b9528.firebaseapp.com",projectId:"discharge-b9528",storageBucket:"discharge-b9528.firebasestorage.app",messagingSenderId:"1076050472607",appId:"1:1076050472607:web:736e0688a41462460efcaa"};
-const app=initializeApp(firebaseConfig,"listMain_"+Math.random());const db=getFirestore(app);window._fb={db,doc,setDoc,getDoc,getDocs,collection,onSnapshot,serverTimestamp};
+const app=initializeApp(firebaseConfig,"listMain_"+Math.random());const db=getFirestore(app);window._fb={db,doc,setDoc,getDoc,getDocs,deleteDoc,collection,onSnapshot,serverTimestamp};
 </script>
 <script>
 let allPatients=[],filteredPatients=[],currentPage=1,pageSize=24,editIndex=-1,currentView='list',masterMap={},showHidden=false;
@@ -454,7 +453,39 @@ function closeRemarkWriteModal(){document.getElementById('remarkWriteModal').sty
 function saveRemarkWrite(){let txt=document.getElementById('remarkWriteInput').value.trim();if(!txt)return alert('Write remark first');if(remarkWriteIdx<0)return;let idx=remarkWriteIdx;closeRemarkWriteModal();saveRemark(idx,txt);}
 function handleRemarkEdit(globalIdx,sel){let v=sel.value;if(v==='WRITE TEXT'){openRemarkWriteModal(globalIdx);return;}if(v==='N/A'||v==='CASH PAYMENT'||v==='KFT DUE'){saveRemark(globalIdx,v);}}
 function saveCustomRemark(globalIdx){let inp=document.getElementById('remarkInput_'+globalIdx);if(!inp)return;let txt=inp.value.trim();if(!txt)return alert('Write remark first');saveRemark(globalIdx,txt);}
-async function handleStatusChange(globalIdx,val){let p=allPatients[globalIdx];if(!p)return;p.patientStatus=val;if(val==='DISCHARGE'){p.discharged=true;}else{p.discharged=false;p.hidden=false;}await autoSaveToFirebase();applyFilter();}
+async function handleStatusChange(globalIdx,val){
+let p=allPatients[globalIdx];if(!p)return;
+p.patientStatus=val;
+let date=document.getElementById('fDate').value;
+let scheme=document.getElementById('fType').value;
+let cleanShri=String(p.shri||'').replace(/[^a-zA-Z0-9]/g,'_');
+let dischargeDocId=date+'_'+cleanShri;
+if(val==='DISCHARGE'){
+  p.discharged=true;
+  let t=String(p.time||'').toUpperCase().replace(/\s+/g,'').replace(':00','');
+  try{
+    await window._fb.setDoc(window._fb.doc(window._fb.db,'discharges',dischargeDocId),{
+      patientName:p.name||'',name:p.name||'',
+      shri:p.shri||'',shriId:p.shri||'',
+      pmjayCmhtId:p.pmjayCmhtId||'',pmjayId:p.pmjayCmhtId||'',
+      date:date,dischargeDate:date,
+      time:t,block:String(p.block||'').toUpperCase(),
+      scheme:scheme,remark:p.remark||'N/A',
+      contact:getPhoneOf(p),address:getAddressOf(p),
+      dischargedAt:new Date().toISOString()
+    },{merge:true});
+  }catch(e){alert('Discharge save failed: '+e.message);}
+}else{
+  p.discharged=false;p.hidden=false;
+  try{
+    let old=await window._fb.getDoc(window._fb.doc(window._fb.db,'discharges',dischargeDocId));
+    if(old.exists() && !old.data().claimId){
+      await window._fb.deleteDoc(window._fb.doc(window._fb.db,'discharges',dischargeDocId));
+    }
+  }catch(e){}
+}
+await autoSaveToFirebase();applyFilter();
+}
 function openEdit(globalIdx){editIndex=globalIdx;let p=allPatients[globalIdx];if(!p)return;document.getElementById('editName').value=p.name||'';document.getElementById('editShri').value=p.shri||'';document.getElementById('editId').value=p.pmjayCmhtId||'';document.getElementById('editTime').value=p.time||'';document.getElementById('editBlock').value=p.block||'';document.getElementById('editPrev').value=p.prev||'';let m=document.getElementById('editModal');resetDragBox(m.querySelector('.dragBox'));m.style.display='flex';}
 function closeModal(){document.getElementById('editModal').style.display='none';resetDragBox(document.querySelector('#editModal .dragBox'));editIndex=-1;}
 async function saveEdit(){if(editIndex<0)return;let p=allPatients[editIndex];p.name=document.getElementById('editName').value.trim().toUpperCase();p.shri=document.getElementById('editShri').value.trim();p.pmjayCmhtId=document.getElementById('editId').value.trim();p.time=document.getElementById('editTime').value.trim();p.block=document.getElementById('editBlock').value.trim().toUpperCase();p.prev=document.getElementById('editPrev').value.trim();closeModal();await autoSaveToFirebase();applyFilter();}
