@@ -2,244 +2,403 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Laboratory Report - SHIJA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>KFT EDITABLE - SLIDER BAR HIDDEN</title>
+<script src="Patient.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
-body{background:#e5e7eb;padding:18px}
-.toolbar{max-width:794px;margin:0 auto 14px;background:#fff;border:1px solid #d1d5db;border-radius:12px;padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.toolbar b{font-size:13px;margin-right:auto}
-.toolbar button{border:0;border-radius:8px;padding:10px 14px;font-weight:800;font-size:12px;cursor:pointer}
-.btnPrint{background:#2563eb;color:#fff}
-.btnAdd{background:#16a34a;color:#fff}
-.btnReset{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1!important}
-.page{width:794px;max-width:100%;min-height:1123px;background:#fff;margin:0 auto;padding:28px 42px 34px;box-shadow:0 10px 30px rgba(0,0,0,.15);color:#111;position:relative}
-[contenteditable]{outline:0;border-radius:3px}
-[contenteditable]:hover{background:#eff6ff}
-[contenteditable]:focus{background:#dbeafe;box-shadow:0 0 0 2px #93c5fd}
-.head{display:flex;align-items:flex-start;gap:14px}
-.logo{width:72px;height:72px;object-fit:contain;flex-shrink:0}
-.headMid{flex:1;text-align:center;padding-top:2px}
-.headMid h1{font-family:Georgia,serif;font-size:25px;color:#7f1d2d;letter-spacing:.2px;line-height:1.15}
-.headMid p{font-size:12px;margin-top:4px;color:#222}
-.headMid small{font-size:11px;color:#222}
-.nabh{width:64px;text-align:center;font-size:9px;font-weight:800;color:#14532d;flex-shrink:0}
-.nabh img{width:54px;height:54px;object-fit:contain}
-.title{text-align:center;font-size:17px;font-weight:900;letter-spacing:1px;margin:18px 0 12px}
-.patientBox{border:1.5px solid #111;border-radius:12px;padding:13px 16px;display:grid;grid-template-columns:1.25fr 1fr;gap:7px 28px;font-size:12.5px}
-.pRow{display:flex;gap:6px;line-height:1.35}
-.pRow label{font-weight:700;white-space:nowrap}
-.pRow span{flex:1;min-width:20px}
-.section{font-size:16px;font-weight:900;margin:18px 0 8px}
-.bar{background:#6b7280;color:#fff;display:grid;grid-template-columns:2.2fr 1fr 1fr 1.2fr;padding:7px 10px;font-size:12px;font-weight:800}
-.sampleBar{background:#e5e7eb;display:grid;grid-template-columns:1.4fr 1.4fr 1.4fr 1.4fr;padding:7px 10px;font-size:11px;gap:10px}
-.sampleBar b{font-weight:800}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-td{padding:7px 10px;vertical-align:top;border-bottom:1px solid #f3f4f6}
-td:nth-child(1){width:44%}
-td:nth-child(2){width:19%;text-align:left}
-td:nth-child(3){width:17%}
-td:nth-child(4){width:20%}
-.testName{font-weight:600}
-.method{display:block;font-size:10.5px;font-style:italic;color:#374151;margin-top:2px;font-weight:400}
-.subHead td{font-weight:900;padding-top:12px}
-.bold{font-weight:900}
-.hl{font-weight:900}
-.del{color:#dc2626;cursor:pointer;font-weight:900;margin-left:6px}
-.foot{position:absolute;left:42px;right:42px;bottom:24px;display:flex;justify-content:space-between;font-size:11px;color:#374151}
-.signRow{display:flex;justify-content:flex-end;margin-top:54px;padding-right:20px}
-.sign{text-align:center;font-size:12px;min-width:190px}
-.signLine{border-top:1px solid #111;padding-top:6px;font-weight:800}
-@media(max-width:700px){
- body{padding:8px}
- .page{padding:20px 16px 50px;min-height:auto}
- .headMid h1{font-size:18px}
- .logo{width:48px;height:48px}
- .nabh{display:none}
- .patientBox{grid-template-columns:1fr;font-size:11px}
- .bar,.sampleBar{font-size:9px;padding:6px}
- table{font-size:10.5px}
- td{padding:6px 4px}
- .foot{left:16px;right:16px}
-}
-@media print{
- body{background:#fff;padding:0}
- .toolbar,.del{display:none!important}
- .page{box-shadow:none;width:100%;max-width:none;min-height:auto;padding:18px 28px 40px}
- [contenteditable]:hover,[contenteditable]:focus{background:transparent;box-shadow:none}
- @page{size:A4;margin:8mm}
-}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui}
+body{background:#f1f5f9;display:flex;overflow-x:hidden}
+.whiteBar{position:fixed;left:0;top:0;bottom:0;width:270px;min-width:270px;height:100vh;background:#0f172a;color:#94a3b8;display:flex;flex-direction:column;justify-content:space-between;z-index:90;transition:width .32s ease, transform .32s ease}
+.whiteBar.folded{width:72px!important;min-width:72px!important}
+.mainWrap{flex:1;margin-left:270px;transition:margin-left .32s ease;min-height:100vh;display:flex;flex-direction:column;background:#f1f5f9;width:calc(100% - 270px)}
+.whiteBar.folded ~ .mainWrap{margin-left:72px!important;width:calc(100% - 72px)}
+.sHead{padding:16px 12px;display:flex;align-items:center;gap:12px;background:#fff!important;border-bottom:1px solid #e2e8f0}
+.sLogo{width:42px;min-width:42px;height:42px;background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden;padding:3px;border:1px solid #e2e8f0}
+.sLogo img{width:100%;height:100%;object-fit:contain}
+.sTitle b{color:#0f172a;font-size:16px;font-weight:900}
+.sTitle span{font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700}
+.whiteBar.folded .sTitle{display:none}
+.sMenu{flex:1;padding:8px;overflow-y:auto}
+.sMenu::-webkit-scrollbar{display:none!important;width:0!important}
+.sMenu{scrollbar-width:none!important;-ms-overflow-style:none!important}
+.sMenu a{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:12px;text-decoration:none;color:#94a3b8;font-size:12.5px;font-weight:500;margin-bottom:2px;white-space:nowrap}
+.sMenu a:hover{background:#1e293b;color:#fff}
+.sMenu a.active{background:#1e293b;color:#fff;font-weight:700;border:1px solid #334155}
+.mi{width:32px;min-width:32px;height:32px;display:grid;place-items:center;background:#1e293b;border-radius:8px;flex-shrink:0}
+.mi svg{width:16px;height:16px;stroke:#94a3b8;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sMenu a.active .mi{background:#2563eb}
+.sMenu a.active .mi svg{stroke:#fff}
+.whiteBar.folded .ml{display:none}
+.sFoot{padding:12px;border-top:1px solid #1e293b;font-size:10px;color:#64748b}
+.top{height:68px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:20;gap:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;color:#0f172a}
+.menuBtnTop{width:40px;height:36px;background:transparent!important;border:none!important;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.menuBtnTop span{display:block;width:20px;height:2.5px;background:#0f172a;border-radius:2px}
+.btn{padding:10px 18px;border-radius:20px;border:0;font-weight:700;font-size:11px;cursor:pointer;white-space:nowrap}
+.btnGreen{background:#0f172a;color:#fff}
+.btnOutline{background:#fff;color:#0f172a;border:1.5px solid #e2e8f0;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer;font-size:13px}
+.selectPro{padding:9px 10px;border:1.5px solid #e2e8f0;border-radius:20px;font-size:11px;font-weight:700;background:#fff;cursor:pointer;outline:0}
+.inputPro{width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:11px;font-weight:600;background:#fff;outline:0}
+.topSearchRow{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:relative;overflow:visible!important;z-index:50}
+.searchLeft{display:flex;gap:8px;align-items:center;flex:1;min-width:260px}
+.searchShort{flex:1;max-width:380px;position:relative;z-index:60}
+.searchShort .inputPro{border:1.5px solid #2563eb;background:#eff6ff;font-size:12px;padding:10px 12px;font-weight:700}
+.searchResults{position:absolute;top:44px;left:0;right:0;background:#fff;border:2px solid #2563eb;border-radius:12px;max-height:380px;overflow-y:auto;z-index:9999!important;display:none;box-shadow:0 12px 28px rgba(0,0,0,0.22)}
+.searchResults.show{display:block!important}
+.searchItem{padding:12px 12px;border-bottom:1px solid #eef2ff;cursor:pointer}
+.searchItem:hover{background:#2563eb!important}
+.searchItem:hover b,.searchItem:hover span{color:#fff!important}
+.searchItem b{font-size:12px;color:#0f172a;font-weight:800;display:block}
+.searchItem span{font-size:10px;color:#64748b;font-weight:600}
+.searchItem em{font-style:normal;font-size:9px;padding:2px 6px;border-radius:10px;margin-left:6px;font-weight:800}
+.emTotal{background:#dbeafe;color:#2563eb}
+.emCmht{background:#f3e8ff;color:#8b5cf6}
+.content{flex:1;padding:12px;width:100%;max-width:1000px;margin:0 auto}
+.card{background:#fff;border-radius:18px;border:1px solid #e5e7eb;padding:16px;margin-bottom:12px;width:100%;overflow:visible}
+.card.hidden{display:none}
+.label{font-size:10px;font-weight:800;text-transform:uppercase;color:#475569;margin-bottom:5px;display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.col{flex:1;min-width:140px}
+.col input{width:100%;padding:11px 13px;border:1.5px solid #e5e7eb;border-radius:12px;font-weight:600;font-size:13px;background:#f8fafc;outline:0}
+.previewWrap{background:#cbd5e1;border-radius:12px;padding:16px;border:1px solid #cbd5e1;width:100%;overflow:auto;display:flex;justify-content:center;flex-direction:column;align-items:center}
+.paper{background:#fff;color:#000;border:1.2px solid #000;width:210mm;min-height:297mm;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;padding:0;margin:0 auto;display:flex;flex-direction:column;position:relative;font-size:12px}
+.topHead{width:100%;line-height:0}
+.topHead img{width:100%;height:auto;display:block;margin:0;padding:0;border:none!important}
+.labTitle{text-align:center;font-weight:700;font-size:13.5px;padding:12px 0 10px 0;text-transform:uppercase}
+.patientBox{border:1.3px solid #000;border-radius:10px;margin:0 12px;padding:10px 14px;background:#fff}
+.pGrid{display:grid;grid-template-columns:90px 10px 1fr 90px 10px 1fr;row-gap:6px;column-gap:6px;font-size:10.8px;line-height:1.45;font-family:Arial;align-items:start}
+.pGrid .lbl{font-weight:400;white-space:nowrap}
+.pGrid .colon{text-align:center;font-weight:700}
+.pGrid .val{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.pGrid .val .editableWord{white-space:normal!important;word-break:break-word;min-width:0;max-width:100%;display:inline-block}
+.bioTitle{text-align:center;font-size:12px;font-weight:600;margin:14px 0 7px 0}
+.greyBar{margin:0 12px;background:#9b9b9b;border-radius:6px;display:grid;grid-template-columns:1.42fr 1.1fr 0.52fr 0.6fr;padding:5px 12px;font-size:10.8px;font-weight:700;color:#000;font-family:Arial}
+.greyBar2{margin:4px 12px 0 12px;background:#d3d3d3;border-radius:6px;display:grid;grid-template-columns:auto auto auto auto;padding:4px 12px;font-size:9.2px;font-weight:500;color:#000;gap:18px;font-family:Arial}
+.greyBar2 b{font-weight:700}
+.kftSec{padding:8px 0 0 0;margin:0 12px 0 26px}
+.kftHead{font-size:10.8px;font-weight:700;margin:12px 0 8px 10px;color:#000}
+.kftHead:first-child{margin-top:0}
+.kftRow{display:grid;grid-template-columns:1.42fr 1.1fr 0.52fr 0.6fr;padding:3px 2px;font-size:10.8px;align-items:start;font-family:Arial}
+.kftRow .c1{margin-left:10px}
+.kftRow .tName{font-weight:700;font-size:10.8px}
+.kftRow .method{font-size:8.8px;font-style:italic;margin-top:1px}
+.endWrap{display:flex;align-items:center;margin:26px 12px 0 12px}
+.endLine{flex:1;height:1.1px;background:#000}
+.endText{padding:0 16px;font-size:10.8px;font-family:Arial}
+.bottomArea{position:relative;width:100%;height:180px;margin-top:14px;overflow:hidden;display:flex;align-items:flex-start;justify-content:space-between;padding:0 12px}
+.bottomLeft{position:relative;width:180px;height:100%}
+.bottomRight{position:relative;width:130px;height:100%;display:flex;justify-content:flex-end}
+.movable{position:absolute;touch-action:none;z-index:5;border:1.5px dashed transparent;user-select:none}
+.movable:hover{border-color:#2563eb;background:rgba(37,99,235,0.04)}
+.movable.dragging{border:1.5px dashed #2563eb;background:rgba(37,99,235,0.08);z-index:20}
+.movable .resize-handle{position:absolute;right:-6px;bottom:-6px;width:14px;height:14px;background:#2563eb;border:2px solid #fff;border-radius:50%;cursor:nwse-resize;box-shadow:0 0 4px rgba(0,0,0,0.3);display:none;z-index:10}
+.movable:hover .resize-handle,.movable.dragging .resize-handle,.movable.resizing .resize-handle{display:block}
+.sigImgBlock{left:30px;top:0px;width:80px;height:50px;background:#fff;display:grid;place-items:center;cursor:move;position:absolute!important}
+.sigImgBlock img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.qrWrap{width:110px;height:110px;background:#fff;display:block;cursor:move;position:absolute!important}
+.qrWrap img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.sigTxtBlock{width:180px;min-height:50px;background:#fff8c2;padding:4px 6px;cursor:move;font-size:9px;line-height:1.35;font-weight:600;font-family:Arial;touch-action:none;border:1.5px dashed #2563eb;border-radius:6px;position:absolute!important;left:30px;top:60px}
+.sigTxtBlock[contenteditable="true"]:focus{outline:2px solid #2563eb;background:#fff}
+.editableWord{display:inline-block;background:transparent;border:none;padding:0px;cursor:text;font-family:Arial;user-select:text}
+.editableWord.selected{outline:2px dashed #2563eb;background:#dbeafe!important}
+.exportClean .editableWord{background:transparent!important;border:none!important;outline:none!important}
+.exportClean .resize-handle{display:none!important}
+.exportClean .movable{border:none!important;background:transparent!important}
+.fcBtn{width:44px;height:38px;border-radius:10px;border:1.5px solid #e2e8f0;background:#fff;font-weight:900;font-size:14px;cursor:pointer}
+.fcBtn:hover{background:#0f172a;color:#fff;border-color:#0f172a}
+.fcBtn.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+.fcBtn.resetBtn{width:auto;padding:0 14px;font-size:11px}
+#mobOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:89}
+#mobOverlay.show{display:block}
+@media(max-width:900px){ .whiteBar{transform:translateX(-100%);width:270px!important} .whiteBar.mOpen{transform:translateX(0)} .mainWrap{margin-left:0!important;width:100%!important} .pGrid{grid-template-columns:90px 10px 1fr;} }
 </style>
 </head>
 <body>
-
-<div class="toolbar">
-  <b>LABORATORY REPORT - Click any writing to edit</b>
-  <button class="btnAdd" onclick="addRow()">+ Add Test</button>
-  <button class="btnReset" onclick="if(confirm('Reset report?'))location.reload()">Reset</button>
-  <button class="btnPrint" onclick="window.print()">Print / PDF</button>
+<div id="mobOverlay" onclick="closeMob()"></div>
+<script>if(localStorage.getItem('shija_logged')!=='1'){location.href='login.html'}</script>
+<div class="whiteBar" id="whiteBar">
+<div style="display:flex;flex-direction:column;height:100%;overflow:hidden">
+<div class="sHead"><div class="sLogo"><img src="logoc.png"></div><div class="sTitle"><b>SHIJA</b><span>DIALYSIS CARE</span></div></div>
+<div class="sMenu">
+<a href="index.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M3 9L12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="ml">HOME</span></a>
+<a href="total.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">TOTAL PATIENT</span></a>
+<a href="cmht.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">CMHT TOTAL PATIENT</span></a>
+<a href="claim.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">CLAIM</span></a>
+<a href="searchpatient.html"><span class="mi"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><span class="ml">SEARCH PATIENT</span></a>
+<a href="gda.html"><span class="mi"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/></svg></span><span class="ml">OFFICE ASSISTANT LIST</span></a>
+<a href="cmhtkft.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span class="ml">CMHT KFT REPORT</span></a>
+<a href="list.html?scheme=CMHT&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></span><span class="ml">CMHT DAILY DIALYSIS</span></a>
+<a href="addcmht.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">CMHT ADD PATIENT</span></a>
+<a href="list.html?scheme=PMJAY&force=1"><span class="mi"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></span><span class="ml">PMJAY DAILY DIALYSIS</span></a>
+<a href="addlist.html"><span class="mi"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span><span class="ml">ADD LIST</span></a>
+<a href="discharge.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg></span><span class="ml">DISCHARGE PATIENT</span></a>
+<a href="kft.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">KFT REPORT</span></a>
+<a href="add.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="ml">ADD PATIENT</span></a>
+<a href="bill.html"><span class="mi"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/></svg></span><span class="ml">BILL</span></a>
+<a href="dischargesummary.html"><span class="mi"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="ml">DISCHARGE SUMMARY</span></a>
+<a href="kft_editable.html" class="active"><span class="mi"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span><span class="ml">KFT EDITABLE</span></a>
 </div>
+</div>
+<div class="sFoot">System Online • SHIJA</div>
+</div>
+<div class="mainWrap">
+<div class="top">
+<div class="logo"><button type="button" class="menuBtnTop" onclick="toggleWhiteBar()"><span></span><span></span><span></span></button> KFT EDITABLE</div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<select id="formatSelect" class="selectPro"><option value="jpeg">JPEG</option><option value="pdf">PDF</option></select>
+<button class="btn btnGreen" onclick="handlePrint()">PRINT</button>
+</div>
+</div>
+<div class="content">
+<div class="topSearchRow">
+<div class="searchLeft">
+<div class="searchShort">
+<input id="searchInput" class="inputPro" placeholder="Search from total.html + cmht.html..." oninput="searchFromBoth()" autocomplete="off">
+<div id="searchResults" class="searchResults"></div>
+</div>
+<button class="btnOutline" id="detailsBtn" onclick="toggleInputCard()">▼ Show</button>
+</div>
+</div>
+<div class="card hidden" id="inputCard">
+<div class="row">
+<div class="col"><span class="label">Patient Name</span><input id="in_name" value="Mr. WAIKHOM MOHINDRO SINGH" oninput="updateAll()"></div>
+<div class="col"><span class="label">Age/Sex</span><input id="in_age" value="64 Year(s) / Male" oninput="updateAll()"></div>
+<div class="col"><span class="label">UHID</span><input id="in_uhid" value="SHRI.277903" oninput="updateAll()"></div>
+<div class="col"><span class="label">Order Date</span><input id="in_order" value="01/11/2026 07:32" oninput="updateAll()"></div>
+</div>
+<div class="row">
+<div class="col"><span class="label">Episode</span><input id="in_episode" value="OP" oninput="updateAll()"></div>
+<div class="col"><span class="label">Ref Doctor</span><input id="in_ref" value="Dr. Guliver Potsangbam" oninput="updateAll()"></div>
+<div class="col"><span class="label">Mobile</span><input id="in_mob" value="8837464035" oninput="updateAll()"></div>
+<div class="col"><span class="label">Address</span><input id="in_addr" value="THOUBAL NONGANGKHONG" oninput="updateAll()"></div>
+</div>
+<div class="row">
+<div class="col"><span class="label">Facility</span><input id="in_fac" value="Shija Hospitals" oninput="updateAll()"></div>
+<div class="col"><span class="label">Sample No</span><input id="in_sample" value="00549974B" oninput="updateAll()"></div>
+<div class="col"><span class="label">Collection Date</span><input id="in_coll" value="01/11/26 07:43" oninput="updateAll()"></div>
+<div class="col"><span class="label">Ack Date</span><input id="in_ack" value="01/11/2026 08:49" oninput="updateAll()"></div>
+</div>
+<div class="row">
+<div class="col"><span class="label">Report Date</span><input id="in_report" value="01/11/26 09:45" oninput="updateAll()"></div>
+<div class="col"><span class="label">Doctor Sign Text</span><input id="in_doctor" value="Dr.Phurailatpam Uma Devi MD (Biochemistry) Assistant Professor" oninput="updateDoctor()"></div>
+<div class="col"><span class="label">Urea</span><input id="in_urea" value="105.00" oninput="updateKFT('urea')"></div>
+<div class="col"><span class="label">Creatinine</span><input id="in_creatinine" value="12.10" oninput="updateKFT('creatinine')"></div>
+</div>
+<div class="row">
+<div class="col"><span class="label">Sodium</span><input id="in_sodium" value="138.0" oninput="updateKFT('sodium')"></div>
+<div class="col"><span class="label">Potassium</span><input id="in_potassium" value="6.0" oninput="updateKFT('potassium')"></div>
+<div class="col"><span class="label">Chloride</span><input id="in_chloride" value="107" oninput="updateKFT('chloride')"></div>
+<div class="col"><span class="label">Calcium</span><input id="in_calcium" value="8.2" oninput="updateKFT('calcium')"></div>
+</div>
+<div class="row">
+<div class="col"><span class="label">Phosphorus</span><input id="in_phosphorus" value="5.8" oninput="updateKFT('phosphorus')"></div>
+<div class="col"><span class="label">Serum Ferritin</span><input id="in_ferritin" value="182" oninput="updateKFT('ferritin')"></div>
+<div class="col"><span class="label">Serum Iron</span><input id="in_iron" value="38" oninput="updateKFT('iron')"></div>
+<div class="col"><span class="label">TIBC</span><input id="in_tibc" value="310" oninput="updateKFT('tibc')"></div>
+</div>
+<div class="row">
+<div class="col"><span class="label">Transferrin Saturation</span><input id="in_transferrin" value="12.3" oninput="updateKFT('transferrin')"></div>
+<div class="col"><span class="label">SGOT / AST</span><input id="in_sgot" value="28" oninput="updateKFT('sgot')"></div>
+<div class="col"><span class="label">SGPT / ALT</span><input id="in_sgpt" value="24" oninput="updateKFT('sgpt')"></div>
+<div class="col"><span class="label">Controls</span><div style="display:flex;gap:6px"><button class="fcBtn resetBtn" onclick="resetPositions()" style="flex:1">RESET</button><button class="fcBtn primary" onclick="globalFont(1)">A+</button><button class="fcBtn" onclick="globalFont(-1)">A-</button><button class="fcBtn" onclick="globalFont(0)">A</button></div></div>
+</div>
+<span class="label" id="fontInfo" style="margin-top:12px;background:#f1f5f9;padding:6px 10px;border-radius:20px;display:inline-block">Click any text in report to change font</span>
+</div>
+<div class="previewWrap">
+<div class="paper" id="paper">
+<div class="topHead"><img src="kfthead.png" onerror="this.src='finalopo.png'"></div>
+<div class="labTitle">Laboratory Investigation Report</div>
+<div class="patientBox">
+<div class="pGrid">
+<span class="lbl">Patient Name</span><span class="colon">:</span><span class="val"><span class="editableWord" id="b_name" contenteditable="true" onclick="selectWord(this)">Mr. WAIKHOM MOHINDRO SINGH</span></span>
+<span class="lbl">Age/Sex</span><span class="colon">:</span><span class="val"><span class="editableWord" id="b_age" contenteditable="true" onclick="selectWord(this)">64 Year(s) / Male</span></span>
+<span class="lbl">UHID</span><span class="colon">:</span><span class="val"><span class="editableWord" id="b_uhid" contenteditable="true" onclick="selectWord(this)">SHRI.277903</span></span>
+<span class="lbl">Order Date</span><span class="colon">:</span><span class="val"><span class="editableWord" id="b_order" contenteditable="true" onclick="selectWord(this)">01/11/2026 07:32</span></span>
+<span class="lbl">Episode</span><span class="colon">:</span><span class="val"><span class="editableWord" id="b_episode" contenteditable="true" onclick="selectWord(this)">OP</span></span>
+<span class="lbl"></span><span class="colon"></span><span class="val"></span>
+<span class="lbl">Ref. Doctor</span><span class="colon">:</span><span class="val"><span class="editableWord" id="b_ref" contenteditable="true" onclick="selectWord(this)">Dr. Guliver Potsangbam</span></span>
+<span class="lbl">Mobile No</span><span class="colon">:</span><span class="val"><span class="editableWord" id="b_mob" contenteditable="true" onclick="selectWord(this)">8837464035</span></span>
+<span class="lbl">Address</span><span class="colon">:</span><span class="val"><span class="editableWord" id="b_addr" contenteditable="true" onclick="selectWord(this)">THOUBAL NONGANGKHONG</span></span>
+<span class="lbl">Facility</span><span class="colon">:</span><span class="val"><span class="editableWord" id="b_fac" contenteditable="true" onclick="selectWord(this)">Shija Hospitals</span></span>
+</div>
+</div>
+<div class="bioTitle">Biochemistry</div>
+<div class="greyBar"><span>Test Name</span><span>Results</span><span>Unit</span><span>Ref. Range</span></div>
+<div class="greyBar2"><span>Sample No : <b class="editableWord" id="b_sample" contenteditable="true" onclick="selectWord(this)">00549974B</b></span><span>Collection Date : <b class="editableWord" id="b_coll" contenteditable="true" onclick="selectWord(this)">01/11/26 07:43</b></span><span>Ack Date : <b class="editableWord" id="b_ack" contenteditable="true" onclick="selectWord(this)">01/11/2026 08:49</b></span><span>Report Date : <b class="editableWord" id="b_report" contenteditable="true" onclick="selectWord(this)">01/11/26 09:45</b></span></div>
+<div class="kftSec">
+<div class="kftHead">KFT(Kidney Function test )</div>
+<div class="kftRow"><div class="c1"><div class="tName">Urea</div><div class="method">Method - Urease Colorimetric</div></div><div class="c2"><span id="b_urea" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">mg/dl</div><div class="c4">15 - 45</div></div>
+<div class="kftRow"><div class="c1"><div class="tName">Creatinine</div><div class="method">Method - Enzymatic</div></div><div class="c2"><span id="b_creatinine" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">mg/dl</div><div class="c4">0.5 - 1.4</div></div>
+<div class="kftRow"><div class="c1"><div class="tName">Sodium</div><div class="method">Method - ISE Direct</div></div><div class="c2"><span id="b_sodium" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">mmol/L</div><div class="c4">137 - 145</div></div>
+<div class="kftRow"><div class="c1"><div class="tName">Potassium</div><div class="method">Method - ISE Direct</div></div><div class="c2"><span id="b_potassium" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">mmol/L</div><div class="c4">3.5 - 5.1</div></div>
+<div class="kftRow"><div class="c1"><div class="tName">Chloride</div><div class="method">Method - ISE Direct</div></div><div class="c2"><span id="b_chloride" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">mmol/L</div><div class="c4">98 - 107</div></div>
 
-<div class="page" id="reportPage">
-  <div class="head">
-    <img class="logo" src="logoc.png" onerror="this.style.visibility='hidden'">
-    <div class="headMid">
-      <h1 contenteditable="true">Shija Hospitals &amp; Research Institute Pvt. Ltd.</h1>
-      <p contenteditable="true">HealthVillage, Langol, Imphal West - 795004, Manipur (India)</p>
-      <small contenteditable="true">Tel: 0385-2055583 / 6909334215 / 6909334216 &nbsp; Email: lab@shijahospitals.com</small>
-    </div>
-    <div class="nabh"><img src="nabh.png" onerror="this.style.display='none'"><div contenteditable="true">NABH</div></div>
+<div class="kftHead">Calcium &amp; Phosphorus</div>
+<div class="kftRow"><div class="c1"><div class="tName">Calcium, serum</div><div class="method">Method - Arsenazo III</div></div><div class="c2"><span id="b_calcium" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">mg/dl</div><div class="c4">8.6 - 10.2</div></div>
+<div class="kftRow"><div class="c1"><div class="tName">Phosphorus, serum</div><div class="method">Method - Phosphomolybdate</div></div><div class="c2"><span id="b_phosphorus" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">mg/dl</div><div class="c4">2.5 - 4.5</div></div>
+
+<div class="kftHead">Iron Profile</div>
+<div class="kftRow"><div class="c1"><div class="tName">Serum Ferritin</div><div class="method">Method - ECLIA</div></div><div class="c2"><span id="b_ferritin" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">ng/mL</div><div class="c4">13 - 150</div></div>
+<div class="kftRow"><div class="c1"><div class="tName">Serum Iron</div><div class="method">Method - Ferrozine</div></div><div class="c2"><span id="b_iron" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">µg/dl</div><div class="c4">60 - 180</div></div>
+<div class="kftRow"><div class="c1"><div class="tName">TIBC</div><div class="method">Method - Calculated</div></div><div class="c2"><span id="b_tibc" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">µg/dl</div><div class="c4">250 - 450</div></div>
+<div class="kftRow"><div class="c1"><div class="tName">Transferrin Saturation</div><div class="method">Method - Calculated</div></div><div class="c2"><span id="b_transferrin" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">%</div><div class="c4">20 - 50</div></div>
+
+<div class="kftHead">Liver Function Test</div>
+<div class="kftRow"><div class="c1"><div class="tName">SGOT / AST</div><div class="method">Method - IFCC</div></div><div class="c2"><span id="b_sgot" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">U/L</div><div class="c4">5 - 40</div></div>
+<div class="kftRow"><div class="c1"><div class="tName">SGPT / ALT</div><div class="method">Method - IFCC</div></div><div class="c2"><span id="b_sgpt" class="editableWord" contenteditable="true" onclick="selectWord(this)"></span></div><div class="c3">U/L</div><div class="c4">5 - 40</div></div>
+</div>
+<div class="endWrap"><div class="endLine"></div><div class="endText">End of Report</div><div class="endLine"></div></div>
+<div class="bottomArea" id="bottomArea">
+  <div class="bottomLeft">
+    <div class="movable sigImgBlock" id="sigImgBlock" style="left:30px;top:0px;width:80px;height:50px;"><img src="kftsign.png"><div class="resize-handle"></div></div>
+    <div class="movable sigTxtBlock" id="sigTxtBlock" contenteditable="true" style="left:30px;top:60px;width:180px;">Dr.Phurailatpam Uma Devi<br>MD (Biochemistry)<br>Assistant Professor</div>
   </div>
-
-  <div class="title" contenteditable="true">LABORATORY INVESTIGATION REPORT</div>
-
-  <div class="patientBox">
-    <div class="pRow"><label>Patient Name:</label><span contenteditable="true">MOIRANGTHEM SHANTIBALA</span></div>
-    <div class="pRow"><label>Age / Sex:</label><span contenteditable="true">44 Yrs / Female</span></div>
-    <div class="pRow"><label>UHID:</label><span contenteditable="true">SHRI/2026/001234</span></div>
-    <div class="pRow"><label>Order Date:</label><span contenteditable="true">17/06/2026 10:00 AM</span></div>
-    <div class="pRow"><label>Episode:</label><span contenteditable="true">OPD</span></div>
-    <div class="pRow"><label>Ref. Doctor:</label><span contenteditable="true">DR. SELF</span></div>
-    <div class="pRow"><label>Mobile No.:</label><span contenteditable="true">9876543210</span></div>
-    <div class="pRow"><label>Address:</label><span contenteditable="true">IMPHAL</span></div>
-    <div class="pRow"><label>Facility:</label><span contenteditable="true">SHIJA HOSPITALS</span></div>
-    <div class="pRow"><label>Report Date:</label><span contenteditable="true">17/06/2026 02:30 PM</span></div>
-  </div>
-
-  <div class="section" contenteditable="true">Biochemistry</div>
-
-  <div class="bar">
-    <div>Test Name</div><div>Results</div><div>Unit</div><div>Ref. Range</div>
-  </div>
-  <div class="sampleBar">
-    <div><b>Sample No.:</b> <span contenteditable="true">260617001</span></div>
-    <div><b>Collection Date:</b> <span contenteditable="true">17/06/2026 10:15 AM</span></div>
-    <div><b>Ack. Date:</b> <span contenteditable="true">17/06/2026 10:30 AM</span></div>
-    <div><b>Report Date:</b> <span contenteditable="true">17/06/2026 02:30 PM</span></div>
-  </div>
-
-  <table>
-    <tbody id="testBody">
-      <tr>
-        <td><span class="testName" contenteditable="true">Calcium, serum</span><span class="method" contenteditable="true">Method : Arsenazo III</span></td>
-        <td><span class="bold" contenteditable="true">8.2</span> <span class="hl" contenteditable="true">(L)</span></td>
-        <td contenteditable="true">mg/dL</td>
-        <td contenteditable="true">8.6 - 10.2</td>
-      </tr>
-      <tr>
-        <td><span class="testName" contenteditable="true">Phosphorus, serum</span><span class="method" contenteditable="true">Method : Phosphomolybdate</span></td>
-        <td><span class="bold" contenteditable="true">5.8</span> <span class="hl" contenteditable="true">(H)</span></td>
-        <td contenteditable="true">mg/dL</td>
-        <td contenteditable="true">2.5 - 4.5</td>
-      </tr>
-
-      <tr class="subHead"><td colspan="4" contenteditable="true">Iron Profile</td></tr>
-      <tr>
-        <td><span class="testName" contenteditable="true">Serum Ferritin</span><span class="method" contenteditable="true">Method : ECLIA</span></td>
-        <td><span contenteditable="true">182</span> <span class="hl" contenteditable="true"></span></td>
-        <td contenteditable="true">ng/mL</td>
-        <td contenteditable="true">13 - 150</td>
-      </tr>
-      <tr>
-        <td><span class="testName" contenteditable="true">Serum Iron</span><span class="method" contenteditable="true">Method : Ferrozine</span></td>
-        <td><span class="bold" contenteditable="true">38</span> <span class="hl" contenteditable="true">(L)</span></td>
-        <td contenteditable="true">µg/dL</td>
-        <td contenteditable="true">60 - 180</td>
-      </tr>
-      <tr>
-        <td><span class="testName" contenteditable="true">TIBC</span><span class="method" contenteditable="true">Method : Calculated</span></td>
-        <td><span contenteditable="true">310</span> <span class="hl" contenteditable="true"></span></td>
-        <td contenteditable="true">µg/dL</td>
-        <td contenteditable="true">250 - 450</td>
-      </tr>
-      <tr>
-        <td><span class="testName" contenteditable="true">Transferrin Saturation</span><span class="method" contenteditable="true">Method : Calculated</span></td>
-        <td><span class="bold" contenteditable="true">12.3</span> <span class="hl" contenteditable="true">(L)</span></td>
-        <td contenteditable="true">%</td>
-        <td contenteditable="true">20 - 50</td>
-      </tr>
-
-      <tr>
-        <td><span class="testName" contenteditable="true">Urea, serum</span><span class="method" contenteditable="true">Method : Urease - GLDH</span></td>
-        <td><span class="bold" contenteditable="true">118</span> <span class="hl" contenteditable="true">(H)</span></td>
-        <td contenteditable="true">mg/dL</td>
-        <td contenteditable="true">15 - 40</td>
-      </tr>
-      <tr>
-        <td><span class="testName" contenteditable="true">Creatinine, Serum</span><span class="method" contenteditable="true">Method : Jaffe Kinetic</span></td>
-        <td><span class="bold" contenteditable="true">6.4</span> <span class="hl" contenteditable="true">(H)</span></td>
-        <td contenteditable="true">mg/dL</td>
-        <td contenteditable="true">0.5 - 1.1</td>
-      </tr>
-      <tr>
-        <td><span class="testName" contenteditable="true">SGOT / AST</span><span class="method" contenteditable="true">Method : IFCC</span></td>
-        <td><span contenteditable="true">28</span> <span class="hl" contenteditable="true"></span></td>
-        <td contenteditable="true">U/L</td>
-        <td contenteditable="true">5 - 40</td>
-      </tr>
-      <tr>
-        <td><span class="testName" contenteditable="true">SGPT / ALT</span><span class="method" contenteditable="true">Method : IFCC</span></td>
-        <td><span contenteditable="true">24</span> <span class="hl" contenteditable="true"></span></td>
-        <td contenteditable="true">U/L</td>
-        <td contenteditable="true">5 - 40</td>
-      </tr>
-      <tr>
-        <td><span class="testName" contenteditable="true">Sodium, serum</span><span class="method" contenteditable="true">Method : ISE</span></td>
-        <td><span contenteditable="true">138</span> <span class="hl" contenteditable="true"></span></td>
-        <td contenteditable="true">mmol/L</td>
-        <td contenteditable="true">135 - 145</td>
-      </tr>
-      <tr>
-        <td><span class="testName" contenteditable="true">Potassium, serum</span><span class="method" contenteditable="true">Method : ISE</span></td>
-        <td><span class="bold" contenteditable="true">5.6</span> <span class="hl" contenteditable="true">(H)</span></td>
-        <td contenteditable="true">mmol/L</td>
-        <td contenteditable="true">3.5 - 5.1</td>
-      </tr>
-    </tbody>
-  </table>
-
-  <div class="signRow">
-    <div class="sign">
-      <div style="height:42px"></div>
-      <div class="signLine" contenteditable="true">Consultant Pathologist</div>
-      <div contenteditable="true" style="margin-top:3px">SHIJA Hospitals</div>
-    </div>
-  </div>
-
-  <div class="foot">
-    <span contenteditable="true">*** End of Report ***</span>
-    <span contenteditable="true">Page 1 of 1</span>
+  <div class="bottomRight">
+    <div class="movable qrWrap" id="qrWrap" style="left:0px;top:0px;width:110px;height:110px;"><img src="qrcode.png"><div class="resize-handle"></div></div>
   </div>
 </div>
-
-<script>
-function addRow(){
-  let tr=document.createElement('tr');
-  tr.innerHTML=`
-    <td><span class="testName" contenteditable="true">New Test</span><span class="method" contenteditable="true">Method : </span></td>
-    <td><span contenteditable="true">0</span> <span class="hl" contenteditable="true"></span><span class="del" title="Delete row" onclick="this.closest('tr').remove()">✕</span></td>
-    <td contenteditable="true">mg/dL</td>
-    <td contenteditable="true">0 - 0</td>`;
-  document.getElementById('testBody').appendChild(tr);
+</div>
+</div>
+</div>
+</div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"discharge-b9528.firebaseapp.com",projectId:"discharge-b9528",storageBucket:"discharge-b9528.firebasestorage.app",messagingSenderId:"1076050472607",appId:"1:1076050472607:web:736e0688a41462460efcaa"};
+const app = initializeApp(firebaseConfig,"kftFinalBarHide_"+Date.now());
+const db = getFirestore(app);
+let allPatients = [];
+function getDeleted(){ try{return JSON.parse(localStorage.getItem('deletedKeys')||'[]');}catch{return [];} }
+function getEdited(){ try{return JSON.parse(localStorage.getItem('editedKeys')||'{}');}catch{return {};} }
+async function loadBoth(){
+  let deletedLocal=getDeleted(); let editedLocal=getEdited(); let map={};
+  function addTotal(raw, overwrite){
+    let rawShri=String(raw.shri||raw.shriId||'').trim();
+    let rawId=String(raw.id||raw.key||'').trim();
+    let key=rawShri||rawId||String(raw.name||'').trim();
+    if(!key) return;
+    let isDel = deletedLocal.includes(key) || deletedLocal.includes(rawId) || deletedLocal.includes(rawShri) || raw.deleted===true;
+    if(isDel) return;
+    let edited = editedLocal[key]||editedLocal[rawId]||editedLocal[rawShri];
+    let obj={ key:key, name:String((edited&&edited.name)||raw.patientName||raw.name||'').trim(), shri:String((edited&&edited.shri)||rawShri||'').trim(), contact:String((edited&&edited.contact)||raw.contact||raw.contactNo||'').trim(), pmjay:String((edited&&edited.pmjay)||raw.pmjay||raw.pmjayId||'').trim(), addr:String((edited&&edited.addr)||raw.addr||raw.address||'').trim(), cmhtId:'', source:'TOTAL' };
+    if(overwrite ||!map[key]) map[key]=obj;
+  }
+  function addCmht(raw){
+    let key=String(raw.key||raw.shri||raw.cmht||'').trim(); if(!key) return;
+    if(map[key] && map[key].source==='TOTAL') return;
+    let obj={ key:key, name:String(raw.name||'').trim(), shri:String(raw.shri||'').trim(), contact:String(raw.contact||'').trim(), pmjay:'', addr:String(raw.addr||'').trim(), cmhtId:String(raw.cmht||'').trim(), source:'CMHT' };
+    map[key]=obj;
+  }
+  if(typeof patientData!=='undefined' && Array.isArray(patientData)){ patientData.forEach(pd=>addTotal(pd,false)); }
+  Object.values(editedLocal).forEach(v=>addTotal(v,true));
+  try{ const snap=await getDocs(collection(db,"patients")); snap.forEach(d=>{ let data=d.data(); if(data.deleted===true) return; addTotal({key:d.id, id:d.id,...data}, true); }); }catch(e){}
+  try{ const snap2=await getDocs(collection(db,"cmht_patients")); snap2.forEach(d=>{ let c=d.data(); addCmht({key:d.id,name:c.patientName||c.name||'',shri:c.shriId||c.shri||'',cmht:c.cmhtId||c.cmht||'',contact:c.contactNo||c.contact||'',addr:c.address||c.addr||''}); }); }catch(e){}
+  allPatients = Object.values(map).filter(p=>p.name);
+  allPatients.sort((a,b)=>a.name.localeCompare(b.name));
+  window.allPatients = allPatients;
+  document.getElementById('fontInfo').innerText = `Loaded: ${allPatients.length} patients`;
 }
-// Result edit karne par H / L auto check, ref range "8.6 - 10.2" format me hona chahiye
-document.addEventListener('input',function(e){
-  let tr=e.target.closest('tr');
-  if(!tr || tr.classList.contains('subHead')) return;
-  let cells=tr.querySelectorAll('td');
-  if(cells.length<4) return;
-  let result=parseFloat(cells[1].innerText);
-  let range=cells[3].innerText.match(/([\d.]+)\s*-\s*([\d.]+)/);
-  if(isNaN(result)||!range) return;
-  let low=parseFloat(range[1]), high=parseFloat(range[2]);
-  let hl=cells[1].querySelector('.hl');
-  let val=cells[1].querySelector('span');
-  if(!hl||!val) return;
-  if(result>high){ hl.textContent='(H)'; val.classList.add('bold'); }
-  else if(result<low){ hl.textContent='(L)'; val.classList.add('bold'); }
-  else{ hl.textContent=''; val.classList.remove('bold'); }
-});
+loadBoth();
+window.searchFromBoth = function(){
+  let q = document.getElementById('searchInput').value.trim().toLowerCase();
+  let box = document.getElementById('searchResults');
+  if(q.length===0){
+    if(window.allPatients && window.allPatients.length>0){
+      let first15 = window.allPatients.slice(0,20);
+      box.innerHTML = first15.map(p=>{
+        let idx = window.allPatients.indexOf(p);
+        let badge = p.source==='CMHT' ? `<em class="emCmht">CMHT</em>` : `<em class="emTotal">TOTAL</em>`;
+        return `<div class="searchItem" onmousedown="selectPatient(${idx}); return false;"><b>${p.name} ${p.shri? '- '+p.shri:''} ${badge}</b><span>${p.contact||''} | ${p.addr||''}</span></div>`;
+      }).join('');
+      box.classList.add('show');
+    }
+    return;
+  }
+  if(!window.allPatients || window.allPatients.length===0){
+    box.innerHTML=`<div class="searchItem"><b>Loading...</b></div>`; box.classList.add('show'); loadBoth().then(()=>searchFromBoth()); return;
+  }
+  let filtered = window.allPatients.filter(p=> (p.name||'').toLowerCase().includes(q) || (p.shri||'').toLowerCase().includes(q) || (p.contact||'').toLowerCase().includes(q) || (p.cmhtId||'').toLowerCase().includes(q)).slice(0,30);
+  if(filtered.length===0){ box.innerHTML=`<div class="searchItem"><b>No patient for "${q}"</b></div>`; box.classList.add('show'); return; }
+  box.innerHTML = filtered.map(p=>{
+    let idx = window.allPatients.indexOf(p);
+    let badge = p.source==='CMHT' ? `<em class="emCmht">CMHT</em>` : `<em class="emTotal">TOTAL</em>`;
+    return `<div class="searchItem" onmousedown="selectPatient(${idx}); return false;"><b>${p.name} ${p.shri? '- '+p.shri:''} ${badge}</b><span>${p.contact||''} | ${p.addr||''} ${p.cmhtId? '| '+p.cmhtId:''}</span></div>`;
+  }).join('');
+  box.classList.add('show');
+};
+window.selectPatient = function(idx){
+  let p = window.allPatients[idx]; if(!p) return;
+  if(p.name) document.getElementById('in_name').value = p.name;
+  if(p.shri) document.getElementById('in_uhid').value = p.shri;
+  if(p.contact) document.getElementById('in_mob').value = p.contact;
+  if(p.addr) document.getElementById('in_addr').value = p.addr;
+  updateAll();
+  document.getElementById('searchResults').classList.remove('show');
+  document.getElementById('searchInput').value = p.name + ' ' + p.shri;
+};
+</script>
+<script>
+let selectedWord = null;
+function selectWord(el){
+ document.querySelectorAll('.editableWord').forEach(w=>w.classList.remove('selected'));
+ el.classList.add('selected');
+ selectedWord = el;
+ let size = parseInt(window.getComputedStyle(el).fontSize) || 11;
+ document.getElementById('fontInfo').innerText = `Selected: ${el.id} - ${size}px`;
+}
+function globalFont(delta){
+ if(!selectedWord){ document.getElementById('fontInfo').innerText = 'First click any text!'; return; }
+ if(delta===0){ selectedWord.style.fontSize=''; document.getElementById('fontInfo').innerText = `A - Normal: ${selectedWord.id}`; }
+ else { let cur = parseInt(window.getComputedStyle(selectedWord).fontSize) || 11; let next = Math.max(6, Math.min(30, cur + delta)); selectedWord.style.fontSize = next + 'px'; document.getElementById('fontInfo').innerText = `${selectedWord.id} - ${next}px`; }
+}
+function updateDoctor(){ let v = document.getElementById('in_doctor').value; let el = document.getElementById('sigTxtBlock'); if(el) el.innerHTML = v.replace(/\n/g,'<br>'); }
+function toggleWhiteBar(){ if(window.innerWidth<=900){ document.getElementById('whiteBar').classList.toggle('mOpen'); document.getElementById('mobOverlay').classList.toggle('show'); }else{ document.getElementById('whiteBar').classList.toggle('folded'); } }
+function closeMob(){ document.getElementById('whiteBar').classList.remove('mOpen'); document.getElementById('mobOverlay').classList.remove('show'); }
+function resetPositions(){
+ let sImg=document.getElementById('sigImgBlock'); if(sImg){ sImg.style.left='30px'; sImg.style.top='0px'; sImg.style.width='80px'; sImg.style.height='50px'; }
+ let sTxt=document.getElementById('sigTxtBlock'); if(sTxt){ sTxt.style.left='30px'; sTxt.style.top='60px'; sTxt.style.width='180px'; }
+ let q=document.getElementById('qrWrap'); if(q){ q.style.left='0px'; q.style.top='0px'; q.style.width='110px'; q.style.height='110px'; }
+ document.getElementById('fontInfo').innerText='RESET done';
+}
+const ranges = {
+  urea:{min:15,max:45}, creatinine:{min:0.5,max:1.4}, sodium:{min:137,max:145}, potassium:{min:3.5,max:5.1}, chloride:{min:98,max:107},
+  calcium:{min:8.6,max:10.2}, phosphorus:{min:2.5,max:4.5},
+  ferritin:{min:13,max:150}, iron:{min:60,max:180}, tibc:{min:250,max:450}, transferrin:{min:20,max:50},
+  sgot:{min:5,max:40}, sgpt:{min:5,max:40}
+};
+function formatValue(test, raw){ let v = parseFloat(raw); if(isNaN(v)) return `<span style="font-weight:400">${raw}</span>`; let r = ranges[test]; if(v > r.max){ return `<span style="font-weight:800">${raw} &nbsp;▲ (H)</span>`; } if(v < r.min){ return `<span style="font-weight:800">${raw} &nbsp;▼ (L)</span>`; } return `<span style="font-weight:400">${raw}</span>`; }
+function updateKFT(test){ let raw = document.getElementById('in_'+test).value.trim(); let display = document.getElementById('b_'+test); if(raw===''){ display.innerHTML=''; return; } display.innerHTML = formatValue(test, raw); }
+function updateAll(){
+ ['urea','creatinine','sodium','potassium','chloride','calcium','phosphorus','ferritin','iron','tibc','transferrin','sgot','sgpt'].forEach(t=>updateKFT(t));
+ let map={ name:'b_name', age:'b_age', uhid:'b_uhid', order:'b_order', episode:'b_episode', ref:'b_ref', mob:'b_mob', addr:'b_addr', fac:'b_fac', sample:'b_sample', coll:'b_coll', ack:'b_ack', report:'b_report' };
+ for(let k in map){ let inp=document.getElementById('in_'+k); let out=document.getElementById(map[k]); if(inp&&out){ let fs=out.style.fontSize; out.textContent=inp.value; if(fs) out.style.fontSize=fs; } }
+}
+let activeEl=null, mode=null, sx=0,sy=0, sl=0, st=0, sw=0, sh=0;
+function initFreeMove(){
+ document.querySelectorAll('.movable').forEach(el=>{
+   el.addEventListener('mousedown', startDrag);
+   el.addEventListener('touchstart', startDragTouch,{passive:false});
+   let handle=el.querySelector('.resize-handle');
+   if(handle){ handle.addEventListener('mousedown', startResize); handle.addEventListener('touchstart', startResizeTouch,{passive:false}); }
+ });
+}
+function startDrag(e){ if(e.target.classList.contains('resize-handle')) return; activeEl=e.currentTarget; mode='drag'; sx=e.clientX; sy=e.clientY; sl=activeEl.offsetLeft; st=activeEl.offsetTop; activeEl.classList.add('dragging'); document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', endMove); e.preventDefault(); }
+function startDragTouch(e){ if(e.target.classList.contains('resize-handle')) return; activeEl=e.currentTarget; mode='drag'; sx=e.touches[0].clientX; sy=e.touches[0].clientY; sl=activeEl.offsetLeft; st=activeEl.offsetTop; activeEl.classList.add('dragging'); document.addEventListener('touchmove', onMoveTouch,{passive:false}); document.addEventListener('touchend', endMove); }
+function startResize(e){ activeEl=e.currentTarget.parentElement; mode='resize'; sx=e.clientX; sy=e.clientY; sw=activeEl.offsetWidth; sh=activeEl.offsetHeight; activeEl.classList.add('resizing'); activeEl.classList.add('dragging'); document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', endMove); e.stopPropagation(); e.preventDefault(); }
+function startResizeTouch(e){ activeEl=e.currentTarget.parentElement; mode='resize'; sx=e.touches[0].clientX; sy=e.touches[0].clientY; sw=activeEl.offsetWidth; sh=activeEl.offsetHeight; activeEl.classList.add('resizing'); activeEl.classList.add('dragging'); document.addEventListener('touchmove', onMoveTouch,{passive:false}); document.addEventListener('touchend', endMove); e.stopPropagation(); e.preventDefault(); }
+function onMove(e){ if(!activeEl) return; if(mode==='drag'){ activeEl.style.left=(sl+e.clientX-sx)+'px'; activeEl.style.top=(st+e.clientY-sy)+'px'; } else { let nw=Math.max(30,sw+e.clientX-sx); let nh=Math.max(20,sh+e.clientY-sy); activeEl.style.width=nw+'px'; activeEl.style.height=nh+'px'; } }
+function onMoveTouch(e){ if(!activeEl) return; if(mode==='drag'){ activeEl.style.left=(sl+e.touches[0].clientX-sx)+'px'; activeEl.style.top=(st+e.touches[0].clientY-sy)+'px'; } else { let nw=Math.max(30,sw+e.touches[0].clientX-sx); let nh=Math.max(20,sh+e.touches[0].clientY-sy); activeEl.style.width=nw+'px'; activeEl.style.height=nh+'px'; } e.preventDefault(); }
+function endMove(){ if(activeEl){ activeEl.classList.remove('dragging'); activeEl.classList.remove('resizing'); } activeEl=null; mode=null; document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', endMove); document.removeEventListener('touchmove', onMoveTouch); document.removeEventListener('touchend', endMove); }
+document.addEventListener('DOMContentLoaded',()=>{initFreeMove(); updateAll(); document.getElementById('searchInput').addEventListener('focus', searchFromBoth); document.getElementById('searchInput').addEventListener('click', searchFromBoth); document.addEventListener('mousedown', (e)=>{ if(!e.target.closest('.searchShort')){ let b=document.getElementById('searchResults'); if(b) b.classList.remove('show'); } });}); setTimeout(()=>{initFreeMove(); updateAll();},800);
+function toggleInputCard(){ let c=document.getElementById('inputCard'); let b=document.getElementById('detailsBtn'); c.classList.toggle('hidden'); b.innerText=c.classList.contains('hidden')?'▼ Show':'▲ Hide'; }
+function getCleanClone(){let paper=document.getElementById('paper');let clone=paper.cloneNode(true);clone.classList.add('exportClean');let wrapper=document.createElement('div');wrapper.style.position='absolute';wrapper.style.left='-9999px';wrapper.style.top='0';wrapper.style.width='210mm';wrapper.style.background='#fff';wrapper.appendChild(clone);document.body.appendChild(wrapper);return {wrapper,clone};}
+async function exportJPEG(){let {wrapper,clone}=getCleanClone();let canvas=await html2canvas(clone,{scale:2,useCORS:true,backgroundColor:'#ffffff'});document.body.removeChild(wrapper);let link=document.createElement('a');link.download='KFT_'+Date.now()+'.jpg';link.href=canvas.toDataURL('image/jpeg',0.95);link.click();}
+async function exportPDF(){let {wrapper,clone}=getCleanClone();let canvas=await html2canvas(clone,{scale:2,useCORS:true,backgroundColor:'#ffffff'});document.body.removeChild(wrapper);let imgData=canvas.toDataURL('image/jpeg',0.95);const {jsPDF}=window.jspdf;let pdf=new jsPDF('p','mm','a4');pdf.addImage(imgData,'JPEG',0,0,210,297);pdf.save('KFT_'+Date.now()+'.pdf');}
+function handlePrint(){let fmt=document.getElementById('formatSelect').value;if(fmt==='pdf') exportPDF(); else exportJPEG();}
 </script>
 <script type="module" src="maintenance.js"></script>
 </body>
