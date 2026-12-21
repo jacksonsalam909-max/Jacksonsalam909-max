@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratory Report - SHIJA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{background:#e5e7eb;padding:18px}
+.toolbar{max-width:794px;margin:0 auto 14px;background:#fff;border:1px solid #d1d5db;border-radius:12px;padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar b{font-size:13px;margin-right:auto}
+.toolbar button{border:0;border-radius:8px;padding:10px 14px;font-weight:800;font-size:12px;cursor:pointer}
+.btnPrint{background:#2563eb;color:#fff}
+.btnAdd{background:#16a34a;color:#fff}
+.btnReset{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1!important}
+.page{width:794px;max-width:100%;min-height:1123px;background:#fff;margin:0 auto;padding:28px 42px 34px;box-shadow:0 10px 30px rgba(0,0,0,.15);color:#111;position:relative}
+[contenteditable]{outline:0;border-radius:3px}
+[contenteditable]:hover{background:#eff6ff}
+[contenteditable]:focus{background:#dbeafe;box-shadow:0 0 0 2px #93c5fd}
+.head{display:flex;align-items:flex-start;gap:14px}
+.logo{width:72px;height:72px;object-fit:contain;flex-shrink:0}
+.headMid{flex:1;text-align:center;padding-top:2px}
+.headMid h1{font-family:Georgia,serif;font-size:25px;color:#7f1d2d;letter-spacing:.2px;line-height:1.15}
+.headMid p{font-size:12px;margin-top:4px;color:#222}
+.headMid small{font-size:11px;color:#222}
+.nabh{width:64px;text-align:center;font-size:9px;font-weight:800;color:#14532d;flex-shrink:0}
+.nabh img{width:54px;height:54px;object-fit:contain}
+.title{text-align:center;font-size:17px;font-weight:900;letter-spacing:1px;margin:18px 0 12px}
+.patientBox{border:1.5px solid #111;border-radius:12px;padding:13px 16px;display:grid;grid-template-columns:1.25fr 1fr;gap:7px 28px;font-size:12.5px}
+.pRow{display:flex;gap:6px;line-height:1.35}
+.pRow label{font-weight:700;white-space:nowrap}
+.pRow span{flex:1;min-width:20px}
+.section{font-size:16px;font-weight:900;margin:18px 0 8px}
+.bar{background:#6b7280;color:#fff;display:grid;grid-template-columns:2.2fr 1fr 1fr 1.2fr;padding:7px 10px;font-size:12px;font-weight:800}
+.sampleBar{background:#e5e7eb;display:grid;grid-template-columns:1.4fr 1.4fr 1.4fr 1.4fr;padding:7px 10px;font-size:11px;gap:10px}
+.sampleBar b{font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+td{padding:7px 10px;vertical-align:top;border-bottom:1px solid #f3f4f6}
+td:nth-child(1){width:44%}
+td:nth-child(2){width:19%;text-align:left}
+td:nth-child(3){width:17%}
+td:nth-child(4){width:20%}
+.testName{font-weight:600}
+.method{display:block;font-size:10.5px;font-style:italic;color:#374151;margin-top:2px;font-weight:400}
+.subHead td{font-weight:900;padding-top:12px}
+.bold{font-weight:900}
+.hl{font-weight:900}
+.del{color:#dc2626;cursor:pointer;font-weight:900;margin-left:6px}
+.foot{position:absolute;left:42px;right:42px;bottom:24px;display:flex;justify-content:space-between;font-size:11px;color:#374151}
+.signRow{display:flex;justify-content:flex-end;margin-top:54px;padding-right:20px}
+.sign{text-align:center;font-size:12px;min-width:190px}
+.signLine{border-top:1px solid #111;padding-top:6px;font-weight:800}
+@media(max-width:700px){
+ body{padding:8px}
+ .page{padding:20px 16px 50px;min-height:auto}
+ .headMid h1{font-size:18px}
+ .logo{width:48px;height:48px}
+ .nabh{display:none}
+ .patientBox{grid-template-columns:1fr;font-size:11px}
+ .bar,.sampleBar{font-size:9px;padding:6px}
+ table{font-size:10.5px}
+ td{padding:6px 4px}
+ .foot{left:16px;right:16px}
+}
+@media print{
+ body{background:#fff;padding:0}
+ .toolbar,.del{display:none!important}
+ .page{box-shadow:none;width:100%;max-width:none;min-height:auto;padding:18px 28px 40px}
+ [contenteditable]:hover,[contenteditable]:focus{background:transparent;box-shadow:none}
+ @page{size:A4;margin:8mm}
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <b>LABORATORY REPORT - Click any writing to edit</b>
+  <button class="btnAdd" onclick="addRow()">+ Add Test</button>
+  <button class="btnReset" onclick="if(confirm('Reset report?'))location.reload()">Reset</button>
+  <button class="btnPrint" onclick="window.print()">Print / PDF</button>
+</div>
+
+<div class="page" id="reportPage">
+  <div class="head">
+    <img class="logo" src="logoc.png" onerror="this.style.visibility='hidden'">
+    <div class="headMid">
+      <h1 contenteditable="true">Shija Hospitals &amp; Research Institute Pvt. Ltd.</h1>
+      <p contenteditable="true">HealthVillage, Langol, Imphal West - 795004, Manipur (India)</p>
+      <small contenteditable="true">Tel: 0385-2055583 / 6909334215 / 6909334216 &nbsp; Email: lab@shijahospitals.com</small>
+    </div>
+    <div class="nabh"><img src="nabh.png" onerror="this.style.display='none'"><div contenteditable="true">NABH</div></div>
+  </div>
+
+  <div class="title" contenteditable="true">LABORATORY INVESTIGATION REPORT</div>
+
+  <div class="patientBox">
+    <div class="pRow"><label>Patient Name:</label><span contenteditable="true">MOIRANGTHEM SHANTIBALA</span></div>
+    <div class="pRow"><label>Age / Sex:</label><span contenteditable="true">44 Yrs / Female</span></div>
+    <div class="pRow"><label>UHID:</label><span contenteditable="true">SHRI/2026/001234</span></div>
+    <div class="pRow"><label>Order Date:</label><span contenteditable="true">17/06/2026 10:00 AM</span></div>
+    <div class="pRow"><label>Episode:</label><span contenteditable="true">OPD</span></div>
+    <div class="pRow"><label>Ref. Doctor:</label><span contenteditable="true">DR. SELF</span></div>
+    <div class="pRow"><label>Mobile No.:</label><span contenteditable="true">9876543210</span></div>
+    <div class="pRow"><label>Address:</label><span contenteditable="true">IMPHAL</span></div>
+    <div class="pRow"><label>Facility:</label><span contenteditable="true">SHIJA HOSPITALS</span></div>
+    <div class="pRow"><label>Report Date:</label><span contenteditable="true">17/06/2026 02:30 PM</span></div>
+  </div>
+
+  <div class="section" contenteditable="true">Biochemistry</div>
+
+  <div class="bar">
+    <div>Test Name</div><div>Results</div><div>Unit</div><div>Ref. Range</div>
+  </div>
+  <div class="sampleBar">
+    <div><b>Sample No.:</b> <span contenteditable="true">260617001</span></div>
+    <div><b>Collection Date:</b> <span contenteditable="true">17/06/2026 10:15 AM</span></div>
+    <div><b>Ack. Date:</b> <span contenteditable="true">17/06/2026 10:30 AM</span></div>
+    <div><b>Report Date:</b> <span contenteditable="true">17/06/2026 02:30 PM</span></div>
+  </div>
+
+  <table>
+    <tbody id="testBody">
+      <tr>
+        <td><span class="testName" contenteditable="true">Calcium, serum</span><span class="method" contenteditable="true">Method : Arsenazo III</span></td>
+        <td><span class="bold" contenteditable="true">8.2</span> <span class="hl" contenteditable="true">(L)</span></td>
+        <td contenteditable="true">mg/dL</td>
+        <td contenteditable="true">8.6 - 10.2</td>
+      </tr>
+      <tr>
+        <td><span class="testName" contenteditable="true">Phosphorus, serum</span><span class="method" contenteditable="true">Method : Phosphomolybdate</span></td>
+        <td><span class="bold" contenteditable="true">5.8</span> <span class="hl" contenteditable="true">(H)</span></td>
+        <td contenteditable="true">mg/dL</td>
+        <td contenteditable="true">2.5 - 4.5</td>
+      </tr>
+
+      <tr class="subHead"><td colspan="4" contenteditable="true">Iron Profile</td></tr>
+      <tr>
+        <td><span class="testName" contenteditable="true">Serum Ferritin</span><span class="method" contenteditable="true">Method : ECLIA</span></td>
+        <td><span contenteditable="true">182</span> <span class="hl" contenteditable="true"></span></td>
+        <td contenteditable="true">ng/mL</td>
+        <td contenteditable="true">13 - 150</td>
+      </tr>
+      <tr>
+        <td><span class="testName" contenteditable="true">Serum Iron</span><span class="method" contenteditable="true">Method : Ferrozine</span></td>
+        <td><span class="bold" contenteditable="true">38</span> <span class="hl" contenteditable="true">(L)</span></td>
+        <td contenteditable="true">µg/dL</td>
+        <td contenteditable="true">60 - 180</td>
+      </tr>
+      <tr>
+        <td><span class="testName" contenteditable="true">TIBC</span><span class="method" contenteditable="true">Method : Calculated</span></td>
+        <td><span contenteditable="true">310</span> <span class="hl" contenteditable="true"></span></td>
+        <td contenteditable="true">µg/dL</td>
+        <td contenteditable="true">250 - 450</td>
+      </tr>
+      <tr>
+        <td><span class="testName" contenteditable="true">Transferrin Saturation</span><span class="method" contenteditable="true">Method : Calculated</span></td>
+        <td><span class="bold" contenteditable="true">12.3</span> <span class="hl" contenteditable="true">(L)</span></td>
+        <td contenteditable="true">%</td>
+        <td contenteditable="true">20 - 50</td>
+      </tr>
+
+      <tr>
+        <td><span class="testName" contenteditable="true">Urea, serum</span><span class="method" contenteditable="true">Method : Urease - GLDH</span></td>
+        <td><span class="bold" contenteditable="true">118</span> <span class="hl" contenteditable="true">(H)</span></td>
+        <td contenteditable="true">mg/dL</td>
+        <td contenteditable="true">15 - 40</td>
+      </tr>
+      <tr>
+        <td><span class="testName" contenteditable="true">Creatinine, Serum</span><span class="method" contenteditable="true">Method : Jaffe Kinetic</span></td>
+        <td><span class="bold" contenteditable="true">6.4</span> <span class="hl" contenteditable="true">(H)</span></td>
+        <td contenteditable="true">mg/dL</td>
+        <td contenteditable="true">0.5 - 1.1</td>
+      </tr>
+      <tr>
+        <td><span class="testName" contenteditable="true">SGOT / AST</span><span class="method" contenteditable="true">Method : IFCC</span></td>
+        <td><span contenteditable="true">28</span> <span class="hl" contenteditable="true"></span></td>
+        <td contenteditable="true">U/L</td>
+        <td contenteditable="true">5 - 40</td>
+      </tr>
+      <tr>
+        <td><span class="testName" contenteditable="true">SGPT / ALT</span><span class="method" contenteditable="true">Method : IFCC</span></td>
+        <td><span contenteditable="true">24</span> <span class="hl" contenteditable="true"></span></td>
+        <td contenteditable="true">U/L</td>
+        <td contenteditable="true">5 - 40</td>
+      </tr>
+      <tr>
+        <td><span class="testName" contenteditable="true">Sodium, serum</span><span class="method" contenteditable="true">Method : ISE</span></td>
+        <td><span contenteditable="true">138</span> <span class="hl" contenteditable="true"></span></td>
+        <td contenteditable="true">mmol/L</td>
+        <td contenteditable="true">135 - 145</td>
+      </tr>
+      <tr>
+        <td><span class="testName" contenteditable="true">Potassium, serum</span><span class="method" contenteditable="true">Method : ISE</span></td>
+        <td><span class="bold" contenteditable="true">5.6</span> <span class="hl" contenteditable="true">(H)</span></td>
+        <td contenteditable="true">mmol/L</td>
+        <td contenteditable="true">3.5 - 5.1</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="signRow">
+    <div class="sign">
+      <div style="height:42px"></div>
+      <div class="signLine" contenteditable="true">Consultant Pathologist</div>
+      <div contenteditable="true" style="margin-top:3px">SHIJA Hospitals</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span contenteditable="true">*** End of Report ***</span>
+    <span contenteditable="true">Page 1 of 1</span>
+  </div>
+</div>
+
+<script>
+function addRow(){
+  let tr=document.createElement('tr');
+  tr.innerHTML=`
+    <td><span class="testName" contenteditable="true">New Test</span><span class="method" contenteditable="true">Method : </span></td>
+    <td><span contenteditable="true">0</span> <span class="hl" contenteditable="true"></span><span class="del" title="Delete row" onclick="this.closest('tr').remove()">✕</span></td>
+    <td contenteditable="true">mg/dL</td>
+    <td contenteditable="true">0 - 0</td>`;
+  document.getElementById('testBody').appendChild(tr);
+}
+// Result edit karne par H / L auto check, ref range "8.6 - 10.2" format me hona chahiye
+document.addEventListener('input',function(e){
+  let tr=e.target.closest('tr');
+  if(!tr || tr.classList.contains('subHead')) return;
+  let cells=tr.querySelectorAll('td');
+  if(cells.length<4) return;
+  let result=parseFloat(cells[1].innerText);
+  let range=cells[3].innerText.match(/([\d.]+)\s*-\s*([\d.]+)/);
+  if(isNaN(result)||!range) return;
+  let low=parseFloat(range[1]), high=parseFloat(range[2]);
+  let hl=cells[1].querySelector('.hl');
+  let val=cells[1].querySelector('span');
+  if(!hl||!val) return;
+  if(result>high){ hl.textContent='(H)'; val.classList.add('bold'); }
+  else if(result<low){ hl.textContent='(L)'; val.classList.add('bold'); }
+  else{ hl.textContent=''; val.classList.remove('bold'); }
+});
+</script>
+<script type="module" src="maintenance.js"></script>
+</body>
+</html>
