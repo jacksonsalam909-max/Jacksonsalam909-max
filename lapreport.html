@@ -89,9 +89,10 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .interp table{border-collapse:collapse;width:88%}
 .interp th,.interp td{font-weight:400;text-align:left;padding:2.5px 14px 2.5px 0;vertical-align:top;font-size:9.5px}
 .interp th{font-style:italic;padding-bottom:8px}
-.interpVal{display:inline-block;cursor:ew-resize;user-select:none;-webkit-user-select:none;touch-action:pan-y;padding:1px 3px;margin:-1px -3px;border-radius:4px;white-space:nowrap;position:relative}
+.interpVal{display:inline-block;cursor:ew-resize;user-select:none;-webkit-user-select:none;touch-action:pan-y;padding:1px 3px;margin:-1px -3px;border-radius:4px;white-space:nowrap;position:relative;outline:none}
 .interpVal:hover{background:#eff6ff;outline:1px dashed #2563eb}
 .interpVal.draggingX{background:#dbeafe;outline:1.5px dashed #2563eb;z-index:5}
+.interpVal.editing{background:#fff8c2!important;outline:2px solid #2563eb!important;cursor:text;user-select:text;-webkit-user-select:text;z-index:6}
 .exportClean .interpVal{background:transparent!important;outline:none!important}
 .endWrap{display:flex;align-items:center;margin:18px 12px 0}
 .endLine{flex:1;height:1.1px;background:#000}
@@ -200,7 +201,7 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 <div class="col"><span class="label">SGPT / ALT</span><input id="in_sgpt" value="6" oninput="updateKFT('sgpt')"></div>
 </div>
 <div class="row"><div class="col"><span class="label">Controls</span><div style="display:flex;gap:6px"><button class="fcBtn resetBtn" onclick="resetPositions()" style="flex:1">RESET</button><button class="fcBtn primary" onclick="globalFont(1)">A+</button><button class="fcBtn" onclick="globalFont(-1)">A-</button><button class="fcBtn" onclick="globalFont(0)">A</button></div></div></div>
-<span class="label" id="fontInfo" style="margin-top:12px;background:#f1f5f9;padding:6px 10px;border-radius:20px;display:inline-block">Drag any Interpretation word left-right, click Low/Normal/High to change</span>
+<span class="label" id="fontInfo" style="margin-top:12px;background:#f1f5f9;padding:6px 10px;border-radius:20px;display:inline-block">Click word to edit, drag left-right to move</span>
 </div>
 <div class="previewWrap">
 <div class="paper" id="paper1">
@@ -352,20 +353,35 @@ function updateKFT(test,manual){
  else if(status==='low')display.innerHTML=`<span style="font-weight:800">${raw} &nbsp;▼ (L)</span>`;
  else display.innerHTML=`<span style="font-weight:400">${raw}</span>`;
 }
-const INTERP_OPTIONS=['Low','Normal','High','Low/Normal','Normal/Low','Normal/High'];
 function initInterp(){
- document.querySelectorAll('#interpTable tr').forEach((tr,rowIndex)=>{
-  tr.querySelectorAll('th,td').forEach((cell,colIndex)=>{
+ document.querySelectorAll('#interpTable tr').forEach(tr=>{
+  tr.querySelectorAll('th,td').forEach(cell=>{
    if(cell.querySelector('.interpVal'))return;
    let val=cell.innerHTML.trim();
-   let changeable=(rowIndex>0&&colIndex>0)?'1':'0';
-   cell.innerHTML=`<span class="interpVal" data-x="0" data-changeable="${changeable}" title="Drag left-right to move">${val}</span>`;
+   cell.innerHTML=`<span class="interpVal" data-x="0" spellcheck="false" title="Click to edit, drag left-right to move">${val}</span>`;
   });
  });
  document.querySelectorAll('.interpVal').forEach(el=>{
   if(el.dataset.ready)return;el.dataset.ready='1';
   let startX=0,startOffset=0,moved=false;
+  function startEdit(){
+   el.contentEditable='true';
+   el.classList.add('editing');
+   el.focus();
+   let range=document.createRange();range.selectNodeContents(el);
+   let sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+   document.getElementById('fontInfo').innerText='Editing: '+el.textContent.trim()+' | Enter dabao ya bahar click karo';
+  }
+  function stopEdit(){
+   el.contentEditable='false';
+   el.classList.remove('editing');
+  }
+  el.addEventListener('blur',stopEdit);
+  el.addEventListener('keydown',e=>{
+   if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();el.blur()}
+  });
   function down(clientX){
+   if(el.classList.contains('editing'))return;
    startX=clientX;startOffset=parseFloat(el.dataset.x||'0');moved=false;
    el.classList.add('draggingX');
    document.addEventListener('mousemove',moveMouse);
@@ -388,21 +404,21 @@ function initInterp(){
    document.removeEventListener('mouseup',upMouse);
    document.removeEventListener('touchmove',moveTouch);
    document.removeEventListener('touchend',upTouch);
-   if(!moved&&el.dataset.changeable==='1'){
-    let cur=el.textContent.trim();
-    let i=INTERP_OPTIONS.indexOf(cur);
-    el.textContent=INTERP_OPTIONS[(i+1)%INTERP_OPTIONS.length];
-    document.getElementById('fontInfo').innerText='Changed: '+el.textContent;
-   }else if(moved){
-    document.getElementById('fontInfo').innerText='Moved: '+el.textContent.trim();
-   }
+   if(moved)document.getElementById('fontInfo').innerText='Moved: '+el.textContent.trim();
+   else startEdit();
   }
   function moveMouse(e){move(e.clientX)}
   function upMouse(){up()}
   function moveTouch(e){if(moved||Math.abs(e.touches[0].clientX-startX)>4)e.preventDefault();move(e.touches[0].clientX)}
   function upTouch(){up()}
-  el.addEventListener('mousedown',e=>{e.preventDefault();down(e.clientX)});
-  el.addEventListener('touchstart',e=>{down(e.touches[0].clientX)},{passive:true});
+  el.addEventListener('mousedown',e=>{
+   if(el.classList.contains('editing'))return;
+   e.preventDefault();down(e.clientX);
+  });
+  el.addEventListener('touchstart',e=>{
+   if(el.classList.contains('editing'))return;
+   down(e.touches[0].clientX);
+  },{passive:true});
  });
 }
 function selectWord(el){document.querySelectorAll('.editableWord').forEach(w=>w.classList.remove('selected'));el.classList.add('selected');selectedWord=el;document.getElementById('fontInfo').innerText=`Selected: ${el.id||el.dataset.out||'text'} - ${parseInt(getComputedStyle(el).fontSize)||11}px`}
@@ -430,7 +446,12 @@ function endMove(){if(activeEl)activeEl.classList.remove('dragging');activeEl=nu
 document.addEventListener('DOMContentLoaded',()=>{createStatusDropdowns();initInterp();initFreeMove();updateAll();document.getElementById('searchInput').addEventListener('focus',searchFromBoth);document.getElementById('searchInput').addEventListener('click',searchFromBoth);document.addEventListener('mousedown',e=>{if(!e.target.closest('.searchShort'))document.getElementById('searchResults').classList.remove('show')})});
 setTimeout(()=>{createStatusDropdowns();initInterp();initFreeMove();updateAll()},800);
 function toggleInputCard(){let c=document.getElementById('inputCard'),b=document.getElementById('detailsBtn');c.classList.toggle('hidden');b.innerText=c.classList.contains('hidden')?'▼ Show':'▲ Hide'}
-function getCleanClone(paper){let clone=paper.cloneNode(true);clone.classList.add('exportClean');let wrapper=document.createElement('div');wrapper.style.cssText='position:absolute;left:-9999px;top:0;width:210mm;background:#fff';wrapper.appendChild(clone);document.body.appendChild(wrapper);return{wrapper,clone}}
+function getCleanClone(paper){
+ document.querySelectorAll('.interpVal.editing').forEach(el=>{el.contentEditable='false';el.classList.remove('editing')});
+ let clone=paper.cloneNode(true);clone.classList.add('exportClean');
+ clone.querySelectorAll('.interpVal').forEach(el=>{el.removeAttribute('contenteditable');el.classList.remove('editing','draggingX')});
+ let wrapper=document.createElement('div');wrapper.style.cssText='position:absolute;left:-9999px;top:0;width:210mm;background:#fff';wrapper.appendChild(clone);document.body.appendChild(wrapper);return{wrapper,clone}
+}
 async function paperCanvas(id){let{wrapper,clone}=getCleanClone(document.getElementById(id));let canvas=await html2canvas(clone,{scale:2,useCORS:true,backgroundColor:'#ffffff'});document.body.removeChild(wrapper);return canvas}
 async function exportJPEG(){for(let i=1;i<=2;i++){let canvas=await paperCanvas('paper'+i);let a=document.createElement('a');a.download='LAP_Page'+i+'_'+Date.now()+'.jpg';a.href=canvas.toDataURL('image/jpeg',0.95);a.click();await new Promise(r=>setTimeout(r,500))}}
 async function exportPDF(){const{jsPDF}=window.jspdf;let pdf=new jsPDF('p','mm','a4');for(let i=1;i<=2;i++){let canvas=await paperCanvas('paper'+i);if(i>1)pdf.addPage();pdf.addImage(canvas.toDataURL('image/jpeg',0.95),'JPEG',0,0,210,297)}pdf.save('LAP_'+Date.now()+'.pdf')}
