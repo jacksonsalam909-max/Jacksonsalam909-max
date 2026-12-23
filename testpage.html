@@ -93,6 +93,13 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .holidayTable td{padding:6px 8px;border-bottom:1px solid #f1f5f9;color:#334155;font-weight:600}
 .holidayTable tr:nth-child(even) td{background:#f8fafc}
 .holidayNote{margin-top:10px;font-size:10.5px;font-weight:700;color:#64748b;line-height:1.6}
+.holidayScroll{max-height:300px;overflow-y:auto;border-radius:10px}
+.holidayScroll::-webkit-scrollbar{width:5px}
+.holidayScroll::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px}
+.holidayTable th{position:sticky;top:0;z-index:2}
+.holidayTable tr.holidayNow td{background:linear-gradient(90deg,#fef08a,#fbcfe8)!important;color:#0f172a;font-weight:900}
+.holidayTable tr.holidayNow td:first-child{box-shadow:inset 4px 0 0 #db2777}
+.nowBadge{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;background:#db2777;color:#fff;font-size:8px;font-weight:900;letter-spacing:.4px;vertical-align:middle}
 .panelHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .panel h3{font-size:12px;font-weight:900;color:#0f172a;letter-spacing:.4px}
 .panel p{font-size:10px;color:#94a3b8;font-weight:600;margin:2px 0 0}
@@ -315,6 +322,7 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 <div class="holidayGrid">
 <div>
 <h4>GENERAL HOLIDAYS- 7(SEVEN) DAYS</h4>
+<div class="holidayScroll">
 <table class="holidayTable">
 <tr><th>SL</th><th>Date</th><th>General Holiday</th><th>Day</th><th>No. of days</th></tr>
 <tr><td>1</td><td>1st January</td><td>New Year</td><td>Friday</td><td>1 day</td></tr>
@@ -326,9 +334,11 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 <tr><td>7</td><td>12th December</td><td>Nupi Lal Numit</td><td>Sunday</td><td>1 day</td></tr>
 </table>
 </div>
+</div>
 <div>
 <h4>RESTRICTED/FESTIVAL HOLIDAYS-7(SEVEN) DAYS</h4>
 <p style="text-align:center;margin-bottom:8px">Employees can avail any 7 restricted/festivals in a calendar year as follows:</p>
+<div class="holidayScroll">
 <table class="holidayTable">
 <tr><th>SL</th><th>Date</th><th>Restricted Holiday</th><th>Day</th><th>No. of days</th></tr>
 <tr><td>1</td><td>19th January</td><td>Imoinu Iratpa</td><td>Tuesday</td><td>1 day</td></tr>
@@ -354,6 +364,7 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 <tr><td>21</td><td>31st October</td><td>Ningol Chakouba (2 Hiyangei)</td><td>Sunday</td><td>1 day</td></tr>
 <tr><td>22</td><td>25th December</td><td>Christmas</td><td>Saturday</td><td>1 day</td></tr>
 </table>
+</div>
 </div>
 </div>
 <div class="holidayNote">
@@ -480,6 +491,26 @@ function fmtNotifDate(ts){var t=null;if(!ts)return'';if(typeof ts==='number')t=n
 function renderNotifPaper(){var list=document.getElementById('notifList');document.getElementById('notifPaperTitle').textContent=(window.notifUnread||0)+' unread notifications';var items=(window.notifList||[]).slice(0,5);if(!items.length){list.innerHTML='<div class="notifEmpty">No notifications</div>';return;}list.innerHTML=items.map(function(n){var name=escHtml(n.patientName||n.name||'');var text=n.message?escHtml(n.message):(name+' added as a patient');return '<button class="notifItem" onclick="location.href=\'notification.html\'"><span><b>'+text+'</b><small>'+fmtNotifDate(n.createdAt||n.timestamp)+'</small></span></button>';}).join('');}
 function doGlobalSearch(){let el=document.getElementById('globalSearch');let q=(el.value||'').toLowerCase().trim();let box=document.getElementById('searchResult');if(q.includes('admin')){el.value='';box.classList.remove('show');return;}if(!q){box.classList.remove('show');return;}let f=window.allForSearch.filter(p=>[p.name,p.shri,p.pmjay,p.contact,p.aadhaar,p.addr,p.scheme].join(' ').toLowerCase().includes(q)).slice(0,20);if(!f.length){box.innerHTML='<div class="sItem"><b>No patient</b></div>';box.classList.add('show');return;}box.innerHTML=f.map(p=>`<div class="sItem" onclick="location.href='searchpatient.html?shri=${encodeURIComponent(p.shri)}'"><div><b>${p.name}</b> <small>${p.shri}</small> <span class="${p.scheme==='CMHT'?'badgeCMHT':'badgePMJAY'}">${p.scheme}</span></div></div>`).join('');box.classList.add('show');}
 function setupCanvas(id){let c=document.getElementById(id);if(!c)return null;let r=c.getBoundingClientRect();let dpr=window.devicePixelRatio||1;let hh=window.innerWidth<=900?140:150;c.width=Math.max(260,r.width)*dpr;c.height=hh*dpr;let x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);return{x:x,w:Math.max(260,r.width),h:hh};}
+function highlightHolidays(){
+ let months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ let nowMonth=months[new Date().getMonth()];
+ let firstNow=null;
+ document.querySelectorAll('.holidayTable tr').forEach(function(row){
+  let cells=row.querySelectorAll('td');
+  if(cells.length<3)return;
+  if(cells[1].textContent.includes(nowMonth)){
+   row.classList.add('holidayNow');
+   if(!cells[2].querySelector('.nowBadge')){
+    cells[2].innerHTML+='<span class="nowBadge">THIS MONTH</span>';
+   }
+   if(!firstNow)firstNow=row;
+  }
+ });
+ if(firstNow){
+  let box=firstNow.closest('.holidayScroll');
+  if(box)box.scrollTop=Math.max(0,firstNow.offsetTop-70);
+ }
+}
 function drawPieChart(){
  let now=new Date();
  let months=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -544,7 +575,7 @@ document.addEventListener('DOMContentLoaded',function(){
 let y=new Date().getFullYear();let opts='';for(let i=0;i<5;i++)opts+='<option value="'+(y-i)+'">'+(y-i)+'</option>';
 document.getElementById('lineYear').innerHTML=opts;document.getElementById('barYear').innerHTML=opts;
 document.getElementById('dashDate').value=window.selectedDateStr;
-renderCalendar();drawCharts();window.addEventListener('resize',drawCharts);
+renderCalendar();drawCharts();highlightHolidays();window.addEventListener('resize',drawCharts);
 document.getElementById('bellBtn').addEventListener('click',toggleNotifPaper);
 document.addEventListener('click',function(e){if(!e.target.closest('#bellBtn')&&!e.target.closest('#notifPaper'))document.getElementById('notifPaper').classList.remove('show');if(!e.target.closest('.searchWrap'))document.getElementById('searchResult').classList.remove('show');});
 let gs=document.getElementById('globalSearch');gs.value='';gs.addEventListener('input',doGlobalSearch);
