@@ -176,13 +176,24 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .mainWrap{margin-left:0!important;width:100%!important}
 .whiteBar.folded ~ .mainWrap{margin-left:0!important;width:100%!important}
 .mixGrid{grid-template-columns:repeat(2,1fr);gap:12px}
-.calPanel,.chartPanel,.chartPanel2,.dailyPanel,.dischargePanel,.piePanel,.holidayPanel,.restrictedPanel{grid-column:span 2!important}
-.holidayGrid{grid-template-columns:1fr}
-.holidayTable{font-size:10px}
+.calPanel,.chartPanel,.chartPanel2,.dailyPanel,.dischargePanel{grid-column:span 2!important}
+.piePanel,.holidayPanel{grid-column:span 1!important;height:185px!important}
+.restrictedPanel{grid-column:span 2!important}
+.pieWrap{flex-direction:column;gap:6px}
+.panel .pieWrap canvas#pieChart{width:75px!important;height:75px!important;flex:0 0 75px}
+.pieLegend{width:100%}
+.pieItem{padding:5px 7px;margin-bottom:5px}
+.pieItem b{font-size:13px}
+.holidayPanel h4{font-size:9px}
+.holidayTable{font-size:8.5px}
+.holidayTable th,.holidayTable td{padding:5px 4px}
+.holidayTable th:first-child,.holidayTable td:first-child,.holidayTable th:last-child,.holidayTable td:last-child{display:none}
+.restrictedPanel .holidayTable th:first-child,.restrictedPanel .holidayTable td:first-child,.restrictedPanel .holidayTable th:last-child,.restrictedPanel .holidayTable td:last-child{display:table-cell}
+.holidayScroll{max-height:115px}
+.nowBadge{font-size:6px;padding:1px 4px;margin-left:3px}
 .card{grid-column:span 1;height:160px!important;min-height:160px;max-height:160px;padding:16px}
 .content{padding:14px}.top{padding:0 12px}.logo{font-size:15px}.topSearchArea{margin:0 6px}
 .panel canvas{height:140px!important}
-.panel .pieWrap canvas#pieChart{width:120px!important;height:120px!important;flex:0 0 120px}
 .dailyList{max-height:none}
 .dailySearch{width:130px}
 }
@@ -245,25 +256,19 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 <div class="notifPaper" id="notifPaper"><div class="notifHead"><b id="notifPaperTitle">0 unread notifications</b></div><div class="notifList" id="notifList"><div class="notifEmpty">Loading...</div></div><div class="notifFooter"><button class="seeAllBtn" onclick="location.href='notification.html'">See all notifications</button></div></div>
 <div class="main"><div class="content">
 <div class="banner"><div><h1>Dashboard Overview</h1><p>Welcome back • SHIJA Dialysis</p></div><div class="dateBar"><input type="date" id="dashDate"><button class="btn btnP" onclick="document.getElementById('expModal').style.display='grid'">Export Report</button></div></div>
-
 <div class="mixGrid">
 <a href="total.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><b>PMJAY Total Patient</b><h2 id="v1">0</h2><small>All time PMJAY</small></div></a>
 <a href="cmht.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><b>CMHT Total Patient</b><h2 id="vCMHT">0</h2><small>CMHT Scheme</small></div></a>
-
 <div class="panel calPanel">
 <div class="calHead"><button class="calNav" onclick="moveCalendar(-1)">‹</button><b id="calTitle">Calendar</b><button class="calNav" onclick="moveCalendar(1)">›</button></div>
 <div class="calWeek"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
 <div class="calDays" id="calDays"></div>
 <p style="margin-top:8px">Orange dot = daily list hai</p>
 </div>
-
 <div class="panel chartPanel"><div class="panelHead"><div><h3>LINE CHART</h3><p>Monthly PMJAY vs CMHT</p></div><select class="yearSel" id="lineYear" onchange="syncYear(this.value)"></select></div><canvas id="lineChart"></canvas><div class="legend"><span><i style="background:#db2777"></i>PMJAY <b id="legPmjay">0</b></span><span><i style="background:#2563eb"></i>CMHT <b id="legCmht">0</b></span></div></div>
-
 <a href="claim.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>CLAIM</b><h2>Open</h2><small>PMJAY & CMHT Claim</small></div></a>
 <a href="inpatient.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>IN-PATIENT CLAIM</b><h2>Open</h2><small>In-Patient Claim</small></div></a>
-
 <div class="panel chartPanel2"><div class="panelHead"><div><h3>STACKED BAR CHART</h3><p>Monthly PMJAY vs CMHT</p></div><select class="yearSel" id="barYear" onchange="syncYear(this.value)"></select></div><canvas id="barChart"></canvas><div class="legend"><span><i style="background:#f97316"></i>PMJAY</span><span><i style="background:#8b5cf6"></i>CMHT</span></div></div>
-
 <div class="panel dailyPanel">
 <div class="panelHead">
 <div><h3 id="dailyTitle">TODAY DAILY DIALYSIS LIST</h3><p id="dailySub">Present date</p></div>
@@ -276,7 +281,6 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 </div>
 <div class="dailyList" id="dailyCards"><div class="dailyEmpty">Loading present date list...</div></div>
 </div>
-
 <a href="cmhtkft.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><b>CMHT KFT Report</b><h2 id="vCKFT">0 Received</h2><small>16th to 30th</small></div></a>
 <a href="add.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div><b>ADD PMJAY PATIENT</b><h2>Add</h2><small>Create PMJAY record</small></div></a>
 <a href="addcmht.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div><b>ADD CMHT PATIENT</b><h2>Add</h2><small>Add CMHT record</small></div></a>
@@ -284,7 +288,6 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 <a href="bill.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><b>Bill</b><h2 id="v5">0 Print</h2><small>No prints</small></div></a>
 <a href="collectionreport.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><b>COLLECTION REPORT</b><h2>Open</h2><small>Daily / Monthly Collection</small></div></a>
 <a href="discharge.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><b>Discharge</b><h2 id="v6">0</h2><small>For selected date</small></div></a>
-
 <div class="panel dischargePanel">
 <div class="panelHead">
 <div><h3 id="dischargeTitle">TODAY DISCHARGE LIST</h3><p id="dischargeSub">Present date</p></div>
@@ -297,13 +300,11 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 </div>
 <div class="dailyList" id="dischargeCards"><div class="dailyEmpty">Loading discharge list...</div></div>
 </div>
-
 <a href="dischargesummary.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>DISCHARGE SUMMARY</b><h2>Open</h2><small>Create discharge summary</small></div></a>
 <a href="discharge_upload.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><b>UPLOAD DISCHARGE FILE</b><h2>Open</h2><small>Summary • Photo • Feedback</small></div></a>
 <a href="list.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><b>DAILY DIALYSIS LIST</b><h2>Open</h2><small>Daily Dialysis List - PMJAY & CMHT</small></div></a>
 <a href="kftmaker.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><b>KFT EDITOR</b><h2>Open</h2><small>Create & edit KFT report</small></div></a>
 <a href="lapreport.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M10 2v8l-2 8h8l-2-8V2"/><path d="M8 2h8"/></svg></div><b>LAP REPORT</b><h2>Open</h2><small>Create & edit LAP report</small></div></a>
-
 <div class="panel holidayPanel restrictedPanel">
 <h4>RESTRICTED/FESTIVAL HOLIDAYS-7(SEVEN) DAYS</h4>
 <p>Any 7 restricted/festivals in a year</p>
@@ -335,10 +336,8 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 </table>
 </div>
 </div>
-
 <a href="notification.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><b>NOTIFICATION</b><h2><span id="dashPending">0</span> Pending</h2><small>Approve PMJAY / CMHT requests</small></div></a>
 <a href="setting.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><b>SETTING</b><h2>Open</h2><small>Maintenance Mode</small></div></a>
-
 <div class="panel piePanel">
 <div class="panelHead"><div><h3>THIS MONTH PATIENT ADD</h3><p id="pieMonth">Pie Chart</p></div></div>
 <div class="pieWrap">
@@ -350,7 +349,6 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 </div>
 </div>
 </div>
-
 <div class="panel holidayPanel">
 <h4>GENERAL HOLIDAYS- 7(SEVEN) DAYS</h4>
 <p>Holiday Calendar-2027</p>
@@ -367,9 +365,7 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 </table>
 </div>
 </div>
-
 </div>
-
 </div>
 <div style="text-align:center;padding:12px;font-size:11px;color:#64748b">SHIJA Dialysis</div>
 </div>
@@ -440,7 +436,7 @@ function renderDailyCards(){
   let initial=escHtml((p.name||'P').trim().charAt(0).toUpperCase());
   return '<div class="dailyRow">'
    +'<div class="dailySl">'+(i+1)+'</div>'
-   +'<div class="dailyPhoto" data-shri="'+escHtml(p.shri||'')+'">'+initial+'</div>'
+   +'<div class="dailyPhoto" data-shri="'+escHtml(p.shri||'')+'" data-pmjay="'+escHtml(p.pmjayId||'')+'">'+initial+'</div>'
    +'<div class="dailyName">'+escHtml(p.name||'-')+'</div>'
    +'<div class="dailyCol">'+escHtml(p.shri||'-')+'</div>'
    +'<div class="dailyCol">'+escHtml(p.pmjayId||'-')+'</div>'
@@ -468,7 +464,7 @@ function renderDischargeCards(){
   let initial=escHtml((p.name||'P').trim().charAt(0).toUpperCase());
   return '<div class="dailyRow">'
    +'<div class="dailySl" style="background:#ffedd5;color:#ea580c">'+(i+1)+'</div>'
-   +'<div class="dailyPhoto" data-shri="'+escHtml(p.shri||'')+'" style="background:#ffedd5;color:#ea580c">'+initial+'</div>'
+   +'<div class="dailyPhoto" data-shri="'+escHtml(p.shri||'')+'" data-pmjay="'+escHtml(p.pmjayId||'')+'" style="background:#ffedd5;color:#ea580c">'+initial+'</div>'
    +'<div class="dailyName">'+escHtml(p.name||'-')+'</div>'
    +'<div class="dailyCol">'+escHtml(p.shri||'-')+'</div>'
    +'<div class="dailyCol">'+escHtml(p.pmjayId||'-')+'</div>'
@@ -631,34 +627,47 @@ window.dailyPhotoCache=window.dailyPhotoCache||{};
 window.loadDailyPhotos=async function(){
  let els=document.querySelectorAll('.dailyPhoto[data-shri]');
  for(let el of els){
-  let shri=el.getAttribute('data-shri');
-  if(!shri)continue;
-  if(window.dailyPhotoCache){
-   el.innerHTML='<img src="'+window.dailyPhotoCache+'">';
+  if(el.querySelector('img'))continue;
+  let ids=[el.getAttribute('data-shri'),el.getAttribute('data-pmjay')].filter(Boolean);
+  let cacheKey=ids.join('|');
+  if(window.dailyPhotoCache[cacheKey]){
+   el.innerHTML='<img src="'+window.dailyPhotoCache[cacheKey]+'">';
    continue;
   }
-  try{
-   let key=String(shri).replace(/[^a-zA-Z0-9]/g,'_');
-   let snap=await getDoc(doc(db,'patient_photos',key+'_photo'));
-   let photo='';
-   if(snap.exists()){
-    let d=snap.data();
-    photo=d.full||d.photo||d.url||d.thumb||'';
-   }
-   if(!photo){
-    let chunkSnap=await getDocs(collection(db,'patient_photos',key+'_photo','chunks'));
-    if(!chunkSnap.empty){
-     let arr=[];
-     chunkSnap.forEach(d=>arr.push(d.data()));
-     arr.sort((a,b)=>a.index-b.index);
-     photo=arr.map(a=>a.data||a.chunkData||'').join('');
+  let photo='';
+  for(let id of ids){
+   if(photo)break;
+   let clean=String(id).trim();
+   let keys=[clean,clean.replace(/[^a-zA-Z0-9]/g,'_'),clean.toLowerCase(),clean.toUpperCase()];
+   keys=[...new Set(keys)];
+   for(let key of keys){
+    if(photo)break;
+    for(let docId of [key+'_photo',key]){
+     try{
+      let snap=await getDoc(doc(db,'patient_photos',docId));
+      if(snap.exists()){
+       let d=snap.data();
+       photo=d.full||d.photo||d.url||d.thumb||d.image||d.data||d.base64||'';
+      }
+      if(!photo){
+       let chunkSnap=await getDocs(collection(db,'patient_photos',docId,'chunks'));
+       if(!chunkSnap.empty){
+        let arr=[];
+        chunkSnap.forEach(d=>arr.push(d.data()));
+        arr.sort((a,b)=>(a.index||0)-(b.index||0));
+        photo=arr.map(a=>a.data||a.chunkData||a.chunk||'').join('');
+       }
+      }
+     }catch(e){}
+     if(photo)break;
     }
    }
-   if(photo){
-    window.dailyPhotoCache=photo;
-    el.innerHTML='<img src="'+photo+'">';
-   }
-  }catch(e){}
+  }
+  if(photo){
+   if(!photo.startsWith('data:')&&!photo.startsWith('http'))photo='data:image/jpeg;base64,'+photo;
+   window.dailyPhotoCache[cacheKey]=photo;
+   el.innerHTML='<img src="'+photo+'">';
+  }
  }
 };
 async function loadDashboard(){try{
