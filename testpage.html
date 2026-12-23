@@ -71,8 +71,7 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .banner p{font-size:12px;opacity:.92;font-weight:600;margin-top:5px}
 .dateBar{display:flex;gap:8px;align-items:center;background:#fff;padding:8px 12px;border-radius:12px;flex-wrap:wrap}
 .dateBar input{background:#f8fafc;border:1px solid #e2e8f0;padding:6px 10px;border-radius:8px;font-size:12px;outline:0}
-/* MIXED GRID: calendar + charts + present list + cards */
-.mixGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;width:100%;align-items:stretch;grid-auto-flow:dense}
+.mixGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;width:100%;align-items:start;grid-auto-flow:dense}
 .panel{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px 16px;box-shadow:0 2px 10px rgba(15,23,42,.04);width:100%;min-width:0}
 .calPanel{grid-column:span 2}
 .chartPanel{grid-column:span 2}
@@ -99,7 +98,6 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .dailyTools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .dailyFilter{padding:7px 12px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;font-size:11px;font-weight:800;cursor:pointer;color:#475569}
 .dailyFilter.active{background:#2563eb;color:#fff;border-color:#2563eb}
-.dailyOpen{padding:7px 12px;border-radius:999px;background:#0f172a;color:#fff;font-size:11px;font-weight:800;text-decoration:none}
 .dailyCards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;max-height:250px;overflow-y:auto;padding-right:2px}
 .dailyCard{border:1px solid #e2e8f0;border-left:4px solid #2563eb;border-radius:14px;padding:11px;background:#fff;min-height:86px}
 .dailyCard.cmht{border-left-color:#8b5cf6}
@@ -108,7 +106,7 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .dailyMeta{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
 .dailyMeta span{font-size:10px;font-weight:800;background:#f1f5f9;color:#334155;padding:3px 7px;border-radius:999px}
 .dailyEmpty{grid-column:1/-1;text-align:center;padding:30px 10px;color:#94a3b8;font-size:12px;font-weight:700;background:#f8fafc;border:1px dashed #e2e8f0;border-radius:14px}
-.card{grid-column:span 2;background:#fff!important;border:1px solid #e2e8f0;border-top:4px solid #2563eb;border-radius:18px;padding:20px;height:175px!important;min-height:175px;width:100%;text-decoration:none;color:#0f172a;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 10px rgba(15,23,42,.04);position:relative;overflow:hidden;transition:.25s}
+.card{grid-column:span 2;background:#fff!important;border:1px solid #e2e8f0;border-top:4px solid #2563eb;border-radius:18px;padding:20px;width:100%;aspect-ratio:1/1;height:auto!important;min-height:0!important;text-decoration:none;color:#0f172a;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 10px rgba(15,23,42,.04);position:relative;overflow:hidden;transition:.25s}
 .card:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(15,23,42,.10)}
 .card .icon{width:46px;height:46px;border-radius:14px;background:#eff6ff;display:grid;place-items:center;border:1px solid #dbeafe;position:relative;z-index:2}
 .card .icon svg{width:22px;height:22px;stroke:#2563eb;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -136,12 +134,12 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .whiteBar.folded ~ .mainWrap{margin-left:0!important;width:100%!important}
 .mixGrid{grid-template-columns:repeat(2,1fr);gap:12px}
 .calPanel,.chartPanel,.dailyPanel{grid-column:span 2}
-.card{grid-column:span 1;height:155px!important;min-height:155px;padding:16px}
+.card{grid-column:span 1;aspect-ratio:1/1;height:auto!important;min-height:0!important;padding:16px}
 .content{padding:16px 14px}.top{padding:0 12px}.logo{font-size:15px}.topSearchArea{margin:0 6px}
 .banner h1{font-size:22px}.panel canvas{height:145px!important}
 .dailyCards{grid-template-columns:repeat(2,1fr);max-height:none}
 }
-@media(max-width:480px){.mixGrid{gap:10px}.card{padding:14px;height:145px!important;min-height:145px}.card h2{font-size:20px}.logo{font-size:13px}.dailyCards{gap:8px}.calDay{height:32px}}
+@media(max-width:480px){.mixGrid{gap:10px}.card{padding:14px;aspect-ratio:1/1;height:auto!important;min-height:0!important}.card h2{font-size:20px}.logo{font-size:13px}.dailyCards{gap:8px}.calDay{height:32px}}
 </style>
 </head>
 <body>
@@ -208,12 +206,11 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 
 <div class="panel dailyPanel">
 <div class="panelHead">
-<div><h3 id="dailyTitle">TODAY DAILY DIALYSIS LIST</h3><p id="dailySub">list.html • Present date</p></div>
+<div><h3 id="dailyTitle">TODAY DAILY DIALYSIS LIST</h3><p id="dailySub">Present date</p></div>
 <div class="dailyTools">
 <button class="dailyFilter active" onclick="setDailyFilter('ALL',this)">All</button>
 <button class="dailyFilter" onclick="setDailyFilter('PMJAY',this)">PMJAY</button>
 <button class="dailyFilter" onclick="setDailyFilter('CMHT',this)">CMHT</button>
-<a class="dailyOpen" id="dailyOpenLink" href="list.html">Open list.html</a>
 </div>
 </div>
 <div class="dailyCards" id="dailyCards"><div class="dailyEmpty">Loading present date list...</div></div>
@@ -278,9 +275,8 @@ function renderDailyCards(){
  let list=(window.dailyAll||[]).filter(p=>window.dailyFilter==='ALL'||p.scheme===window.dailyFilter);
  let isToday=window.selectedDateStr===dateStrOf(new Date());
  document.getElementById('dailyTitle').textContent=isToday?'TODAY DAILY DIALYSIS LIST':'DAILY DIALYSIS LIST';
- document.getElementById('dailySub').textContent='list.html • '+(isToday?'Present date • ':'')+window.selectedDateStr+' • '+list.length+' patient';
- document.getElementById('dailyOpenLink').href='list.html?date='+window.selectedDateStr+(window.dailyFilter!=='ALL'?'&scheme='+window.dailyFilter+'&force=1':'');
- if(!list.length){box.innerHTML='<div class="dailyEmpty">Is date par koi daily list nahi hai<br><br><a href="list.html?date='+window.selectedDateStr+'" style="color:#2563eb;font-weight:900">Open list.html</a></div>';return;}
+ document.getElementById('dailySub').textContent=(isToday?'Present date • ':'')+window.selectedDateStr+' • '+list.length+' patient';
+ if(!list.length){box.innerHTML='<div class="dailyEmpty">Is date par koi daily list nahi hai</div>';return;}
  box.innerHTML=list.map(function(p,i){
   return '<div class="dailyCard '+(p.scheme==='CMHT'?'cmht':'')+'"><b>'+(i+1)+'. '+escHtml(p.name||'-')+'</b><small>'+escHtml(p.shri||'')+(p.contact?' • '+escHtml(p.contact):'')+'</small><div class="dailyMeta"><span>'+escHtml(p.scheme||'PMJAY')+'</span>'+(p.time?'<span>'+escHtml(p.time)+'</span>':'')+(p.block?'<span>'+escHtml(p.block)+'</span>':'')+(p.remark?'<span>'+escHtml(p.remark)+'</span>':'')+'</div></div>';
  }).join('');
