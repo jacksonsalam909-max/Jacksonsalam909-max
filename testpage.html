@@ -75,6 +75,7 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .chartPanel{grid-column:span 3;background:linear-gradient(135deg,#ecfeff,#eff6ff)}
 .chartPanel2{grid-column:span 6;background:linear-gradient(135deg,#f5f3ff,#fdf2f8)}
 .dailyPanel{grid-column:span 6;background:#fff}
+.dischargePanel{grid-column:span 6;background:linear-gradient(135deg,#fff7ed,#fef2f2)}
 .panelHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .panel h3{font-size:12px;font-weight:900;color:#0f172a;letter-spacing:.4px}
 .panel p{font-size:10px;color:#94a3b8;font-weight:600;margin:2px 0 0}
@@ -103,6 +104,8 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .dailyRow{display:flex;align-items:center;gap:10px;padding:9px 8px;border-bottom:1px solid #f1f5f9}
 .dailyRow:hover{background:#f8fafc}
 .dailySl{width:28px;height:28px;min-width:28px;border-radius:8px;background:#eff6ff;color:#2563eb;display:grid;place-items:center;font-size:11px;font-weight:900}
+.dailyPhoto{width:38px;height:38px;min-width:38px;border-radius:50%;background:#eff6ff;color:#2563eb;display:grid;place-items:center;font-weight:900;font-size:14px;overflow:hidden}
+.dailyPhoto img{width:100%;height:100%;object-fit:cover;display:block}
 .dailyMain{flex:1;min-width:0}
 .dailyMain b{font-size:12.5px;font-weight:900;color:#0f172a;display:block;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dailyMain small{font-size:11px;color:#64748b;font-weight:600;display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -150,7 +153,7 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .mainWrap{margin-left:0!important;width:100%!important}
 .whiteBar.folded ~ .mainWrap{margin-left:0!important;width:100%!important}
 .mixGrid{grid-template-columns:repeat(2,1fr);gap:12px}
-.calPanel,.chartPanel,.chartPanel2,.dailyPanel{grid-column:span 2}
+.calPanel,.chartPanel,.chartPanel2,.dailyPanel,.dischargePanel{grid-column:span 2}
 .card{grid-column:span 1;height:160px!important;min-height:160px;max-height:160px;padding:16px}
 .content{padding:14px}.top{padding:0 12px}.logo{font-size:15px}.topSearchArea{margin:0 6px}
 .panel canvas{height:140px!important}
@@ -248,6 +251,20 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 <a href="bill.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><b>Bill</b><h2 id="v5">0 Print</h2><small>No prints</small></div></a>
 <a href="collectionreport.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><b>COLLECTION REPORT</b><h2>Open</h2><small>Daily / Monthly Collection</small></div></a>
 <a href="discharge.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><b>Discharge</b><h2 id="v6">0</h2><small>For selected date</small></div></a>
+
+<div class="panel dischargePanel">
+<div class="panelHead">
+<div><h3 id="dischargeTitle">TODAY DISCHARGE LIST</h3><p id="dischargeSub">Present date</p></div>
+<div class="dailyTools">
+<input class="dailySearch" id="dischargeSearch" type="search" placeholder="Search discharge..." autocomplete="off" oninput="renderDischargeCards()">
+<button class="dailyFilter dischargeFilter active" onclick="setDischargeFilter('ALL',this)">All</button>
+<button class="dailyFilter dischargeFilter" onclick="setDischargeFilter('PMJAY',this)">PMJAY</button>
+<button class="dailyFilter dischargeFilter" onclick="setDischargeFilter('CMHT',this)">CMHT</button>
+</div>
+</div>
+<div class="dailyList" id="dischargeCards"><div class="dailyEmpty">Loading discharge list...</div></div>
+</div>
+
 <a href="dischargesummary.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><b>DISCHARGE SUMMARY</b><h2>Open</h2><small>Create discharge summary</small></div></a>
 <a href="discharge_upload.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><b>UPLOAD DISCHARGE FILE</b><h2>Open</h2><small>Summary • Photo • Feedback</small></div></a>
 <a href="list.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><b>DAILY DIALYSIS LIST</b><h2>Open</h2><small>Daily Dialysis List - PMJAY & CMHT</small></div></a>
@@ -266,6 +283,7 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 <script>
 window.allForSearch=[];window.notifList=[];window.notifUnread=0;window.monthPmjay=Array(12).fill(0);window.monthCmht=Array(12).fill(0);window.totalPmjay=0;window.totalCmht=0;window.chartYear=new Date().getFullYear();window.allPatientsForChart=[];
 window.dailyAll=[];window.dailyFilter='ALL';window.dailyDates=new Set();
+window.dischargeAll=[];window.dischargeFilter='ALL';
 function pad(n){return String(n).padStart(2,'0')}
 function dateStrOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 window.calDate=new Date();window.selectedDateStr=dateStrOf(new Date());
@@ -290,27 +308,55 @@ function selectCalendarDate(ds){
  renderCalendar();
  if(window.loadDailyList)window.loadDailyList(ds);
 }
-function setDailyFilter(scheme,btn){window.dailyFilter=scheme;document.querySelectorAll('.dailyFilter').forEach(b=>b.classList.toggle('active',b===btn));renderDailyCards();}
+function setDailyFilter(scheme,btn){window.dailyFilter=scheme;document.querySelectorAll('.dailyFilter:not(.dischargeFilter)').forEach(b=>b.classList.toggle('active',b===btn));renderDailyCards();}
+function setDischargeFilter(scheme,btn){window.dischargeFilter=scheme;document.querySelectorAll('.dischargeFilter').forEach(b=>b.classList.toggle('active',b===btn));renderDischargeCards();}
 function renderDailyCards(){
  let box=document.getElementById('dailyCards');
  let q=(document.getElementById('dailySearch')?.value||'').toLowerCase().trim();
  let list=(window.dailyAll||[]).filter(p=>{
   if(window.dailyFilter!=='ALL'&&p.scheme!==window.dailyFilter)return false;
   if(!q)return true;
-  return [p.name,p.shri,p.contact,p.time,p.block,p.scheme,p.remark].join(' ').toLowerCase().includes(q);
+  return [p.name,p.shri,p.pmjayId,p.contact,p.time,p.block,p.scheme,p.remark].join(' ').toLowerCase().includes(q);
  });
  let isToday=window.selectedDateStr===dateStrOf(new Date());
  document.getElementById('dailyTitle').textContent=isToday?'TODAY DAILY DIALYSIS LIST':'DAILY DIALYSIS LIST';
  document.getElementById('dailySub').textContent=(isToday?'Present date • ':'')+window.selectedDateStr+' • '+list.length+' patient';
  if(!list.length){box.innerHTML='<div class="dailyEmpty">Is date par koi daily list nahi hai</div>';return;}
  box.innerHTML=list.map(function(p,i){
-  return '<div class="dailyRow"><div class="dailySl">'+(i+1)+'</div><div class="dailyMain"><b>'+escHtml(p.name||'-')+'</b><small>'+escHtml(p.shri||'')+(p.contact?' • '+escHtml(p.contact):'')+(p.remark?' • '+escHtml(p.remark):'')+'</small></div><span class="dailyTag '+(p.scheme==='CMHT'?'cmht':'pmjay')+'">'+escHtml(p.scheme)+'</span>'+(p.time?'<span class="dailyTag timeTag">'+escHtml(p.time)+'</span>':'')+(p.block?'<span class="dailyTag">'+escHtml(p.block)+'</span>':'')+'</div>';
+  let initial=escHtml((p.name||'P').trim().charAt(0).toUpperCase());
+  let idLabel=p.scheme==='CMHT'?'CMHT ID':'PMJAY ID';
+  return '<div class="dailyRow">'
+   +'<div class="dailySl">'+(i+1)+'</div>'
+   +'<div class="dailyPhoto" data-shri="'+escHtml(p.shri||'')+'">'+initial+'</div>'
+   +'<div class="dailyMain"><b>'+escHtml(p.name||'-')+'</b>'
+   +'<small>SHRI ID: '+escHtml(p.shri||'-')+' • '+idLabel+': '+escHtml(p.pmjayId||'-')+'</small></div>'
+   +(p.time?'<span class="dailyTag timeTag">'+escHtml(p.time)+'</span>':'')
+   +(p.block?'<span class="dailyTag">'+escHtml(p.block)+'</span>':'')
+   +'</div>';
+ }).join('');
+ if(window.loadDailyPhotos)window.loadDailyPhotos();
+}
+function renderDischargeCards(){
+ let box=document.getElementById('dischargeCards');if(!box)return;
+ let q=(document.getElementById('dischargeSearch')?.value||'').toLowerCase().trim();
+ let list=(window.dischargeAll||[]).filter(p=>{
+  if(window.dischargeFilter!=='ALL'&&p.scheme!==window.dischargeFilter)return false;
+  if(!q)return true;
+  return [p.name,p.shri,p.pmjayId,p.contact,p.time,p.block,p.scheme,p.remark].join(' ').toLowerCase().includes(q);
+ });
+ let isToday=window.selectedDateStr===dateStrOf(new Date());
+ document.getElementById('dischargeTitle').textContent=isToday?'TODAY DISCHARGE LIST':'DISCHARGE LIST';
+ document.getElementById('dischargeSub').textContent=(isToday?'Present date • ':'')+window.selectedDateStr+' • '+list.length+' patient';
+ document.getElementById('v6').textContent=list.length;
+ if(!list.length){box.innerHTML='<div class="dailyEmpty">Is date par koi discharge patient nahi hai</div>';return;}
+ box.innerHTML=list.map(function(p,i){
+  return '<div class="dailyRow"><div class="dailySl" style="background:#ffedd5;color:#ea580c">'+(i+1)+'</div><div class="dailyMain"><b>'+escHtml(p.name||'-')+'</b><small>'+escHtml(p.shri||'')+(p.contact?' • '+escHtml(p.contact):'')+(p.remark?' • '+escHtml(p.remark):'')+'</small></div><span class="dailyTag '+(p.scheme==='CMHT'?'cmht':'pmjay')+'">'+escHtml(p.scheme)+'</span>'+(p.time?'<span class="dailyTag timeTag">'+escHtml(p.time)+'</span>':'')+(p.block?'<span class="dailyTag">'+escHtml(p.block)+'</span>':'')+'</div>';
  }).join('');
 }
 function syncYear(y){window.chartYear=parseInt(y);document.getElementById('lineYear').value=y;document.getElementById('barYear').value=y;calcMonthly();drawCharts();}
 function calcMonthly(){window.monthPmjay=Array(12).fill(0);window.monthCmht=Array(12).fill(0);(window.allPatientsForChart||[]).forEach(function(p){if(!p.date)return;var d=new Date(p.date);if(isNaN(d)||d.getFullYear()!==window.chartYear)return;if(p.scheme==='CMHT')window.monthCmht[d.getMonth()]++;else window.monthPmjay[d.getMonth()]++;});}
 function toggleNotifPaper(e){if(e)e.stopPropagation();var p=document.getElementById('notifPaper');var bell=document.getElementById('bellBtn');var r=bell.getBoundingClientRect();var w=260;var left=r.right-40;if(left<8)left=8;if(left+w>window.innerWidth-8)left=window.innerWidth-w-8;p.style.left=left+'px';p.style.top=(r.bottom+4)+'px';p.classList.toggle('show');if(p.classList.contains('show'))renderNotifPaper();}
-function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function fmtNotifDate(ts){var t=null;if(!ts)return'';if(typeof ts==='number')t=new Date(ts);else if(ts.seconds)t=new Date(ts.seconds*1000);else if(ts.toDate)t=ts.toDate();else t=new Date(ts);if(!t||isNaN(t))return'';var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];var h=t.getHours(),ap=h>=12?'PM':'AM';h=h%12||12;return m[t.getMonth()]+' '+t.getDate()+', '+t.getFullYear()+' at '+h+':'+String(t.getMinutes()).padStart(2,'0')+' '+ap;}
 function renderNotifPaper(){var list=document.getElementById('notifList');document.getElementById('notifPaperTitle').textContent=(window.notifUnread||0)+' unread notifications';var items=(window.notifList||[]).slice(0,5);if(!items.length){list.innerHTML='<div class="notifEmpty">No notifications</div>';return;}list.innerHTML=items.map(function(n){var name=escHtml(n.patientName||n.name||'');var text=n.message?escHtml(n.message):(name+' added as a patient');return '<button class="notifItem" onclick="location.href=\'notification.html\'"><span><b>'+text+'</b><small>'+fmtNotifDate(n.createdAt||n.timestamp)+'</small></span></button>';}).join('');}
 function doGlobalSearch(){let el=document.getElementById('globalSearch');let q=(el.value||'').toLowerCase().trim();let box=document.getElementById('searchResult');if(q.includes('admin')){el.value='';box.classList.remove('show');return;}if(!q){box.classList.remove('show');return;}let f=window.allForSearch.filter(p=>[p.name,p.shri,p.pmjay,p.contact,p.aadhaar,p.addr,p.scheme].join(' ').toLowerCase().includes(q)).slice(0,20);if(!f.length){box.innerHTML='<div class="sItem"><b>No patient</b></div>';box.classList.add('show');return;}box.innerHTML=f.map(p=>`<div class="sItem" onclick="location.href='searchpatient.html?shri=${encodeURIComponent(p.shri)}'"><div><b>${p.name}</b> <small>${p.shri}</small> <span class="${p.scheme==='CMHT'?'badgeCMHT':'badgePMJAY'}">${p.scheme}</span></div></div>`).join('');box.classList.add('show');}
@@ -358,7 +404,8 @@ function patientDate(p){let v=p.createdAt||p.created_at||p.dateAdded||p.admissio
 window.loadDailyList=async function(selected){
  selected=selected||window.selectedDateStr;
  document.getElementById('dailyCards').innerHTML='<div class="dailyEmpty">Loading list...</div>';
- let found=[];
+ document.getElementById('dischargeCards').innerHTML='<div class="dailyEmpty">Loading discharge list...</div>';
+ let found=[],dischargeFound=[];
  try{
   let allSnap=await getDocs(collection(db,'daily_dialysis_lists'));
   allSnap.forEach(d=>{
@@ -372,23 +419,61 @@ window.loadDailyList=async function(selected){
    if(!snap.exists()) continue;
    let patients=snap.data().patients||[];
    patients.forEach(p=>{
-    if(p.patientStatus==='DISCHARGE'||p.discharged||p.hidden) return;
-    found.push({
+    let item={
      name:p.name||p.patientName||'',
      shri:p.shri||p.shriId||'',
+     pmjayId:p.pmjayCmhtId||p.pmjayId||p.cmhtId||p.pmjay||p.cmht||'',
      contact:p.phone||p.mobile||p.contact||p.contactNo||'',
      time:p.time||'',
      block:p.block||'',
      remark:(p.remark&&p.remark!=='N/A')?p.remark:'',
      scheme:scheme,
      date:selected
-    });
+    };
+    if(p.patientStatus==='DISCHARGE'||p.discharged||p.hidden) dischargeFound.push(item);
+    else found.push(item);
    });
   }catch(e){}
  }
  found.sort((a,b)=>String(a.time).localeCompare(String(b.time))||a.name.localeCompare(b.name));
+ dischargeFound.sort((a,b)=>String(a.time).localeCompare(String(b.time))||a.name.localeCompare(b.name));
  window.dailyAll=found;
- renderCalendar();renderDailyCards();
+ window.dischargeAll=dischargeFound;
+ renderCalendar();renderDailyCards();renderDischargeCards();
+};
+window.dailyPhotoCache=window.dailyPhotoCache||{};
+window.loadDailyPhotos=async function(){
+ let els=document.querySelectorAll('.dailyPhoto[data-shri]');
+ for(let el of els){
+  let shri=el.getAttribute('data-shri');
+  if(!shri)continue;
+  if(window.dailyPhotoCache[shri]){
+   el.innerHTML='<img src="'+window.dailyPhotoCache[shri]+'">';
+   continue;
+  }
+  try{
+   let key=String(shri).replace(/[^a-zA-Z0-9]/g,'_');
+   let snap=await getDoc(doc(db,'patient_photos',key+'_photo'));
+   let photo='';
+   if(snap.exists()){
+    let d=snap.data();
+    photo=d.full||d.photo||d.url||d.thumb||'';
+   }
+   if(!photo){
+    let chunkSnap=await getDocs(collection(db,'patient_photos',key+'_photo','chunks'));
+    if(!chunkSnap.empty){
+     let arr=[];
+     chunkSnap.forEach(d=>arr.push(d.data()));
+     arr.sort((a,b)=>a.index-b.index);
+     photo=arr.map(a=>a.data||a.chunkData||'').join('');
+    }
+   }
+   if(photo){
+    window.dailyPhotoCache[shri]=photo;
+    el.innerHTML='<img src="'+photo+'">';
+   }
+  }catch(e){}
+ }
 };
 async function loadDashboard(){try{
 window.allForSearch=[];window.allPatientsForChart=[];
