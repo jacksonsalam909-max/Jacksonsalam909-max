@@ -82,6 +82,32 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .panel canvas{width:100%!important;height:165px!important;display:block;margin-top:8px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:10px;font-weight:700;color:#475569}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+/* Calendar + Daily List */
+.calListGrid{display:grid;grid-template-columns:340px 1fr;gap:16px;margin-bottom:16px;width:100%;align-items:start}
+.calHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calHead b{font-size:14px;font-weight:900;color:#0f172a}
+.calNav{width:34px;height:34px;border-radius:10px;border:1px solid #e2e8f0;background:#f8fafc;font-size:16px;font-weight:900;cursor:pointer;color:#0f172a}
+.calWeek,.calDays{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.calWeek span{font-size:10px;font-weight:800;color:#94a3b8;padding:5px 0}
+.calDay{height:38px;border:1px solid #eef2f7;background:#f8fafc;border-radius:10px;font-size:12px;font-weight:700;color:#334155;cursor:pointer;position:relative}
+.calDay:hover{border-color:#2563eb;background:#eff6ff}
+.calDay.empty{background:transparent;border:0;cursor:default}
+.calDay.today{border-color:#06b6d4;color:#0891b2}
+.calDay.selected{background:#2563eb!important;color:#fff!important;border-color:#2563eb}
+.calDay.hasList:after{content:'';position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#f97316}
+.calDay.selected.hasList:after{background:#fff}
+.dailyTools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dailyFilter{padding:7px 12px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;font-size:11px;font-weight:800;cursor:pointer;color:#475569}
+.dailyFilter.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.dailyOpen{padding:7px 12px;border-radius:999px;background:#0f172a;color:#fff;font-size:11px;font-weight:800;text-decoration:none}
+.dailyCards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;max-height:340px;overflow-y:auto;padding-right:2px}
+.dailyCard{border:1px solid #e2e8f0;border-left:4px solid #2563eb;border-radius:14px;padding:12px;background:#fff;min-height:92px}
+.dailyCard.cmht{border-left-color:#8b5cf6}
+.dailyCard b{font-size:12px;font-weight:900;color:#0f172a;display:block;line-height:1.35;text-transform:uppercase;word-break:break-word}
+.dailyCard small{font-size:11px;color:#64748b;font-weight:600;display:block;margin-top:4px;line-height:1.5}
+.dailyMeta{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.dailyMeta span{font-size:10px;font-weight:800;background:#f1f5f9;color:#334155;padding:3px 7px;border-radius:999px}
+.dailyEmpty{grid-column:1/-1;text-align:center;padding:34px 10px;color:#94a3b8;font-size:12px;font-weight:700;background:#f8fafc;border:1px dashed #e2e8f0;border-radius:14px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start;width:100%}
 .whiteBar.folded ~ .mainWrap .grid{grid-template-columns:repeat(5,1fr)}
 .card{background:#fff!important;border:1px solid #e2e8f0;border-top:4px solid #2563eb;border-radius:18px;padding:20px;height:175px!important;min-height:175px;max-height:175px;width:100%;text-decoration:none;color:#0f172a;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 10px rgba(15,23,42,.04);position:relative;overflow:hidden;transition:.25s}
@@ -104,7 +130,7 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .opt{padding:12px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;cursor:pointer;background:#f8fafc}
 #mobOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:89}
 #mobOverlay.show{display:block}
-@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.whiteBar.folded ~ .mainWrap .grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.whiteBar.folded ~ .mainWrap .grid{grid-template-columns:repeat(3,1fr)}.dailyCards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:900px){
 .whiteBar{transform:translateX(-100%);width:280px!important}
 .whiteBar.mOpen{transform:translateX(0)}
@@ -115,8 +141,9 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .card{height:155px!important;min-height:155px;max-height:155px;padding:16px}
 .content{padding:16px 14px}.top{padding:0 12px}.logo{font-size:15px}.topSearchArea{margin:0 6px}
 .banner h1{font-size:22px}.chartsGrid{grid-template-columns:1fr}.panel canvas{height:145px!important}
+.calListGrid{grid-template-columns:1fr}.dailyCards{grid-template-columns:repeat(2,1fr);max-height:none}
 }
-@media(max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:14px;height:145px!important;min-height:145px}.card h2{font-size:20px}.cardWatermark svg{width:55px;height:55px}.logo{font-size:13px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:14px;height:145px!important;min-height:145px}.card h2{font-size:20px}.cardWatermark svg{width:55px;height:55px}.logo{font-size:13px}.dailyCards{grid-template-columns:1fr 1fr;gap:8px}.calDay{height:34px}}
 </style>
 </head>
 <body>
@@ -171,6 +198,28 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 <div class="panel"><div class="panelHead"><div><h3>LINE CHART</h3><p>Monthly PMJAY vs CMHT</p></div><select class="yearSel" id="lineYear" onchange="syncYear(this.value)"></select></div><canvas id="lineChart"></canvas><div class="legend"><span><i style="background:#0f766e"></i>PMJAY <b id="legPmjay">0</b></span><span><i style="background:#7dd3fc"></i>CMHT <b id="legCmht">0</b></span></div></div>
 <div class="panel"><div class="panelHead"><div><h3>STACKED BAR CHART</h3><p>Monthly PMJAY vs CMHT</p></div><select class="yearSel" id="barYear" onchange="syncYear(this.value)"></select></div><canvas id="barChart"></canvas><div class="legend"><span><i style="background:#0f766e"></i>PMJAY</span><span><i style="background:#7dd3fc"></i>CMHT</span></div></div>
 </div>
+
+<div class="calListGrid">
+<div class="panel">
+<div class="calHead"><button class="calNav" onclick="moveCalendar(-1)">‹</button><b id="calTitle">Calendar</b><button class="calNav" onclick="moveCalendar(1)">›</button></div>
+<div class="calWeek"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+<div class="calDays" id="calDays"></div>
+<p style="margin-top:10px">Orange dot = us date par daily list hai</p>
+</div>
+<div class="panel">
+<div class="panelHead">
+<div><h3>DAILY DIALYSIS LIST</h3><p id="dailySub">list.html • Today</p></div>
+<div class="dailyTools">
+<button class="dailyFilter active" data-scheme="ALL" onclick="setDailyFilter('ALL',this)">All</button>
+<button class="dailyFilter" data-scheme="PMJAY" onclick="setDailyFilter('PMJAY',this)">PMJAY</button>
+<button class="dailyFilter" data-scheme="CMHT" onclick="setDailyFilter('CMHT',this)">CMHT</button>
+<a class="dailyOpen" id="dailyOpenLink" href="list.html">Open list.html</a>
+</div>
+</div>
+<div class="dailyCards" id="dailyCards"><div class="dailyEmpty">Loading daily list...</div></div>
+</div>
+</div>
+
 <div class="grid">
 <a href="total.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><b>PMJAY Total Patient</b><h2 id="v1">0</h2><small>All time PMJAY</small></div></a>
 <a href="cmht.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><b>CMHT Total Patient</b><h2 id="vCMHT">0</h2><small>CMHT Scheme</small></div></a>
@@ -187,6 +236,7 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 <a href="discharge_upload.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div><b>UPLOAD DISCHARGE FILE</b><h2>Open</h2><small>Summary • Photo • Feedback</small></div></a>
 <a href="list.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><b>DAILY DIALYSIS LIST</b><h2>Open</h2><small>Daily Dialysis List - PMJAY & CMHT</small></div></a>
 <a href="kftmaker.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><b>KFT EDITOR</b><h2>Open</h2><small>Create & edit KFT report</small></div></a>
+<a href="lapreport.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M10 2v8l-2 8h8l-2-8V2"/><path d="M8 2h8"/></svg></div><b>LAP REPORT</b><h2>Open</h2><small>Create & edit LAP report</small></div></a>
 <a href="notification.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><b>NOTIFICATION</b><h2><span id="dashPending">0</span> Pending</h2><small>Approve PMJAY / CMHT requests</small></div></a>
 <a href="setting.html" class="card"><div class="cardWatermark"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><div><div class="icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><b>SETTING</b><h2>Open</h2><small>Maintenance Mode</small></div></a>
 </div>
@@ -198,6 +248,47 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
 <div id="logoutAllModal" style="position:fixed;inset:0;z-index:10002;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,0.6)"><div style="background:#fff;width:90%;max-width:340px;border-radius:14px;padding:20px;text-align:center"><div style="font-size:14px;font-weight:800;margin-bottom:6px">Logout from all devices?</div><div style="font-size:11px;color:#64748b;margin-bottom:12px">Enter admin password</div><input type="password" id="adminPassInput" placeholder="Password" autocomplete="new-password" style="width:100%;height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;margin-bottom:8px;outline:none"><div id="passError" style="color:#ef4444;font-size:11px;font-weight:700;margin-bottom:8px;display:none">Wrong password!</div><div style="display:flex;gap:8px"><button id="cancelLogoutAll" style="flex:1;height:38px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;cursor:pointer">Cancel</button><button id="confirmLogoutAll" style="flex:1;height:38px;border-radius:8px;border:0;background:#ef4444;color:#fff;font-weight:700;cursor:pointer">Logout All</button></div></div></div>
 <script>
 window.allForSearch=[];window.notifList=[];window.notifUnread=0;window.monthPmjay=Array(12).fill(0);window.monthCmht=Array(12).fill(0);window.totalPmjay=0;window.totalCmht=0;window.chartYear=new Date().getFullYear();window.allPatientsForChart=[];
+window.dailyAll=[];window.dailyFilter='ALL';window.dailyDates=new Set();
+window.calDate=new Date();window.selectedDateStr=new Date().toISOString().slice(0,10);
+function pad(n){return String(n).padStart(2,'0')}
+function dateStrOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function renderCalendar(){
+ let y=window.calDate.getFullYear(),m=window.calDate.getMonth();
+ let months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ document.getElementById('calTitle').textContent=months[m]+' '+y;
+ let first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=dateStrOf(new Date()),html='';
+ for(let i=0;i<first;i++)html+='<button class="calDay empty"></button>';
+ for(let d=1;d<=days;d++){
+  let ds=y+'-'+pad(m+1)+'-'+pad(d);
+  let cls='calDay'+(ds===today?' today':'')+(ds===window.selectedDateStr?' selected':'')+(window.dailyDates.has(ds)?' hasList':'');
+  html+='<button class="'+cls+'" onclick="selectCalendarDate(\''+ds+'\')">'+d+'</button>';
+ }
+ document.getElementById('calDays').innerHTML=html;
+}
+function moveCalendar(step){window.calDate.setMonth(window.calDate.getMonth()+step);renderCalendar();}
+function selectCalendarDate(ds){
+ window.selectedDateStr=ds;
+ let parts=ds.split('-');window.calDate=new Date(+parts[0],+parts[1]-1,1);
+ let dd=document.getElementById('dashDate');if(dd)dd.value=ds;
+ renderCalendar();
+ if(window.loadDailyList)window.loadDailyList(ds);
+}
+function setDailyFilter(scheme,btn){
+ window.dailyFilter=scheme;
+ document.querySelectorAll('.dailyFilter').forEach(b=>b.classList.toggle('active',b===btn));
+ renderDailyCards();
+}
+function renderDailyCards(){
+ let box=document.getElementById('dailyCards');if(!box)return;
+ let list=(window.dailyAll||[]).filter(p=>window.dailyFilter==='ALL'||p.scheme===window.dailyFilter);
+ document.getElementById('dailySub').textContent='list.html • '+window.selectedDateStr+' • '+list.length+' patient';
+ let link=document.getElementById('dailyOpenLink');
+ if(link)link.href='list.html?date='+window.selectedDateStr+(window.dailyFilter!=='ALL'?'&scheme='+window.dailyFilter+'&force=1':'');
+ if(!list.length){box.innerHTML='<div class="dailyEmpty">Is date par koi daily list nahi hai<br><br><a href="list.html?date='+window.selectedDateStr+'" style="color:#2563eb;font-weight:900">Open list.html</a></div>';return;}
+ box.innerHTML=list.map(function(p,i){
+  return '<div class="dailyCard '+(p.scheme==='CMHT'?'cmht':'')+'"><b>'+(i+1)+'. '+escHtml(p.name||'-')+'</b><small>'+escHtml(p.shri||'')+(p.contact?' • '+escHtml(p.contact):'')+'</small><div class="dailyMeta"><span>'+escHtml(p.scheme||'PMJAY')+'</span>'+(p.time?'<span>'+escHtml(p.time)+'</span>':'')+(p.block?'<span>'+escHtml(p.block)+'</span>':'')+(p.remark?'<span>'+escHtml(p.remark)+'</span>':'')+'</div></div>';
+ }).join('');
+}
 function syncYear(y){window.chartYear=parseInt(y);document.getElementById('lineYear').value=y;document.getElementById('barYear').value=y;calcMonthly();drawCharts();}
 function calcMonthly(){window.monthPmjay=Array(12).fill(0);window.monthCmht=Array(12).fill(0);(window.allPatientsForChart||[]).forEach(function(p){if(!p.date)return;var d=new Date(p.date);if(isNaN(d)||d.getFullYear()!==window.chartYear)return;if(p.scheme==='CMHT')window.monthCmht[d.getMonth()]++;else window.monthPmjay[d.getMonth()]++;});}
 function toggleNotifPaper(e){if(e)e.stopPropagation();var p=document.getElementById('notifPaper');var bell=document.getElementById('bellBtn');if(bell){var r=bell.getBoundingClientRect();var w=p.offsetWidth||260;var left=r.right-40;if(left<8)left=8;if(left+w>window.innerWidth-8)left=window.innerWidth-w-8;p.style.left=left+'px';p.style.top=(r.bottom+4)+'px';}p.classList.toggle('show');if(p.classList.contains('show'))renderNotifPaper();}
@@ -226,7 +317,7 @@ months.forEach((m,i)=>{let cx=left+slot*i+slot/2;let ph=(P[i]/maxBar)*ch,hh=(C[i
 document.addEventListener('DOMContentLoaded',function(){
 let y=new Date().getFullYear();let opts='';for(let i=0;i<5;i++)opts+='<option value="'+(y-i)+'">'+(y-i)+'</option>';
 document.getElementById('lineYear').innerHTML=opts;document.getElementById('barYear').innerHTML=opts;
-drawCharts();window.addEventListener('resize',drawCharts);
+renderCalendar();drawCharts();window.addEventListener('resize',drawCharts);
 document.getElementById('bellBtn').addEventListener('click',toggleNotifPaper);
 document.addEventListener('click',function(e){if(!e.target.closest('#bellWrap')&&!e.target.closest('#notifPaper'))closeNotifPaper();if(!e.target.closest('.searchWrap'))document.getElementById('searchResult').classList.remove('show');});
 let gs=document.getElementById('globalSearch');gs.value='';gs.addEventListener('input',doGlobalSearch);
@@ -243,8 +334,86 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getFirestore, collection, getDocs, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const config={apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"discharge-b9528.firebaseapp.com",projectId:"discharge-b9528",storageBucket:"discharge-b9528.firebasestorage.app",messagingSenderId:"1076050472607",appId:"1:1076050472607:web:736e0688a41462460efcaa"};
 const app=initializeApp(config);const db=getFirestore(app);
-let dd=document.getElementById('dashDate');dd.value=new Date().toISOString().slice(0,10);dd.addEventListener('change',loadDashboard);
+let dd=document.getElementById('dashDate');dd.value=window.selectedDateStr;
+dd.addEventListener('change',()=>{selectCalendarDate(dd.value);loadDashboard();});
 function patientDate(p){let v=p.createdAt||p.created_at||p.dateAdded||p.admissionDate||p.date||p.timestamp||null;if(!v)return null;if(v.seconds)return new Date(v.seconds*1000);if(v.toDate)return v.toDate();let d=new Date(v);return isNaN(d)?null:d;}
+function normDate(v,docId){
+ if(docId&&/^\d{4}-\d{2}-\d{2}/.test(docId))return docId.slice(0,10);
+ if(!v)return '';
+ if(v.seconds)return dateStrOf(new Date(v.seconds*1000));
+ if(v.toDate)return dateStrOf(v.toDate());
+ let s=String(v).trim();
+ if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+ let m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+ if(m)return m[3]+'-'+pad(m[2])+'-'+pad(m[1]);
+ let d=new Date(s);return isNaN(d)?'':dateStrOf(d);
+}
+function dailyFromObject(p,docId,fallbackScheme){
+ let scheme=String(p.scheme||p.type||fallbackScheme||'PMJAY').toUpperCase().includes('CMHT')?'CMHT':'PMJAY';
+ return {
+  name:p.patientName||p.name||p.patient||'',
+  shri:p.shriId||p.shri||p.uhid||p.pmjayId||p.cmhtId||'',
+  contact:p.contactNo||p.contact||p.mobile||'',
+  time:p.time||p.dialysisTime||p.slot||'',
+  block:p.block||p.dialysisBlock||'',
+  remark:p.remark||p.remarks||'',
+  scheme:scheme,
+  date:normDate(p.date||p.dialysisDate||p.listDate||p.createdAt||p.timestamp,docId)
+ };
+}
+window.loadDailyList=async function(selected){
+ selected=selected||window.selectedDateStr;
+ document.getElementById('dailyCards').innerHTML='<div class="dailyEmpty">Loading daily list...</div>';
+ let found=[],seen=new Set();
+ const cols=[
+  ['daily_list',''],['daily_dialysis',''],['dialysis_list',''],['daily',''],['list',''],
+  ['daily_patients',''],['pmjay_daily','PMJAY'],['cmht_daily','CMHT'],
+  ['dailyDialysis',''],['dialysisDaily',''],['today_list','']
+ ];
+ for(let [colName,fb] of cols){
+  try{
+   let snap=await getDocs(collection(db,colName));
+   snap.forEach(d=>{
+    let data=d.data()||{};
+    let rows=[];
+    if(Array.isArray(data.patients))rows=data.patients;
+    else if(Array.isArray(data.list))rows=data.list;
+    else if(Array.isArray(data.items))rows=data.items;
+    else rows=[data];
+    rows.forEach(r=>{
+     let item=dailyFromObject({...data,...r},d.id,fb);
+     if(!item.date)item.date=normDate(data.date||data.dialysisDate,d.id);
+     if(item.date)window.dailyDates.add(item.date);
+     if(item.name&&item.date===selected){
+      let key=item.name+'|'+item.shri+'|'+item.time+'|'+item.scheme;
+      if(!seen.has(key)){seen.add(key);found.push(item);}
+     }
+    });
+   });
+  }catch(e){}
+ }
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   let k=localStorage.key(i),v=localStorage.getItem(k);
+   if(!v||v.length>500000)continue;
+   let parsed;try{parsed=JSON.parse(v)}catch(e){continue}
+   let rows=Array.isArray(parsed)?parsed:(parsed&&Array.isArray(parsed.patients)?parsed.patients:[]);
+   rows.forEach(r=>{
+    if(!r||typeof r!=='object')return;
+    let item=dailyFromObject(r,k.includes(selected)?selected:'','');
+    if(item.date)window.dailyDates.add(item.date);
+    if(item.name&&item.date===selected){
+     let key=item.name+'|'+item.shri+'|'+item.time+'|'+item.scheme;
+     if(!seen.has(key)){seen.add(key);found.push(item);}
+    }
+   });
+  }
+ }catch(e){}
+ found.sort((a,b)=>String(a.time).localeCompare(String(b.time))||a.name.localeCompare(b.name));
+ window.dailyAll=found;
+ renderCalendar();
+ renderDailyCards();
+};
 async function loadDashboard(){try{
 window.allForSearch=[];window.allPatientsForChart=[];
 let snap=await getDocs(collection(db,"patients"));document.getElementById('v1').textContent=snap.size;window.totalPmjay=snap.size;
@@ -254,6 +423,7 @@ csnap.forEach(d=>{let p=d.data();window.allForSearch.push({name:p.patientName||p
 window.allForSearch.sort((a,b)=>a.name.localeCompare(b.name));calcMonthly();drawCharts();
 }catch(e){}}
 loadDashboard();
+window.loadDailyList(window.selectedDateStr);
 window.exportExcel=async(type)=>{let sel=dd.value;let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{Date:sel}]),"Export");XLSX.writeFile(wb,`${type}_${sel}.xlsx`);document.getElementById('expModal').style.display='none';};
 const adminDb=getFirestore(initializeApp(config,"admin_idx_"+Math.random()));
 document.getElementById('confirmLogoutAll').addEventListener('click',async()=>{if(document.getElementById('adminPassInput').value.trim()!=="jack8189"){document.getElementById('passError').style.display='block';return;}await setDoc(doc(adminDb,"system","global_logout"),{logoutTime:Date.now(),timestamp:serverTimestamp()},{merge:true});localStorage.removeItem('shija_logged');localStorage.removeItem('shija_login_time');location.href='login.html';});
