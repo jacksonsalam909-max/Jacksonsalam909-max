@@ -101,17 +101,15 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .dailySearch{width:150px;height:32px;border:0;background:#f1f5f9;border-radius:999px;padding:0 12px;font-size:12px;font-weight:600;outline:0;color:#0f172a}
 .dailySearch:focus{background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .dailyList{margin-top:12px;max-height:270px;overflow-y:auto}
-.dailyRow{display:flex;align-items:center;gap:10px;padding:9px 8px;border-bottom:1px solid #f1f5f9}
+.dailyRow,.dailyHead{display:grid;grid-template-columns:28px 38px 1.4fr 1fr 1fr auto auto;align-items:center;gap:10px;padding:9px 8px;border-bottom:1px solid #f1f5f9}
 .dailyRow:hover{background:#f8fafc}
+.dailyHead{font-size:10px;font-weight:900;color:#94a3b8;text-transform:uppercase;letter-spacing:.4px;padding:8px}
+.dailyCol{font-size:11.5px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dailyName{font-size:12.5px;font-weight:900;color:#0f172a;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .dailySl{width:28px;height:28px;min-width:28px;border-radius:8px;background:#eff6ff;color:#2563eb;display:grid;place-items:center;font-size:11px;font-weight:900}
 .dailyPhoto{width:38px;height:38px;min-width:38px;border-radius:50%;background:#eff6ff;color:#2563eb;display:grid;place-items:center;font-weight:900;font-size:14px;overflow:hidden}
 .dailyPhoto img{width:100%;height:100%;object-fit:cover;display:block}
-.dailyMain{flex:1;min-width:0}
-.dailyMain b{font-size:12.5px;font-weight:900;color:#0f172a;display:block;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dailyMain small{font-size:11px;color:#64748b;font-weight:600;display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dailyTag{font-size:10px;font-weight:900;padding:4px 8px;border-radius:999px;background:#f1f5f9;color:#334155;white-space:nowrap}
-.dailyTag.pmjay{background:#dbeafe;color:#1d4ed8}
-.dailyTag.cmht{background:#ede9fe;color:#6d28d9}
 .dailyEmpty{text-align:center;padding:28px 10px;color:#94a3b8;font-size:12px;font-weight:700;background:#f8fafc;border-radius:14px}
 .card{grid-column:span 2;border:0;border-radius:16px;padding:18px;height:185px!important;min-height:185px;max-height:185px;width:100%;text-decoration:none;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 16px rgba(0,0,0,.10);position:relative;overflow:hidden;transition:.3s}
 .card:hover{transform:translateY(-5px) scale(1.01);box-shadow:0 16px 32px rgba(0,0,0,.18)}
@@ -160,7 +158,14 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .dailyList{max-height:none}
 .dailySearch{width:130px}
 }
-@media(max-width:480px){.card{padding:14px;height:150px!important;min-height:150px;max-height:150px}.card h2{font-size:20px}.logo{font-size:13px}.calDay{height:30px}.cardWatermark svg{width:55px;height:55px}.dailyTag.timeTag{display:none}}
+@media(max-width:480px){
+.card{padding:14px;height:150px!important;min-height:150px;max-height:150px}.card h2{font-size:20px}.logo{font-size:13px}.calDay{height:30px}.cardWatermark svg{width:55px;height:55px}.dailyTag.timeTag{display:none}
+.dailyRow,.dailyHead{grid-template-columns:24px 32px 1.2fr 1fr 1fr auto;gap:6px;padding:8px 4px}
+.dailyHead .timeHead{display:none}
+.dailyCol{font-size:10px}
+.dailyName{font-size:11px}
+.dailyPhoto{width:32px;height:32px;min-width:32px}
+}
 </style>
 </head>
 <body>
@@ -339,16 +344,17 @@ function renderDailyCards(){
  document.getElementById('dailyTitle').textContent=isToday?'TODAY DAILY DIALYSIS LIST':'DAILY DIALYSIS LIST';
  document.getElementById('dailySub').textContent=(isToday?'Present date • ':'')+window.selectedDateStr+' • '+list.length+' patient';
  if(!list.length){box.innerHTML='<div class="dailyEmpty">Is date par koi daily list nahi hai</div>';return;}
- box.innerHTML=list.map(function(p,i){
+ box.innerHTML='<div class="dailyHead"><span>Sl</span><span></span><span>Patient Name</span><span>SHRI ID</span><span>PMJAY / CMHT ID</span><span class="timeHead">Time</span><span>Block</span></div>'
+ +list.map(function(p,i){
   let initial=escHtml((p.name||'P').trim().charAt(0).toUpperCase());
-  let idLabel=p.scheme==='CMHT'?'CMHT ID':'PMJAY ID';
   return '<div class="dailyRow">'
    +'<div class="dailySl">'+(i+1)+'</div>'
    +'<div class="dailyPhoto" data-shri="'+escHtml(p.shri||'')+'">'+initial+'</div>'
-   +'<div class="dailyMain"><b>'+escHtml(p.name||'-')+'</b>'
-   +'<small>SHRI ID: '+escHtml(p.shri||'-')+' • '+idLabel+': '+escHtml(p.pmjayId||'-')+'</small></div>'
-   +(p.time?'<span class="dailyTag timeTag">'+escHtml(p.time)+'</span>':'')
-   +(p.block?'<span class="dailyTag">'+escHtml(p.block)+'</span>':'')
+   +'<div class="dailyName">'+escHtml(p.name||'-')+'</div>'
+   +'<div class="dailyCol">'+escHtml(p.shri||'-')+'</div>'
+   +'<div class="dailyCol">'+escHtml(p.pmjayId||'-')+'</div>'
+   +'<span class="dailyTag timeTag">'+escHtml(p.time||'-')+'</span>'
+   +'<span class="dailyTag">'+escHtml(p.block||'-')+'</span>'
    +'</div>';
  }).join('');
  if(window.loadDailyPhotos)window.loadDailyPhotos();
@@ -366,16 +372,17 @@ function renderDischargeCards(){
  document.getElementById('dischargeSub').textContent=(isToday?'Present date • ':'')+window.selectedDateStr+' • '+list.length+' patient';
  document.getElementById('v6').textContent=list.length;
  if(!list.length){box.innerHTML='<div class="dailyEmpty">Is date par koi discharge patient nahi hai</div>';return;}
- box.innerHTML=list.map(function(p,i){
+ box.innerHTML='<div class="dailyHead"><span>Sl</span><span></span><span>Patient Name</span><span>SHRI ID</span><span>PMJAY / CMHT ID</span><span class="timeHead">Time</span><span>Block</span></div>'
+ +list.map(function(p,i){
   let initial=escHtml((p.name||'P').trim().charAt(0).toUpperCase());
-  let idLabel=p.scheme==='CMHT'?'CMHT ID':'PMJAY ID';
   return '<div class="dailyRow">'
    +'<div class="dailySl" style="background:#ffedd5;color:#ea580c">'+(i+1)+'</div>'
    +'<div class="dailyPhoto" data-shri="'+escHtml(p.shri||'')+'" style="background:#ffedd5;color:#ea580c">'+initial+'</div>'
-   +'<div class="dailyMain"><b>'+escHtml(p.name||'-')+'</b>'
-   +'<small>SHRI ID: '+escHtml(p.shri||'-')+' • '+idLabel+': '+escHtml(p.pmjayId||'-')+'</small></div>'
-   +(p.time?'<span class="dailyTag timeTag">'+escHtml(p.time)+'</span>':'')
-   +(p.block?'<span class="dailyTag">'+escHtml(p.block)+'</span>':'')
+   +'<div class="dailyName">'+escHtml(p.name||'-')+'</div>'
+   +'<div class="dailyCol">'+escHtml(p.shri||'-')+'</div>'
+   +'<div class="dailyCol">'+escHtml(p.pmjayId||'-')+'</div>'
+   +'<span class="dailyTag timeTag">'+escHtml(p.time||'-')+'</span>'
+   +'<span class="dailyTag">'+escHtml(p.block||'-')+'</span>'
    +'</div>';
  }).join('');
  if(window.loadDailyPhotos)window.loadDailyPhotos();
