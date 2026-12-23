@@ -310,6 +310,23 @@ function selectCalendarDate(ds){
 }
 function setDailyFilter(scheme,btn){window.dailyFilter=scheme;document.querySelectorAll('.dailyFilter:not(.dischargeFilter)').forEach(b=>b.classList.toggle('active',b===btn));renderDailyCards();}
 function setDischargeFilter(scheme,btn){window.dischargeFilter=scheme;document.querySelectorAll('.dischargeFilter').forEach(b=>b.classList.toggle('active',b===btn));renderDischargeCards();}
+window.enrichPatientIds=function(){
+ let map={};
+ (window.allForSearch||[]).forEach(p=>{
+  if(!p.shri)return;
+  let key=String(p.shri).trim().toLowerCase();
+  map[p.scheme+'_'+key]=p.pmjay||'';
+  if(!map[key])map[key]=p.pmjay||'';
+ });
+ [window.dailyAll||[],window.dischargeAll||[]].forEach(list=>{
+  list.forEach(p=>{
+   if(!p.shri)return;
+   let key=String(p.shri).trim().toLowerCase();
+   let found=map[p.scheme+'_'+key]||map[key]||'';
+   if(found)p.pmjayId=found;
+  });
+ });
+};
 function renderDailyCards(){
  let box=document.getElementById('dailyCards');
  let q=(document.getElementById('dailySearch')?.value||'').toLowerCase().trim();
@@ -350,8 +367,18 @@ function renderDischargeCards(){
  document.getElementById('v6').textContent=list.length;
  if(!list.length){box.innerHTML='<div class="dailyEmpty">Is date par koi discharge patient nahi hai</div>';return;}
  box.innerHTML=list.map(function(p,i){
-  return '<div class="dailyRow"><div class="dailySl" style="background:#ffedd5;color:#ea580c">'+(i+1)+'</div><div class="dailyMain"><b>'+escHtml(p.name||'-')+'</b><small>'+escHtml(p.shri||'')+(p.contact?' • '+escHtml(p.contact):'')+(p.remark?' • '+escHtml(p.remark):'')+'</small></div><span class="dailyTag '+(p.scheme==='CMHT'?'cmht':'pmjay')+'">'+escHtml(p.scheme)+'</span>'+(p.time?'<span class="dailyTag timeTag">'+escHtml(p.time)+'</span>':'')+(p.block?'<span class="dailyTag">'+escHtml(p.block)+'</span>':'')+'</div>';
+  let initial=escHtml((p.name||'P').trim().charAt(0).toUpperCase());
+  let idLabel=p.scheme==='CMHT'?'CMHT ID':'PMJAY ID';
+  return '<div class="dailyRow">'
+   +'<div class="dailySl" style="background:#ffedd5;color:#ea580c">'+(i+1)+'</div>'
+   +'<div class="dailyPhoto" data-shri="'+escHtml(p.shri||'')+'" style="background:#ffedd5;color:#ea580c">'+initial+'</div>'
+   +'<div class="dailyMain"><b>'+escHtml(p.name||'-')+'</b>'
+   +'<small>SHRI ID: '+escHtml(p.shri||'-')+' • '+idLabel+': '+escHtml(p.pmjayId||'-')+'</small></div>'
+   +(p.time?'<span class="dailyTag timeTag">'+escHtml(p.time)+'</span>':'')
+   +(p.block?'<span class="dailyTag">'+escHtml(p.block)+'</span>':'')
+   +'</div>';
  }).join('');
+ if(window.loadDailyPhotos)window.loadDailyPhotos();
 }
 function syncYear(y){window.chartYear=parseInt(y);document.getElementById('lineYear').value=y;document.getElementById('barYear').value=y;calcMonthly();drawCharts();}
 function calcMonthly(){window.monthPmjay=Array(12).fill(0);window.monthCmht=Array(12).fill(0);(window.allPatientsForChart||[]).forEach(function(p){if(!p.date)return;var d=new Date(p.date);if(isNaN(d)||d.getFullYear()!==window.chartYear)return;if(p.scheme==='CMHT')window.monthCmht[d.getMonth()]++;else window.monthPmjay[d.getMonth()]++;});}
@@ -421,8 +448,8 @@ window.loadDailyList=async function(selected){
    patients.forEach(p=>{
     let item={
      name:p.name||p.patientName||'',
-     shri:p.shri||p.shriId||'',
-     pmjayId:p.pmjayCmhtId||p.pmjayId||p.cmhtId||p.pmjay||p.cmht||'',
+     shri:p.shri||p.shriId||p.SHRI||'',
+     pmjayId:p.pmjayCmhtId||p.pmjayCmhtID||p.pmjayId||p.pmjayID||p.cmhtId||p.cmhtID||p.CMHTId||p.CMHTID||p.cmht_id||p.pmjay_id||p.pmjay||p.cmht||p.PMJAY||p.CMHT||p.uhid||p.UHID||'',
      contact:p.phone||p.mobile||p.contact||p.contactNo||'',
      time:p.time||'',
      block:p.block||'',
@@ -439,6 +466,7 @@ window.loadDailyList=async function(selected){
  dischargeFound.sort((a,b)=>String(a.time).localeCompare(String(b.time))||a.name.localeCompare(b.name));
  window.dailyAll=found;
  window.dischargeAll=dischargeFound;
+ window.enrichPatientIds();
  renderCalendar();renderDailyCards();renderDischargeCards();
 };
 window.dailyPhotoCache=window.dailyPhotoCache||{};
@@ -478,10 +506,11 @@ window.loadDailyPhotos=async function(){
 async function loadDashboard(){try{
 window.allForSearch=[];window.allPatientsForChart=[];
 let snap=await getDocs(collection(db,"patients"));document.getElementById('v1').textContent=snap.size;window.totalPmjay=snap.size;
-snap.forEach(d=>{let p=d.data();window.allForSearch.push({name:p.patientName||p.name||'',shri:p.shriId||p.shri||d.id,pmjay:p.pmjayId||p.pmjay||'',contact:p.contactNo||'',aadhaar:p.aadhaar||'',addr:p.address||'',scheme:'PMJAY'});window.allPatientsForChart.push({scheme:'PMJAY',date:patientDate(p)});});
+snap.forEach(d=>{let p=d.data();window.allForSearch.push({name:p.patientName||p.name||'',shri:p.shriId||p.shri||p.SHRI||d.id,pmjay:p.pmjayId||p.pmjayID||p.PMJAYId||p.PMJAYID||p.pmjay_id||p.pmjayCmhtId||p.pmjayCmhtID||p.pmjay||p.PMJAY||'',contact:p.contactNo||'',aadhaar:p.aadhaar||'',addr:p.address||'',scheme:'PMJAY'});window.allPatientsForChart.push({scheme:'PMJAY',date:patientDate(p)});});
 let csnap=await getDocs(collection(db,"cmht_patients"));document.getElementById('vCMHT').textContent=csnap.size;window.totalCmht=csnap.size;
-csnap.forEach(d=>{let p=d.data();window.allForSearch.push({name:p.patientName||p.name||'',shri:p.shriId||p.shri||d.id,pmjay:p.cmhtId||p.cmht||'',contact:p.contactNo||'',aadhaar:p.aadhaar||'',addr:p.address||'',scheme:'CMHT'});window.allPatientsForChart.push({scheme:'CMHT',date:patientDate(p)});});
+csnap.forEach(d=>{let p=d.data();window.allForSearch.push({name:p.patientName||p.name||'',shri:p.shriId||p.shri||p.SHRI||d.id,pmjay:p.cmhtId||p.cmhtID||p.CMHTId||p.CMHTID||p.cmht_id||p.pmjayCmhtId||p.pmjayCmhtID||p.cmht||p.CMHT||'',contact:p.contactNo||'',aadhaar:p.aadhaar||'',addr:p.address||'',scheme:'CMHT'});window.allPatientsForChart.push({scheme:'CMHT',date:patientDate(p)});});
 window.allForSearch.sort((a,b)=>a.name.localeCompare(b.name));calcMonthly();drawCharts();
+window.enrichPatientIds();renderDailyCards();renderDischargeCards();
 }catch(e){}}
 loadDashboard();
 window.loadDailyList(window.selectedDateStr);
