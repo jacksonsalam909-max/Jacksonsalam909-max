@@ -92,11 +92,7 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .reportPanel{grid-column:span 4;background:linear-gradient(135deg,#ecfdf5,#eff6ff);height:230px;overflow:hidden}
 .reportPanel h4{font-size:11px;font-weight:900;color:#0f172a}
 .reportSearch{width:100%;height:34px;border:0;border-radius:999px;background:#fff;padding:0 12px;font-size:12px;outline:0;box-shadow:0 4px 12px rgba(15,23,42,.12);margin-top:8px}
-.reportSummary{display:flex;gap:8px;margin-top:8px}
-.reportSummary div{flex:1;background:rgba(255,255,255,.85);border-radius:10px;padding:6px 8px;text-align:center}
-.reportSummary span{font-size:9px;font-weight:800;color:#64748b;display:block}
-.reportSummary b{font-size:15px;font-weight:900;color:#0f172a}
-.reportList{margin-top:8px;max-height:96px;overflow-y:auto}
+.reportList{margin-top:8px;max-height:132px;overflow-y:auto}
 .reportItem{background:rgba(255,255,255,.9);border-radius:10px;padding:7px 8px;margin-bottom:6px}
 .reportItem b{font-size:11px;font-weight:900;color:#0f172a;text-transform:uppercase;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reportItem small{font-size:10px;font-weight:700;color:#64748b;display:block;margin:2px 0 6px}
@@ -255,29 +251,29 @@ card('list.html','cal','DAILY DIALYSIS LIST','Open','Daily Dialysis List - PMJAY
 card('kftmaker.html','edit','KFT EDITOR','Open','Create & edit KFT report')+
 card('lapreport.html','flask','LAP REPORT','Open','Create & edit LAP report')+
 hol('FESTIVAL HOLIDAY LIST',FEST,'restrictedPanel','Festival Holiday')+
-'<div class="panel reportPanel"><input class="reportSearch" id="reportSearch" type="search" placeholder="Search patient..." autocomplete="off" oninput="renderReport()"><h4 style="margin-top:10px">PHOTO TAKEN / OPD DONE REPORT</h4><p id="reportSub">Present date</p><div class="reportSummary"><div><span>Photo Taken</span><b id="reportPhoto">0/0</b></div><div><span>OPD Done</span><b id="reportOpd">0/0</b></div></div><div class="reportList" id="reportList"></div></div>'+
+'<div class="panel reportPanel"><input class="reportSearch" id="reportSearch" type="search" placeholder="Search patient..." autocomplete="off" oninput="renderReport()"><h4 style="margin-top:10px">PHOTO TAKEN / OPD DONE REPORT</h4><p id="reportSub">Present date</p><div class="reportList" id="reportList"><div class="dailyEmpty">Loading patient...</div></div></div>'+
 card('notification.html','bell','NOTIFICATION','<span id="dashPending">0</span> Pending','Approve PMJAY / CMHT requests')+
 card('setting.html','tool','SETTING','Open','Maintenance Mode')+
 '<div class="panel piePanel"><div class="panelHead"><div><h3>THIS MONTH PATIENT ADD</h3><p id="pieMonth">Pie Chart</p></div></div><div class="pieWrap"><canvas id="pieChart"></canvas><div class="pieLegend"><div class="pieItem"><span><i style="background:#db2777"></i>PMJAY</span><b id="piePmjay">0</b></div><div class="pieItem"><span><i style="background:#2563eb"></i>CMHT</span><b id="pieCmht">0</b></div><div class="pieTotal">Total Add: <span id="pieTotal">0</span></div></div></div></div>'+
 hol('GENERAL HOLIDAY LIST',GEN,'','General Holiday');
 document.getElementById('expOpts').innerHTML=[['total','PMJAY Total Patient Record'],['cmht_total','CMHT Total Patient Record'],['kft','PMJAY KFT REPORT Record'],['cmhtkft','CMHT KFT REPORT Record'],['daily','PMJAY DAILY DIALYSIS LIST Record'],['cmhtdaily','CMHT Daily Dialysis Record']].map(function(x){return '<div class="opt" onclick="exportExcel(\''+x[0]+'\')"><b>'+x[1]+'</b></div>'}).join('');
-window.allForSearch=[];window.notifList=[];window.notifUnread=0;window.monthPmjay=Array(12).fill(0);window.monthCmht=Array(12).fill(0);window.totalPmjay=0;window.totalCmht=0;window.chartYear=new Date().getFullYear();window.allPatientsForChart=[];window.dailyAll=[];window.dailyFilter='ALL';window.dailyDates=new Set();window.dischargeAll=[];window.dischargeFilter='ALL';window.allDailyListsData=[];window.dialysisPmjay=Array(12).fill(0);window.dialysisCmht=Array(12).fill(0);window.photoOpdStatus={};window.pendingReport=null;
+window.allForSearch=[];window.notifList=[];window.notifUnread=0;window.monthPmjay=Array(12).fill(0);window.monthCmht=Array(12).fill(0);window.totalPmjay=0;window.totalCmht=0;window.chartYear=new Date().getFullYear();window.allPatientsForChart=[];window.dailyAll=[];window.reportPatients=[];window.dailyFilter='ALL';window.dailyDates=new Set();window.dischargeAll=[];window.dischargeFilter='ALL';window.allDailyListsData=[];window.dialysisPmjay=Array(12).fill(0);window.dialysisCmht=Array(12).fill(0);window.photoOpdStatus={};window.pendingReport=null;
 function pad(n){return String(n).padStart(2,'0')}function dateStrOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 window.calDate=new Date();window.selectedDateStr=dateStrOf(new Date());
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function reportStatus(p){return photoOpdStatus[p.scheme+'_'+String(p.shri||'').toUpperCase()]||{}}
-function renderReport(){var total=dailyAll.length,photo=0,opd=0;dailyAll.forEach(function(p){var st=reportStatus(p);if(st.photoTaken)photo++;if(st.opdDone)opd++});var isToday=selectedDateStr===dateStrOf(new Date());document.getElementById('reportSub').textContent=(isToday?'Present date • ':'')+selectedDateStr+' • '+total+' patient';document.getElementById('reportPhoto').textContent=photo+'/'+total;document.getElementById('reportOpd').textContent=opd+'/'+total;
+function renderReport(){var src=reportPatients.length?reportPatients:dailyAll;var total=src.length;var isToday=selectedDateStr===dateStrOf(new Date());document.getElementById('reportSub').textContent=(isToday?'Present date • ':'')+selectedDateStr+' • '+total+' patient';
 var q=(document.getElementById('reportSearch').value||'').toLowerCase().trim();
-var list=dailyAll.filter(function(p){return !q||[p.name,p.shri,p.pmjayId,p.scheme,p.time,p.block].join(' ').toLowerCase().includes(q)});
+var list=src.filter(function(p){return !q||[p.name,p.shri,p.pmjayId,p.scheme,p.time,p.block].join(' ').toLowerCase().includes(q)});
 document.getElementById('reportList').innerHTML=list.length?list.map(function(p){var sh=String(p.shri||'').toUpperCase(),st=reportStatus(p);return '<div class="reportItem"><b>'+escHtml(p.name||'-')+'</b><small>'+escHtml(sh)+' • '+escHtml(p.pmjayId||'-')+' • '+p.scheme+' • '+escHtml(p.time||'-')+' • '+escHtml(p.block||'-')+'</small><div class="reportBtns"><button class="reportBtn '+(st.photoTaken?'done':'')+'" onclick="askReport(\''+sh+'\',\''+p.scheme+'\',\'photo\')">Photo Taken</button><button class="reportBtn '+(st.opdDone?'done':'')+'" onclick="askReport(\''+sh+'\',\''+p.scheme+'\',\'opd\')">OPD Done</button></div></div>'}).join(''):'<div class="dailyEmpty">No patient found</div>'}
-function askReport(sh,scheme,type){var p=dailyAll.find(function(x){return String(x.shri||'').toUpperCase()===sh&&x.scheme===scheme});var st=photoOpdStatus[scheme+'_'+sh]||{};var isDone=type=='photo'?st.photoTaken:st.opdDone;var label=type=='photo'?'Photo Taken':'OPD Done';pendingReport={sh:sh,scheme:scheme,type:type};document.getElementById('reportConfirmSub').textContent=(isDone?label+' - Undo for ':label+' for ')+(p?p.name:sh);document.getElementById('reportConfirm').style.display='flex'}
+function askReport(sh,scheme,type){var src=reportPatients.length?reportPatients:dailyAll;var p=src.find(function(x){return String(x.shri||'').toUpperCase()===sh&&x.scheme===scheme});var st=photoOpdStatus[scheme+'_'+sh]||{};var isDone=type=='photo'?st.photoTaken:st.opdDone;var label=type=='photo'?'Photo Taken':'OPD Done';pendingReport={sh:sh,scheme:scheme,type:type};document.getElementById('reportConfirmSub').textContent=(isDone?label+' - Undo for ':label+' for ')+(p?p.name:sh);document.getElementById('reportConfirm').style.display='flex'}
 function hideReportConfirm(){document.getElementById('reportConfirm').style.display='none';pendingReport=null}
 function renderCalendar(){var y=calDate.getFullYear(),m=calDate.getMonth(),months=['January','February','March','April','May','June','July','August','September','October','November','December'];document.getElementById('calTitle').textContent=months[m]+' '+y;var first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=dateStrOf(new Date()),html='';for(var i=0;i<first;i++)html+='<button class="calDay empty"></button>';for(var d=1;d<=days;d++){var ds=y+'-'+pad(m+1)+'-'+pad(d);html+='<button class="calDay'+(ds===today?' today':'')+(ds===selectedDateStr?' selected':'')+(dailyDates.has(ds)?' hasList':'')+'" onclick="selectCalendarDate(\''+ds+'\')">'+d+'</button>'}document.getElementById('calDays').innerHTML=html}
 function moveCalendar(s){calDate.setMonth(calDate.getMonth()+s);renderCalendar()}
-function selectCalendarDate(ds){selectedDateStr=ds;var p=ds.split('-');calDate=new Date(+p[0],+p[1]-1,1);document.getElementById('dashDate').value=ds;renderCalendar();if(window.loadDailyList)loadDailyList(ds)}
+function selectCalendarDate(ds){selectedDateStr=ds;var p=ds.split('-');calDate=new Date(+p[0],+p[1]-1,1);document.getElementById('dashDate').value=ds;renderCalendar();if(window.loadReportPatients)loadReportPatients(ds);if(window.loadDailyList)loadDailyList(ds)}
 function setDailyFilter(s,b){dailyFilter=s;document.querySelectorAll('.dailyFilter:not(.dischargeFilter)').forEach(function(x){x.classList.toggle('active',x===b)});renderDailyCards()}
 function setDischargeFilter(s,b){dischargeFilter=s;document.querySelectorAll('.dischargeFilter').forEach(function(x){x.classList.toggle('active',x===b)});renderDischargeCards()}
-window.enrichPatientIds=function(){var map={};allForSearch.forEach(function(p){if(!p.shri)return;var k=String(p.shri).trim().toLowerCase();map[p.scheme+'_'+k]=p.pmjay||'';if(!map[k])map[k]=p.pmjay||''});[dailyAll,dischargeAll].forEach(function(list){list.forEach(function(p){var k=String(p.shri||'').trim().toLowerCase(),f=map[p.scheme+'_'+k]||map[k]||'';if(f)p.pmjayId=f})})};
+window.enrichPatientIds=function(){var map={};allForSearch.forEach(function(p){if(!p.shri)return;var k=String(p.shri).trim().toLowerCase();map[p.scheme+'_'+k]=p.pmjay||'';if(!map[k])map[k]=p.pmjay||''});[dailyAll,dischargeAll,reportPatients].forEach(function(list){list.forEach(function(p){var k=String(p.shri||'').trim().toLowerCase(),f=map[p.scheme+'_'+k]||map[k]||'';if(f)p.pmjayId=f})})};
 function renderList(kind){var src=kind=='daily'?dailyAll:dischargeAll,filter=kind=='daily'?dailyFilter:dischargeFilter,q=(document.getElementById(kind+'Search').value||'').toLowerCase().trim();
 var list=src.filter(function(p){return (filter=='ALL'||p.scheme==filter)&&(!q||[p.name,p.shri,p.pmjayId,p.contact,p.time,p.block,p.scheme].join(' ').toLowerCase().includes(q))});
 var isToday=selectedDateStr===dateStrOf(new Date());
@@ -285,9 +281,8 @@ document.getElementById(kind+'Title').textContent=(isToday?'TODAY ':'')+(kind=='
 document.getElementById(kind+'Sub').textContent=(isToday?'Present date • ':'')+selectedDateStr+' • '+list.length+' patient';
 if(kind=='discharge')document.getElementById('v6').textContent=list.length;
 var box=document.getElementById(kind+'Cards');
-if(!list.length){box.innerHTML='<div class="dailyEmpty">Is date par koi '+(kind=='daily'?'daily list':'discharge patient')+' nahi hai</div>';if(kind=='daily')renderReport();return}
+if(!list.length){box.innerHTML='<div class="dailyEmpty">Is date par koi '+(kind=='daily'?'daily list':'discharge patient')+' nahi hai</div>';return}
 box.innerHTML='<div class="dailyHead"><span>Sl</span><span></span><span>Patient Name</span><span>SHRI ID</span><span>PMJAY / CMHT ID</span><span class="timeHead">Time</span><span>Block</span></div>'+list.map(function(p,i){return '<div class="dailyRow"><div class="dailySl"'+(kind=='discharge'?' style="background:#ffedd5;color:#ea580c"':'')+'>'+(i+1)+'</div><div class="dailyPhoto" data-shri="'+escHtml(p.shri)+'" data-pmjay="'+escHtml(p.pmjayId)+'"'+(kind=='discharge'?' style="background:#ffedd5;color:#ea580c"':'')+'>'+escHtml((p.name||'P').trim().charAt(0).toUpperCase())+'</div><div class="dailyName">'+escHtml(p.name||'-')+'</div><div class="dailyCol">'+escHtml(p.shri||'-')+'</div><div class="dailyCol">'+escHtml(p.pmjayId||'-')+'</div><span class="dailyTag timeTag">'+escHtml(p.time||'-')+'</span><span class="dailyTag">'+escHtml(p.block||'-')+'</span></div>'}).join('');
-if(kind=='daily')renderReport();
 if(window.loadDailyPhotos)loadDailyPhotos()}
 function renderDailyCards(){renderList('daily')}function renderDischargeCards(){renderList('discharge')}
 function syncYear(y){chartYear=parseInt(y);document.getElementById('lineYear').value=y;document.getElementById('barYear').value=y;calcMonthly();calcDialysisMonthly();drawCharts()}
@@ -305,7 +300,7 @@ function axes(o,max){var L=34,R=10,T=12,B=24,cw=o.w-L-R,ch=o.h-T-B;o.x.font='700
 var L=setupCanvas('lineChart'),a=axes(L,maxL);L.x.textAlign='center';ms.forEach(function(m,i){L.x.fillStyle='#94a3b8';L.x.fillText(m,a.L+a.cw*i/11,L.h-6)});
 [[monthPmjay,'#db2777'],[monthCmht,'#2563eb']].forEach(function(pair){var data=pair[0],col=pair[1];L.x.strokeStyle=col;L.x.lineWidth=3;L.x.beginPath();data.forEach(function(v,i){var px=a.L+a.cw*i/11,py=a.T+a.ch-v/maxL*a.ch;i?L.x.lineTo(px,py):L.x.moveTo(px,py)});L.x.stroke();data.forEach(function(v,i){var px=a.L+a.cw*i/11,py=a.T+a.ch-v/maxL*a.ch;L.x.fillStyle='#fff';L.x.beginPath();L.x.arc(px,py,3.5,0,7);L.x.fill();L.x.strokeStyle=col;L.x.lineWidth=2;L.x.stroke()})});
 var B=setupCanvas('barChart'),b=axes(B,maxB),slot=b.cw/12,bw=Math.min(24,slot*.55);B.x.textAlign='center';ms.forEach(function(m,i){var cx=b.L+slot*i+slot/2,ph=dialysisPmjay[i]/maxB*b.ch,ch=dialysisCmht[i]/maxB*b.ch;B.x.fillStyle='#f97316';B.x.fillRect(cx-bw/2,b.T+b.ch-ph,bw,ph);B.x.fillStyle='#8b5cf6';B.x.fillRect(cx-bw/2,b.T+b.ch-ph-ch,bw,ch);B.x.fillStyle='#94a3b8';B.x.fillText(m,cx,B.h-6)});drawPieChart()}
-document.addEventListener('DOMContentLoaded',function(){var y=new Date().getFullYear(),opts='';for(var i=0;i<5;i++)opts+='<option value="'+(y-i)+'">'+(y-i)+'</option>';document.getElementById('lineYear').innerHTML=opts;document.getElementById('barYear').innerHTML=opts;document.getElementById('dashDate').value=selectedDateStr;renderCalendar();drawCharts();highlightHolidays();renderReport();addEventListener('resize',drawCharts);
+document.addEventListener('DOMContentLoaded',function(){var y=new Date().getFullYear(),opts='';for(var i=0;i<5;i++)opts+='<option value="'+(y-i)+'">'+(y-i)+'</option>';document.getElementById('lineYear').innerHTML=opts;document.getElementById('barYear').innerHTML=opts;document.getElementById('dashDate').value=selectedDateStr;renderCalendar();drawCharts();highlightHolidays();addEventListener('resize',drawCharts);
 document.getElementById('reportSure').onclick=function(){if(window.savePhotoOpd)savePhotoOpd(true)};
 document.getElementById('reportNotSure').onclick=function(){if(window.savePhotoOpd)savePhotoOpd(false)};
 document.getElementById('reportConfirm').onclick=function(e){if(e.target.id=='reportConfirm')hideReportConfirm()};
@@ -324,6 +319,23 @@ const config={apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"disch
 const db=getFirestore(initializeApp(config));let dd=document.getElementById('dashDate');dd.value=selectedDateStr;
 dd.addEventListener('change',function(){selectCalendarDate(dd.value);loadDashboard()});
 function patientDate(p){let v=p.createdAt||p.created_at||p.dateAdded||p.admissionDate||p.date||p.timestamp;if(!v)return null;if(v.seconds)return new Date(v.seconds*1000);if(v.toDate)return v.toDate();let d=new Date(v);return isNaN(d)?null:d}
+function mapPatient(p,scheme){return{name:p.name||p.patientName||'',shri:p.shri||p.shriId||p.SHRI||'',pmjayId:p.pmjayCmhtId||p.pmjayCmhtID||p.pmjayId||p.pmjayID||p.cmhtId||p.cmhtID||p.CMHTId||p.CMHTID||p.cmht_id||p.pmjay_id||p.pmjay||p.cmht||p.PMJAY||p.CMHT||p.uhid||p.UHID||'',contact:p.phone||p.mobile||p.contact||p.contactNo||'',time:p.time||'',block:p.block||'',scheme:scheme,hidden:!!(p.patientStatus=='DISCHARGE'||p.discharged||p.hidden)}}
+window.loadReportPatients=async function(sel){
+ sel=sel||selectedDateStr;
+ let found=[];
+ await Promise.all(['PMJAY','CMHT'].map(async function(scheme){
+  try{
+   let s=await getDoc(doc(db,'daily_dialysis_lists',sel+'_'+scheme));
+   if(s.exists())(s.data().patients||[]).forEach(function(p){let it=mapPatient(p,scheme);if(!it.hidden)found.push(it)});
+  }catch(e){}
+  try{
+   let s=await getDoc(doc(db,'daily_photo_opd',sel+'_'+scheme));
+   if(s.exists()){let st=s.data().status||{};Object.keys(st).forEach(function(k){photoOpdStatus[scheme+'_'+String(k).toUpperCase()]=st[k]})}
+  }catch(e){}
+ }));
+ found.sort(function(a,b){return String(a.time).localeCompare(String(b.time))||a.name.localeCompare(b.name)});
+ reportPatients=found;enrichPatientIds();renderReport();
+};
 window.savePhotoOpd=async function(value){
  if(!pendingReport)return;
  let key=pendingReport.scheme+'_'+pendingReport.sh;
@@ -340,11 +352,9 @@ window.savePhotoOpd=async function(value){
 };
 window.loadDailyList=async function(sel){sel=sel||selectedDateStr;document.getElementById('dailyCards').innerHTML='<div class="dailyEmpty">Loading list...</div>';document.getElementById('dischargeCards').innerHTML='<div class="dailyEmpty">Loading discharge list...</div>';let found=[],dis=[];
 try{let all=await getDocs(collection(db,'daily_dialysis_lists'));allDailyListsData=[];all.forEach(function(d){let m=d.id.match(/^(\d{4}-\d{2}-\d{2})_(PMJAY|CMHT)$/);if(m){let n=(d.data().patients||[]).length;if(n)dailyDates.add(m[1]);allDailyListsData.push({date:m[1],scheme:m[2],count:n})}});calcDialysisMonthly();drawCharts()}catch(e){}
-for(let scheme of['PMJAY','CMHT']){try{let s=await getDoc(doc(db,'daily_dialysis_lists',sel+'_'+scheme));if(!s.exists())continue;(s.data().patients||[]).forEach(function(p){let it={name:p.name||p.patientName||'',shri:p.shri||p.shriId||p.SHRI||'',pmjayId:p.pmjayCmhtId||p.pmjayCmhtID||p.pmjayId||p.pmjayID||p.cmhtId||p.cmhtID||p.CMHTId||p.CMHTID||p.cmht_id||p.pmjay_id||p.pmjay||p.cmht||p.PMJAY||p.CMHT||p.uhid||p.UHID||'',contact:p.phone||p.mobile||p.contact||p.contactNo||'',time:p.time||'',block:p.block||'',scheme:scheme};if(p.patientStatus=='DISCHARGE'||p.discharged||p.hidden)dis.push(it);else found.push(it)})}catch(e){}}
-photoOpdStatus={};
-await Promise.all(['PMJAY','CMHT'].map(async function(scheme){try{let s=await getDoc(doc(db,'daily_photo_opd',sel+'_'+scheme));if(s.exists()){let st=s.data().status||{};Object.keys(st).forEach(function(k){photoOpdStatus[scheme+'_'+String(k).toUpperCase()]=st[k]})}}catch(e){}}));
+for(let scheme of['PMJAY','CMHT']){try{let s=await getDoc(doc(db,'daily_dialysis_lists',sel+'_'+scheme));if(!s.exists())continue;(s.data().patients||[]).forEach(function(p){let it=mapPatient(p,scheme);if(it.hidden)dis.push(it);else found.push(it)})}catch(e){}}
 found.sort(function(a,b){return String(a.time).localeCompare(String(b.time))||a.name.localeCompare(b.name)});dis.sort(function(a,b){return String(a.time).localeCompare(String(b.time))||a.name.localeCompare(b.name)});
-dailyAll=found;dischargeAll=dis;enrichPatientIds();renderCalendar();renderDailyCards();renderDischargeCards();renderReport()};
+dailyAll=found;dischargeAll=dis;if(!reportPatients.length)reportPatients=found;enrichPatientIds();renderCalendar();renderDailyCards();renderDischargeCards();renderReport()};
 window.dailyPhotoCache={};window.dailyPhotoPromise={};
 async function fetchPhoto(ids){
  let key=ids.join('|');
@@ -400,7 +410,8 @@ let s=await getDocs(collection(db,'patients'));totalPmjay=s.size;document.getEle
 s.forEach(function(d){let p=d.data();allForSearch.push({name:p.patientName||p.name||'',shri:p.shriId||p.shri||p.SHRI||d.id,pmjay:p.pmjayId||p.pmjayID||p.PMJAYId||p.PMJAYID||p.pmjay_id||p.pmjayCmhtId||p.pmjayCmhtID||p.pmjay||p.PMJAY||'',contact:p.contactNo||'',aadhaar:p.aadhaar||'',addr:p.address||'',scheme:'PMJAY'});allPatientsForChart.push({scheme:'PMJAY',date:patientDate(p)})});
 let c=await getDocs(collection(db,'cmht_patients'));totalCmht=c.size;document.getElementById('vCMHT').textContent=c.size;
 c.forEach(function(d){let p=d.data();allForSearch.push({name:p.patientName||p.name||'',shri:p.shriId||p.shri||p.SHRI||d.id,pmjay:p.cmhtId||p.cmhtID||p.CMHTId||p.CMHTID||p.cmht_id||p.pmjayCmhtId||p.pmjayCmhtID||p.cmht||p.CMHT||'',contact:p.contactNo||'',aadhaar:p.aadhaar||'',addr:p.address||'',scheme:'CMHT'});allPatientsForChart.push({scheme:'CMHT',date:patientDate(p)})});
-allForSearch.sort(function(a,b){return a.name.localeCompare(b.name)});calcMonthly();drawCharts();enrichPatientIds();renderDailyCards();renderDischargeCards()}catch(e){}}
+allForSearch.sort(function(a,b){return a.name.localeCompare(b.name)});calcMonthly();drawCharts();enrichPatientIds();renderDailyCards();renderDischargeCards();renderReport()}catch(e){}}
+loadReportPatients(selectedDateStr);
 loadDashboard();loadDailyList(selectedDateStr);
 window.exportExcel=function(type){let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([{Date:dd.value}]),'Export');XLSX.writeFile(wb,type+'_'+dd.value+'.xlsx');document.getElementById('expModal').style.display='none'};
 document.getElementById('confirmLogoutAll').addEventListener('click',async function(){if(document.getElementById('adminPassInput').value.trim()!=='jack8189'){document.getElementById('passError').style.display='block';return}await setDoc(doc(db,'system','global_logout'),{logoutTime:Date.now(),timestamp:serverTimestamp()},{merge:true});localStorage.removeItem('shija_logged');localStorage.removeItem('shija_login_time');location.href='login.html'});
