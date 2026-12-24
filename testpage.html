@@ -89,15 +89,19 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .pieTotal{text-align:center;font-size:11px;font-weight:800;color:#64748b;margin-top:2px}
 .holidayPanel{grid-column:span 5;background:#fff;height:230px;overflow:hidden}
 .restrictedPanel{grid-column:span 6!important}
-.reportPanel{grid-column:span 4;background:linear-gradient(135deg,#ecfdf5,#eff6ff);height:230px;overflow:hidden}
+.reportPanel{grid-column:span 4;background:#fff;height:230px;overflow:hidden}
 .reportPanel h4{font-size:11px;font-weight:900;color:#0f172a}
 .reportSearch{width:100%;height:34px;border:0;border-radius:999px;background:#fff;padding:0 12px;font-size:12px;outline:0;box-shadow:0 4px 12px rgba(15,23,42,.12);margin-top:8px}
 .reportList{margin-top:8px;max-height:132px;overflow-y:auto}
-.reportItem{background:rgba(255,255,255,.9);border-radius:10px;padding:7px 8px;margin-bottom:6px}
-.reportItem b{font-size:11px;font-weight:900;color:#0f172a;text-transform:uppercase;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.reportItem small{font-size:10px;font-weight:700;color:#64748b;display:block;margin:2px 0 6px}
-.reportBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.reportBtn{height:28px;border:1px solid #bbf7d0;background:#fff;color:#059669;font-size:10px;font-weight:800;border-radius:7px;cursor:pointer}
+.reportHead,.reportRow{display:grid;grid-template-columns:26px 1.3fr 1fr auto;align-items:center;gap:7px;padding:7px 6px;border-bottom:1px solid #f1f5f9}
+.reportHead{font-size:9px;font-weight:900;color:#94a3b8;text-transform:uppercase;position:sticky;top:0;background:#fff;z-index:2}
+.reportRow:hover{background:#f0f9ff}
+.reportSl{width:24px;height:24px;min-width:24px;border-radius:7px;background:#eff6ff;color:#2563eb;display:grid;place-items:center;font-size:10px;font-weight:900}
+.reportName{font-size:11px;font-weight:900;color:#0f172a;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.reportCol{font-size:10px;font-weight:700;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.reportCol small{display:block;font-size:9px;color:#94a3b8;font-weight:700}
+.reportBtns{display:flex;flex-direction:column;gap:4px}
+.reportBtn{height:24px;padding:0 7px;border:1px solid #bbf7d0;background:#fff;color:#059669;font-size:9px;font-weight:800;border-radius:999px;cursor:pointer;white-space:nowrap}
 .reportBtn.done{background:#059669;color:#fff;border-color:#059669}
 .holidayPanel h4{font-size:11px;font-weight:900;color:#0f172a;margin-bottom:6px}
 .holidayTable{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
@@ -176,7 +180,8 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .searchWrap{max-width:none;flex-basis:100%}
 }
 @media(max-width:480px){.card{padding:14px;height:150px!important;min-height:150px;max-height:150px}.card h2{font-size:20px}.dailyTag.timeTag,.dailyHead .timeHead{display:none}
-.dailyRow,.dailyHead{grid-template-columns:24px 32px 1.2fr 1fr 1fr auto;gap:6px;padding:8px 4px}.dailyCol{font-size:10px}.dailyName{font-size:11px}.dailyPhoto{width:32px;height:32px;min-width:32px}}
+.dailyRow,.dailyHead{grid-template-columns:24px 32px 1.2fr 1fr 1fr auto;gap:6px;padding:8px 4px}.dailyCol{font-size:10px}.dailyName{font-size:11px}.dailyPhoto{width:32px;height:32px;min-width:32px}
+.reportHead,.reportRow{grid-template-columns:24px 1.2fr 1fr auto;gap:5px;padding:7px 2px}}
 </style>
 </head>
 <body>
@@ -265,7 +270,7 @@ function reportStatus(p){return photoOpdStatus[p.scheme+'_'+String(p.shri||'').t
 function renderReport(){var src=reportPatients.length?reportPatients:dailyAll;var total=src.length;var isToday=selectedDateStr===dateStrOf(new Date());document.getElementById('reportSub').textContent=(isToday?'Present date • ':'')+selectedDateStr+' • '+total+' patient';
 var q=(document.getElementById('reportSearch').value||'').toLowerCase().trim();
 var list=src.filter(function(p){return !q||[p.name,p.shri,p.pmjayId,p.scheme,p.time,p.block].join(' ').toLowerCase().includes(q)});
-document.getElementById('reportList').innerHTML=list.length?list.map(function(p){var sh=String(p.shri||'').toUpperCase(),st=reportStatus(p);return '<div class="reportItem"><b>'+escHtml(p.name||'-')+'</b><small>'+escHtml(sh)+' • '+escHtml(p.pmjayId||'-')+' • '+p.scheme+' • '+escHtml(p.time||'-')+' • '+escHtml(p.block||'-')+'</small><div class="reportBtns"><button class="reportBtn '+(st.photoTaken?'done':'')+'" onclick="askReport(\''+sh+'\',\''+p.scheme+'\',\'photo\')">Photo Taken</button><button class="reportBtn '+(st.opdDone?'done':'')+'" onclick="askReport(\''+sh+'\',\''+p.scheme+'\',\'opd\')">OPD Done</button></div></div>'}).join(''):'<div class="dailyEmpty">No patient found</div>'}
+document.getElementById('reportList').innerHTML=list.length?'<div class="reportHead"><span>Sl</span><span>Patient Name</span><span>SHRI / ID</span><span>Status</span></div>'+list.map(function(p,i){var sh=String(p.shri||'').toUpperCase(),st=reportStatus(p);return '<div class="reportRow"><div class="reportSl">'+(i+1)+'</div><div class="reportName">'+escHtml(p.name||'-')+'<div class="reportCol"><small>'+p.scheme+' • '+escHtml(p.time||'-')+' • '+escHtml(p.block||'-')+'</small></div></div><div class="reportCol">'+escHtml(sh||'-')+'<small>'+escHtml(p.pmjayId||'-')+'</small></div><div class="reportBtns"><button class="reportBtn '+(st.photoTaken?'done':'')+'" onclick="askReport(\''+sh+'\',\''+p.scheme+'\',\'photo\')">Photo Taken</button><button class="reportBtn '+(st.opdDone?'done':'')+'" onclick="askReport(\''+sh+'\',\''+p.scheme+'\',\'opd\')">OPD Done</button></div></div>'}).join(''):'<div class="dailyEmpty">No patient found</div>'}
 function askReport(sh,scheme,type){var src=reportPatients.length?reportPatients:dailyAll;var p=src.find(function(x){return String(x.shri||'').toUpperCase()===sh&&x.scheme===scheme});var st=photoOpdStatus[scheme+'_'+sh]||{};var isDone=type=='photo'?st.photoTaken:st.opdDone;var label=type=='photo'?'Photo Taken':'OPD Done';pendingReport={sh:sh,scheme:scheme,type:type};document.getElementById('reportConfirmSub').textContent=(isDone?label+' - Undo for ':label+' for ')+(p?p.name:sh);document.getElementById('reportConfirm').style.display='flex'}
 function hideReportConfirm(){document.getElementById('reportConfirm').style.display='none';pendingReport=null}
 function renderCalendar(){var y=calDate.getFullYear(),m=calDate.getMonth(),months=['January','February','March','April','May','June','July','August','September','October','November','December'];document.getElementById('calTitle').textContent=months[m]+' '+y;var first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=dateStrOf(new Date()),html='';for(var i=0;i<first;i++)html+='<button class="calDay empty"></button>';for(var d=1;d<=days;d++){var ds=y+'-'+pad(m+1)+'-'+pad(d);html+='<button class="calDay'+(ds===today?' today':'')+(ds===selectedDateStr?' selected':'')+(dailyDates.has(ds)?' hasList':'')+'" onclick="selectCalendarDate(\''+ds+'\')">'+d+'</button>'}document.getElementById('calDays').innerHTML=html}
