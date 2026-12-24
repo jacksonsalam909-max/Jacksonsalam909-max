@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Feedback Form - SHIJA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui}
+body{background:#f1f5f9;min-height:100vh;padding:16px}
+.topBar{max-width:794px;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.searchWrap{flex:1;min-width:240px;position:relative}
+.search{width:100%;background:#fff;border-radius:999px;padding:11px 16px;display:flex;align-items:center;gap:9px;box-shadow:0 6px 18px rgba(15,23,42,.14),0 2px 5px rgba(15,23,42,.08)}
+.search svg{width:18px;height:18px;min-width:18px;stroke:#64748b;stroke-width:2;fill:none;stroke-linecap:round}
+.search input{border:0;outline:0;width:100%;font-size:13px;background:transparent}
+.searchResult{position:absolute;top:100%;left:0;right:0;margin-top:8px;background:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);max-height:340px;overflow-y:auto;display:none;z-index:100}
+.searchResult.show{display:block}
+.sItem{padding:10px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer}
+.sItem:hover{background:#f0f9ff}
+.sItem b{font-size:13px;color:#0f172a;text-transform:uppercase}
+.sItem small{display:block;font-size:11px;color:#64748b;margin-top:2px}
+.printBtn{height:42px;padding:0 18px;border:0;border-radius:999px;background:#2563eb;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.paperWrap{max-width:794px;margin:0 auto}
+.paper{position:relative;width:100%;aspect-ratio:1/1.414;background:#fff url('feedback.jpg') center top/100% 100% no-repeat;box-shadow:0 10px 30px rgba(15,23,42,.18);overflow:hidden}
+.infoBox{position:absolute;left:7.5%;top:11.2%;width:43%;background:#fff;padding:1.2% 1.5%;color:#111;font-size:clamp(9px,1.75vw,15px);line-height:1.55;font-weight:500}
+.infoBox .row{white-space:normal;word-break:break-word}
+.infoBox [contenteditable="true"]{outline:0;border-bottom:1px dashed #cbd5e1;min-width:70px;display:inline-block}
+.infoBox [contenteditable="true"]:focus{background:#eff6ff}
+@media(max-width:600px){
+ body{padding:10px}
+ .infoBox{left:6.5%;top:10.8%;width:46%;font-size:clamp(7px,2.4vw,11px);line-height:1.45}
+}
+@media print{
+ body{background:#fff;padding:0}
+ .topBar{display:none!important}
+ .paperWrap{max-width:none}
+ .paper{box-shadow:none;width:100vw;height:100vh;aspect-ratio:auto}
+ .infoBox [contenteditable="true"]{border-bottom:0}
+ @page{size:A4 portrait;margin:0}
+}
+</style>
+</head>
+<body>
+<script>
+if(localStorage.getItem('shija_logged')!=='1')location.href='login.html';
+</script>
+
+<div class="topBar">
+  <div class="searchWrap">
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+      <input id="patientSearch" type="search" placeholder="Search patient name, SHRI ID, PMJAY ID..." autocomplete="off">
+    </div>
+    <div class="searchResult" id="searchResult"></div>
+  </div>
+  <button class="printBtn" onclick="window.print()">Print</button>
+</div>
+
+<div class="paperWrap">
+  <div class="paper" id="paper">
+    <div class="infoBox">
+      <div class="row">Dear: <span id="patientName"></span></div>
+      <div class="row">Beneficiary ID: <span id="beneficiaryId"></span></div>
+      <div class="row">Package Code: <span id="packageCode" contenteditable="true" spellcheck="false">[MG072D]</span></div>
+      <div class="row">Hospital Name: Shija Hospitals and Research Institute( HOSP14P03314 )- IMPHAL WEST</div>
+      <div class="row">Hospital ID: 30322</div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,getDocs}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const config={apiKey:"AIzaSyB8Eu2ScZyR62gfkGXKs1sMp3ZudLtGdFE",authDomain:"discharge-b9528.firebaseapp.com",projectId:"discharge-b9528",storageBucket:"discharge-b9528.firebasestorage.app",messagingSenderId:"1076050472607",appId:"1:1076050472607:web:736e0688a41462460efcaa"};
+const db=getFirestore(initializeApp(config));
+
+let allPatients=[];
+const searchEl=document.getElementById('patientSearch');
+const resultEl=document.getElementById('searchResult');
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+async function loadPatients(){
+  try{
+    let snap=await getDocs(collection(db,'patients'));
+    allPatients=[];
+    snap.forEach(function(d){
+      let p=d.data();
+      if(p.deleted)return;
+      allPatients.push({
+        name:p.patientName||p.name||'',
+        shri:p.shriId||p.shri||p.SHRI||d.id||'',
+        beneficiaryId:p.pmjayId||p.pmjayID||p.PMJAYId||p.PMJAYID||p.pmjay_id||p.pmjayCmhtId||p.pmjayCmhtID||p.pmjay||p.PMJAY||p.beneficiaryId||p.beneficiaryID||'',
+        contact:p.contactNo||p.contact||p.mobile||p.phone||''
+      });
+    });
+    allPatients.sort(function(a,b){return a.name.localeCompare(b.name)});
+  }catch(e){
+    resultEl.innerHTML='<div class="sItem"><b>Error loading patient</b><small>'+esc(e.message)+'</small></div>';
+    resultEl.classList.add('show');
+  }
+}
+
+function selectPatient(index){
+  let p=allPatients[index];
+  if(!p)return;
+  document.getElementById('patientName').textContent=String(p.name||'').toUpperCase();
+  document.getElementById('beneficiaryId').textContent=p.beneficiaryId||'';
+  searchEl.value=p.name||'';
+  resultEl.classList.remove('show');
+}
+window.selectPatient=selectPatient;
+
+searchEl.addEventListener('input',function(){
+  let q=searchEl.value.toLowerCase().trim();
+  if(q.includes('admin')){searchEl.value='';resultEl.classList.remove('show');return}
+  if(!q){resultEl.classList.remove('show');return}
+  let found=[];
+  allPatients.forEach(function(p,i){
+    if([p.name,p.shri,p.beneficiaryId,p.contact].join(' ').toLowerCase().includes(q))found.push({p:p,i:i});
+  });
+  found=found.slice(0,20);
+  resultEl.innerHTML=found.length?found.map(function(x){
+    return '<div class="sItem" onclick="selectPatient('+x.i+')"><b>'+esc(x.p.name)+'</b><small>SHRI: '+esc(x.p.shri)+' • Beneficiary ID: '+esc(x.p.beneficiaryId||'-')+'</small></div>';
+  }).join(''):'<div class="sItem"><b>No patient found</b></div>';
+  resultEl.classList.add('show');
+});
+
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.searchWrap'))resultEl.classList.remove('show');
+});
+
+loadPatients();
+</script>
+<script type="module" src="maintenance.js"></script>
+</body>
+</html>
