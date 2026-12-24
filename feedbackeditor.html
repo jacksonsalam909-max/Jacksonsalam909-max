@@ -7,8 +7,38 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui}
-body{background:#f1f5f9;min-height:100vh;padding:16px}
-.topBar{max-width:794px;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+body{background:#f1f5f9;display:flex;overflow-x:hidden}
+.whiteBar{position:fixed;left:0;top:0;bottom:0;width:280px!important;min-width:280px!important;height:100vh;background:#0f172a;color:#94a3b8;display:flex;flex-direction:column;justify-content:space-between;z-index:90;overflow:hidden;transition:width .32s ease,transform .32s ease}
+.whiteBar.folded{width:72px!important;min-width:72px!important}
+.mainWrap{flex:1;margin-left:280px!important;transition:margin-left .32s ease;min-height:100vh;display:flex;flex-direction:column;background:#f1f5f9;width:calc(100% - 280px)!important}
+.whiteBar.folded ~ .mainWrap{margin-left:72px!important;width:calc(100% - 72px)!important}
+.sHead{padding:16px 12px;display:flex;align-items:center;gap:12px;background:#fff!important;border-bottom:1px solid #e2e8f0;flex-shrink:0;overflow:hidden}
+.sLogo{width:42px;min-width:42px;height:42px;background:#fff;border-radius:12px;display:grid;place-items:center;overflow:hidden;padding:3px;border:1px solid #e2e8f0}
+.sLogo img{width:100%;height:100%;object-fit:contain}
+.sTitle b{color:#0f172a;font-size:16px;font-weight:900}
+.sTitle span{font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700;display:block}
+.whiteBar.folded .sTitle{display:none}
+.whiteBar.folded .sHead{justify-content:center;padding:14px 0}
+.sMenu{flex:1;padding:8px;overflow-y:auto;background:#0f172a}
+.sMenu::-webkit-scrollbar{width:0}
+.sMenu a{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:12px;text-decoration:none;color:#94a3b8;font-size:13px;font-weight:500;margin-bottom:2px;white-space:nowrap;overflow:hidden;transition:.2s}
+.sMenu a:hover{background:#1e293b;color:#fff}
+.sMenu a.active{background:#2563eb;color:#fff;font-weight:700}
+.mi{width:36px;min-width:36px;height:36px;display:grid;place-items:center;background:#1e293b;border-radius:10px;flex-shrink:0;position:relative}
+.mi svg{width:18px;height:18px;stroke:#94a3b8;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sMenu a.active .mi{background:rgba(255,255,255,.22)}
+.sMenu a.active .mi svg{stroke:#fff}
+.ml{overflow:hidden;text-overflow:ellipsis}
+.whiteBar.folded .ml{display:none}
+.whiteBar.folded .sMenu a{justify-content:center;padding:11px 0}
+.sFoot{padding:12px;border-top:1px solid #1e293b;font-size:10px;color:#64748b}
+.whiteBar.folded .sFoot{display:none}
+.top{height:68px;background:#fff;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:50;gap:8px;width:100%}
+.menuBtnTop{width:44px;height:42px;min-width:44px;background:#fff!important;border:0!important;box-shadow:none!important;outline:none;border-radius:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.menuBtnTop span{display:block;width:20px;height:2.5px;background:#0f172a;border-radius:2px;pointer-events:none}
+.topTitle{font-size:16px;font-weight:900;color:#0f172a}
+.content{flex:1;padding:18px 22px;width:100%}
+.topBar{max-width:210mm;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
 .searchWrap{flex:1;min-width:240px;position:relative}
 .search{width:100%;background:#fff;border-radius:999px;padding:11px 16px;display:flex;align-items:center;gap:9px;box-shadow:0 6px 18px rgba(15,23,42,.14),0 2px 5px rgba(15,23,42,.08)}
 .search svg{width:18px;height:18px;min-width:18px;stroke:#64748b;stroke-width:2;fill:none;stroke-linecap:round}
@@ -20,31 +50,53 @@ body{background:#f1f5f9;min-height:100vh;padding:16px}
 .sItem b{font-size:13px;color:#0f172a;text-transform:uppercase}
 .sItem small{display:block;font-size:11px;color:#64748b;margin-top:2px}
 .printBtn{height:42px;padding:0 18px;border:0;border-radius:999px;background:#2563eb;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
-.paperWrap{max-width:794px;margin:0 auto}
-.paper{position:relative;width:100%;aspect-ratio:1/1.414;background:#fff url('feedback.jpg') center top/100% 100% no-repeat;box-shadow:0 10px 30px rgba(15,23,42,.18);overflow:hidden}
-.infoBox{position:absolute;left:7.5%;top:11.2%;width:43%;background:#fff;padding:1.2% 1.5%;color:#111;font-size:clamp(9px,1.75vw,15px);line-height:1.55;font-weight:500}
+.paperWrap{width:min(210mm,100%);margin:0 auto}
+.paper{position:relative;width:100%;aspect-ratio:210/297;background:#fff url('feedback.jpg') center top/100% 100% no-repeat;box-shadow:0 10px 30px rgba(15,23,42,.18);overflow:hidden;container-type:inline-size}
+.infoBox{position:absolute;left:12.2%;top:13.7%;width:40.5%;height:12.2%;background:#fff;padding:.3cqw .5cqw;color:#111;font-size:2.12cqw;line-height:1.48;font-weight:500;overflow:hidden}
 .infoBox .row{white-space:normal;word-break:break-word}
-.infoBox [contenteditable="true"]{outline:0;border-bottom:1px dashed #cbd5e1;min-width:70px;display:inline-block}
+.infoBox [contenteditable="true"]{outline:0;border-bottom:1px dashed #cbd5e1;min-width:9cqw;display:inline-block}
 .infoBox [contenteditable="true"]:focus{background:#eff6ff}
-@media(max-width:600px){
- body{padding:10px}
- .infoBox{left:6.5%;top:10.8%;width:46%;font-size:clamp(7px,2.4vw,11px);line-height:1.45}
+#mobOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:89}
+#mobOverlay.show{display:block}
+@media(max-width:900px){
+ .whiteBar{transform:translateX(-100%)}
+ .whiteBar.mOpen{transform:translateX(0)}
+ .mainWrap,.whiteBar.folded ~ .mainWrap{margin-left:0!important;width:100%!important}
+ .content{padding:14px}
+ .top{padding:0 8px}
 }
 @media print{
- body{background:#fff;padding:0}
- .topBar{display:none!important}
- .paperWrap{max-width:none}
- .paper{box-shadow:none;width:100vw;height:100vh;aspect-ratio:auto}
+ body{background:#fff}
+ .whiteBar,.top,.topBar,#mobOverlay{display:none!important}
+ .mainWrap{margin-left:0!important;width:100%!important}
+ .content{padding:0}
+ .paperWrap{width:210mm}
+ .paper{box-shadow:none;width:210mm;height:297mm;aspect-ratio:auto}
  .infoBox [contenteditable="true"]{border-bottom:0}
  @page{size:A4 portrait;margin:0}
 }
 </style>
 </head>
 <body>
+<div id="mobOverlay" onclick="closeMob()"></div>
 <script>
 if(localStorage.getItem('shija_logged')!=='1')location.href='login.html';
+if(!localStorage.getItem('shija_login_time'))localStorage.setItem('shija_login_time',Date.now().toString());
+function toggleWhiteBar(){var b=document.getElementById('whiteBar'),o=document.getElementById('mobOverlay');if(innerWidth<=900){b.classList.toggle('mOpen');o.classList.toggle('show',b.classList.contains('mOpen'))}else{b.classList.toggle('folded')}}
+function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen');document.getElementById('mobOverlay').classList.remove('show')}
 </script>
 
+<div class="whiteBar" id="whiteBar"><div style="display:flex;flex-direction:column;height:100%;overflow:hidden">
+<div class="sHead"><div class="sLogo"><img src="menu.png"></div><div class="sTitle"><b>SHIJA</b><span>DIALYSIS CARE</span></div></div>
+<div class="sMenu" id="sMenu"></div></div><div class="sFoot">System Online • SHIJA Hospital</div></div>
+
+<div class="mainWrap">
+<div class="top">
+<button type="button" class="menuBtnTop" onclick="toggleWhiteBar()"><span></span><span></span><span></span></button>
+<div class="topTitle">Feedback Form</div>
+</div>
+
+<div class="content">
 <div class="topBar">
   <div class="searchWrap">
     <div class="search">
@@ -67,6 +119,15 @@ if(localStorage.getItem('shija_logged')!=='1')location.href='login.html';
     </div>
   </div>
 </div>
+</div>
+</div>
+
+<script>
+var ICONS={home:'<path d="M3 9L12 2l9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',user:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>',plus:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>',search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',brief:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',act:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',money:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',flask:'<path d="M10 2v8l-2 8h8l-2-8V2"/><path d="M8 2h8"/>'};
+function svg(n){return '<svg viewBox="0 0 24 24">'+ICONS[n]+'</svg>'}
+var MENU=[['HOME','index.html','home'],['NOTIFICATION','notification.html','bell'],['TOTAL PATIENT','total.html','user'],['CMHT TOTAL PATIENT','cmht.html','user'],['CLAIM','claim.html','file'],['IN-PATIENT CLAIM','inpatient.html','file'],['COLLECTION REPORT','collectionreport.html','money'],['SEARCH PATIENT','searchpatient.html','search'],['OFFICE ASSISTANT LIST','gda.html','brief'],['CMHT KFT REPORT','cmhtkft.html','act'],['CMHT DAILY DIALYSIS','list.html?scheme=CMHT&force=1','cal'],['CMHT ADD PATIENT','addcmht.html','plus'],['PMJAY DAILY DIALYSIS','list.html?scheme=PMJAY&force=1','cal'],['DAILY DIALYSIS LIST','list.html?scheme=PMJAY&force=1','cal'],['DISCHARGE PATIENT','discharge.html','out'],['KFT REPORT','kft.html','file'],['KFT EDITOR','kftmaker.html','edit'],['LAP REPORT','lapreport.html','flask'],['ADD PATIENT','add.html','plus'],['BILL','bill.html','money'],['DISCHARGE SUMMARY','dischargesummary.html','file'],['FEEDBACK FORM','feedback.html','file']];
+document.getElementById('sMenu').innerHTML=MENU.map(function(m){return '<a href="'+m[1]+'"'+(m[1]=='feedback.html'?' class="active"':'')+'><span class="mi">'+svg(m[2])+'</span><span class="ml">'+m[0]+'</span></a>'}).join('');
+</script>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
