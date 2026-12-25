@@ -147,7 +147,23 @@ td{padding:14px 12px;font-size:13px;border-bottom:1px solid #f1f5f9;vertical-ali
     <input type="text" tabindex="-1" autocomplete="username" name="fake_username_trap_shija">
     <input type="password" tabindex="-1" autocomplete="new-password" name="fake_password_trap_shija">
   </div>
-  <input id="search" type="search" name="shija_patient_search_query_xyz_2024" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" data-1p-ignore="true" data-bwignore="true" inputmode="search" readonly onfocus="this.removeAttribute('readonly');" placeholder="Search name, SHRI ID..." oninput="onSearch()">
+  <input 
+    id="search" 
+    type="search" 
+    name="shija_patient_search_query_xyz_2024"
+    autocomplete="off"
+    autocorrect="off"
+    autocapitalize="off"
+    spellcheck="false"
+    data-lpignore="true"
+    data-form-type="other"
+    data-1p-ignore="true"
+    data-bwignore="true"
+    inputmode="search"
+    readonly
+    onfocus="this.removeAttribute('readonly');"
+    placeholder="Search name, SHRI ID..." 
+    oninput="onSearch()">
   <div class="viewToggle"><button class="vBtn" id="gridBtn" onclick="setView('grid')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button><button class="vBtn active" id="tableBtn" onclick="setView('table')"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button></div>
   <div class="pageWrap"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><select id="pageSize" class="pSelect" onchange="changePageSize()"><option value="12">12 / page</option><option value="24" selected>24 / page</option><option value="48">48 / page</option></select><span class="tri"></span></div>
 </div>
@@ -199,18 +215,6 @@ window.applyFilter=()=>{
 function getInitial(name){ return (name||'P').trim().charAt(0).toUpperCase(); }
 window.triggerPhoto=(ukey)=>{ let el=document.getElementById('file_'+cleanKey(ukey)); if(el) el.click(); }
 window.triggerUploadFromModal=()=>{ if(currentPhotoKey) triggerPhoto(currentPhotoKey); }
-async function getThumbPhoto(ukey){
-  let c=cleanKey(ukey);
-  try{
-    let snap=await getDoc(doc(db,"patient_photos",c+"_photo"));
-    if(snap.exists()){
-      let d=snap.data();
-      if(d.thumb) return d.thumb;
-      if(d.full && d.full.length>100) return d.full;
-    }
-  }catch(e){}
-  return null;
-}
 async function getFullPhotoSmart(ukey){
   let c=cleanKey(ukey);
   try{
@@ -218,6 +222,7 @@ async function getFullPhotoSmart(ukey){
     if(snap.exists()){
       let d=snap.data();
       if(d.full && d.full.length>100) return d.full;
+      if(d.thumb && d.chunkCount===0) return d.thumb;
     }
     let snap2=await getDocs(collection(db,"patient_photos",c+"_photo","chunks"));
     if(!snap2.empty){
@@ -236,8 +241,9 @@ window.openPhoto=async(ukey,shri,name)=>{
   document.getElementById('photoModal').classList.add('show');
   let f=await getFullPhotoSmart(ukey);
   if(f){
-    photoCache[ukey+'_full']=f;
+    photoCache[ukey]=f; photoCache[ukey+'_full']=f;
     if(currentPhotoKey===ukey) document.getElementById('photoView').src=f;
+    document.querySelectorAll(`.pCardAvatar[data-ukey="${CSS.escape(ukey)}"] img, .tAvatar[data-ukey="${CSS.escape(ukey)}"] img`).forEach(img=>img.src=f);
   }
 }
 window.closePhoto=()=>{ document.getElementById('photoModal').classList.remove('show'); }
@@ -267,10 +273,7 @@ window.uploadPhoto=async(file,ukey,shri)=>{
     let chunks=[]; const CHUNK=700000;
     for(let i=0;i<base64.length;i+=CHUNK) chunks.push(base64.substring(i,i+CHUNK));
     await setDoc(doc(db,"patient_photos",id),{ukey:ukey, shri:shri, cleanKey:c, chunkCount:chunks.length, createdAt:Date.now()});
-    for(let j=0;j<chunks.length;j++){
-      let part = chunks[j];
-      await setDoc(doc(db,"patient_photos",id,"chunks",String(j)),{index:j, data:part});
-    }
+    for(let j=0;j<chunks.length;j++){ await setDoc(doc(db,"patient_photos",id,"chunks",String(j)),{index:j,data:chunks[j]}); }
   }catch(e){ alert("Upload failed "+e.message); }
 }
 async function loadPhotoCache(){
@@ -278,24 +281,23 @@ async function loadPhotoCache(){
   let pageData=filtered.slice(start,start+pageSize);
   let toLoad=pageData.filter(p=>!photoCache[p.key] && !p._photoLoading);
   if(toLoad.length===0) return;
-  for(let i=0;i<toLoad.length;i+=4){
-    await Promise.all(toLoad.slice(i,i+4).map(async p=>{
-      p._photoLoading = true;
-      let thumb = await getThumbPhoto(p.key);
-      if(thumb){
-        photoCache[p.key]=thumb;
-        document.querySelectorAll(`.pCardAvatar[data-ukey="${CSS.escape(p.key)}"]`).forEach(el=>{
-          if(!el.querySelector('img')) el.innerHTML = `<img src="${thumb}" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%">`;
-          else el.querySelector('img').src = thumb;
-        });
-        document.querySelectorAll(`.tAvatar[data-ukey="${CSS.escape(p.key)}"]`).forEach(el=>{
-          if(!el.querySelector('img')) el.innerHTML = `<img src="${thumb}" style="width:100%;height:100%;object-fit:cover;display:block">`;
-          else el.querySelector('img').src = thumb;
-        });
-      }
-      p._photoLoading = false;
-    }));
-  }
+  await Promise.all(toLoad.map(async p=>{
+    p._photoLoading = true;
+    let full = await getFullPhotoSmart(p.key);
+    if(full){
+      photoCache[p.key]=full; 
+      photoCache[p.key+'_full']=full;
+      document.querySelectorAll(`.pCardAvatar[data-ukey="${CSS.escape(p.key)}"]`).forEach(el=>{
+        if(!el.querySelector('img')) el.innerHTML = `<img src="${full}" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%">`;
+        else el.querySelector('img').src = full;
+      });
+      document.querySelectorAll(`.tAvatar[data-ukey="${CSS.escape(p.key)}"]`).forEach(el=>{
+        if(!el.querySelector('img')) el.innerHTML = `<img src="${full}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+        else el.querySelector('img').src = full;
+      });
+    }
+    p._photoLoading = false;
+  }));
 }
 window.renderAll=()=>{
  let totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));
@@ -337,7 +339,6 @@ async function init(){
  function addToMap(raw, overwrite){let rawShri=String(raw.shri||raw.shriId||'').trim(); let rawId=String(raw.id||raw.key||'').trim(); let key=rawShri||rawId||String(raw.name||'').trim(); if(!key) return; let isDel = deletedLocal.includes(key) || deletedLocal.includes(rawId) || deletedLocal.includes(rawShri) || raw.deleted===true; let edited = editedLocal[key]||editedLocal[rawId]||editedLocal[rawShri]; let obj={ key:key, id:rawId||key, name:String((edited&&edited.name)||raw.patientName||raw.name||'').trim(), shri:String((edited&&edited.shri)||rawShri||'').trim(), contact:String((edited&&edited.contact)||raw.contact||raw.contactNo||'').trim(), pmjay:String((edited&&edited.pmjay)||raw.pmjay||raw.pmjayId||'').trim(), addr:String((edited&&edited.addr)||raw.addr||raw.address||'').trim(), deleted:isDel }; if(overwrite ||!map[key]) map[key]=obj; else if(obj.name) map[key]=obj; }
  (typeof patientData!=='undefined'?patientData:[]).forEach(pd=>addToMap(pd,false));
  Object.values(editedLocal).forEach(v=>addToMap(v,true));
- allPatients=Object.values(map); allPatients.sort((a,b)=>(a.name||'').toLowerCase().localeCompare((b.name||'').toLowerCase())); applyFilter();
  try{ const snap=await getDocs(collection(db,"patients")); snap.forEach(d=>{ let data=d.data(); if(data.deleted===true){ if(map[d.id]) map[d.id].deleted=true; return;} addToMap({key:d.id, id:d.id,...data}, true); }); }catch(e){}
  allPatients=Object.values(map); allPatients.sort((a,b)=>(a.name||'').toLowerCase().localeCompare((b.name||'').toLowerCase())); applyFilter();
 }
