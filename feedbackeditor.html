@@ -51,7 +51,8 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .sItem:hover{background:#f0f9ff}
 .sItem b{font-size:13px;color:#0f172a;text-transform:uppercase}
 .sItem small{display:block;font-size:11px;color:#64748b;margin-top:2px}
-.printBtn{height:42px;padding:0 18px;border:0;border-radius:999px;background:#2563eb;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.jpgBtn{height:42px;padding:0 18px;border:0;border-radius:999px;background:#16a34a;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.pdfBtn{height:42px;padding:0 18px;border:0;border-radius:999px;background:#dc2626;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
 .paperWrap{width:min(210mm,100%);margin:0 auto}
 .paper{position:relative;width:100%;background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.18);overflow:hidden;container-type:inline-size;line-height:0}
 .paper>img{width:100%;height:auto;display:block}
@@ -62,15 +63,6 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .infoBox [contenteditable="true"]:empty{display:inline-block;min-width:7cqw}
 .paper.capturing{box-shadow:none}
 .paper.capturing .infoBox [contenteditable="true"]{border-bottom:0}
-.printPopup{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:18px}
-.printPopup.show{display:flex}
-.printBox{background:#fff;width:100%;max-width:340px;border-radius:18px;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-.printBox h3{font-size:17px;color:#0f172a;margin-bottom:6px}
-.printBox p{font-size:12px;color:#64748b;margin-bottom:16px}
-.printBox button{width:100%;height:46px;border:0;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:10px}
-.jpgBtn{background:#16a34a;color:#fff}
-.pdfBtn{background:#dc2626;color:#fff}
-.cancelBtn{background:#f1f5f9;color:#0f172a;margin-bottom:0!important}
 #mobOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:89}
 #mobOverlay.show{display:block}
 @media(max-width:900px){
@@ -81,7 +73,7 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 }
 @media print{
  body{background:#fff}
- .whiteBar,.top,.topBar,#mobOverlay,.printPopup{display:none!important}
+ .whiteBar,.top,.topBar,#mobOverlay{display:none!important}
  .mainWrap{margin-left:0!important;width:100%!important}
  .content{padding:0}
  .paperWrap{width:210mm}
@@ -94,25 +86,11 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 </head>
 <body>
 <div id="mobOverlay" onclick="closeMob()"></div>
-
-<div class="printPopup" id="printPopup">
-  <div class="printBox">
-    <h3>Print / Download</h3>
-    <p>Choose JPG or PDF</p>
-    <button class="jpgBtn" onclick="downloadFeedback('jpg')">JPG</button>
-    <button class="pdfBtn" onclick="downloadFeedback('pdf')">PDF</button>
-    <button class="cancelBtn" onclick="closePrintPopup()">Cancel</button>
-  </div>
-</div>
-
 <script>
 if(localStorage.getItem('shija_logged')!=='1')location.href='login.html';
 function toggleWhiteBar(){var b=document.getElementById('whiteBar'),o=document.getElementById('mobOverlay');if(innerWidth<=900){b.classList.toggle('mOpen');o.classList.toggle('show',b.classList.contains('mOpen'))}else{b.classList.toggle('folded')}}
 function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen');document.getElementById('mobOverlay').classList.remove('show')}
-function openPrintPopup(){document.getElementById('printPopup').classList.add('show')}
-function closePrintPopup(){document.getElementById('printPopup').classList.remove('show')}
 async function downloadFeedback(type){
-  closePrintPopup();
   var paper=document.querySelector('.paper');
   var name=(document.getElementById('patientName').textContent||'Feedback').trim().replace(/\s+/g,'_');
   paper.classList.add('capturing');
@@ -153,7 +131,8 @@ async function downloadFeedback(type){
     </div>
     <div class="searchResult" id="searchResult"></div>
   </div>
-  <button class="printBtn" onclick="openPrintPopup()">Print</button>
+  <button class="jpgBtn" onclick="downloadFeedback('jpg')">JPG</button>
+  <button class="pdfBtn" onclick="downloadFeedback('pdf')">PDF</button>
 </div>
 
 <div class="paperWrap"><div class="paper">
