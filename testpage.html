@@ -93,6 +93,7 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .reportPanel{grid-column:span 4;background:#fff;height:300px;overflow:hidden}
 .reportPanel h4{font-size:11px;font-weight:900;color:#0f172a}
 .reportSearch{width:100%;height:34px;border:0;border-radius:999px;background:#fff;padding:0 12px;font-size:12px;outline:0;box-shadow:0 4px 12px rgba(15,23,42,.12);margin-top:8px}
+.reportSearch:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff inset;-webkit-text-fill-color:#0f172a}
 .reportList{margin-top:8px;max-height:202px;overflow-y:auto}
 .reportHead,.reportRow{display:grid;grid-template-columns:26px 1.2fr 1fr auto;align-items:center;gap:7px;padding:7px 6px;border-bottom:1px solid #f1f5f9}
 .reportHead{font-size:9px;font-weight:900;color:#94a3b8;text-transform:uppercase;position:sticky;top:0;background:#fff;z-index:2}
@@ -259,7 +260,7 @@ card('discharge.html','out','Discharge','0','For selected date','v6')+
 listPanel('discharge','dischargePanel','TODAY DISCHARGE LIST')+
 card('dischargesummary.html','file','DISCHARGE SUMMARY','Open','Create discharge summary')+
 hol('FESTIVAL HOLIDAY LIST',FEST,'restrictedPanel','Festival Holiday')+
-'<div class="panel reportPanel"><input class="reportSearch" id="reportSearch" type="search" placeholder="Search patient..." autocomplete="off" oninput="renderReport()"><h4 style="margin-top:10px">PHOTO TAKEN / OPD DONE REPORT</h4><p id="reportSub">Present date</p><div class="reportList" id="reportList"><div class="dailyEmpty">Loading patient...</div></div></div>'+
+'<div class="panel reportPanel"><input class="reportSearch" id="reportSearch" type="search" placeholder="Search patient..." autocomplete="new-password" readonly onfocus="this.removeAttribute(this.readonly=false)" oninput="renderReport()"><h4 style="margin-top:10px">PHOTO TAKEN / OPD DONE REPORT</h4><p id="reportSub">Present date</p><div class="reportList" id="reportList"><div class="dailyEmpty">Loading patient...</div></div></div>'+
 '<div class="panel piePanel"><div class="panelHead"><div><h3>THIS MONTH PATIENT ADD</h3><p id="pieMonth">Pie Chart</p></div></div><div class="pieWrap"><canvas id="pieChart"></canvas><div class="pieLegend"><div class="pieItem"><span><i style="background:#db2777"></i>PMJAY</span><b id="piePmjay">0</b></div><div class="pieItem"><span><i style="background:#2563eb"></i>CMHT</span><b id="pieCmht">0</b></div><div class="pieTotal">Total Add: <span id="pieTotal">0</span></div></div></div></div>'+
 card('notification.html','bell','NOTIFICATION','<span id="dashPending">0</span> Pending','Approve PMJAY / CMHT requests')+
 card('setting.html','tool','SETTING','Open','Maintenance Mode')+
@@ -274,7 +275,7 @@ function pad(n){return String(n).padStart(2,'0')}function dateStrOf(d){return d.
 window.calDate=new Date();window.selectedDateStr=dateStrOf(new Date());
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function reportStatus(p){return photoOpdStatus[p.scheme+'_'+String(p.shri||'').toUpperCase()]||{}}
-function renderReport(){var src=reportPatients.length?reportPatients:dailyAll;var total=src.length;var isToday=selectedDateStr===dateStrOf(new Date());document.getElementById('reportSub').textContent=(isToday?'Present date • ':'')+selectedDateStr+' • '+total+' patient';
+function renderReport(){var rs=document.getElementById('reportSearch');if(rs&&(rs.value.toLowerCase().includes('jack')||rs.value.toLowerCase().includes('admin')))rs.value='';var src=reportPatients.length?reportPatients:dailyAll;var total=src.length;var isToday=selectedDateStr===dateStrOf(new Date());document.getElementById('reportSub').textContent=(isToday?'Present date • ':'')+selectedDateStr+' • '+total+' patient';
 var q=(document.getElementById('reportSearch').value||'').toLowerCase().trim();
 var list=src.filter(function(p){return !q||[p.name,p.shri,p.pmjayId,p.scheme,p.time,p.block].join(' ').toLowerCase().includes(q)});
 document.getElementById('reportList').innerHTML=list.length?'<div class="reportHead"><span>Sl</span><span>Patient Name</span><span>SHRI / ID</span><span>Status</span></div>'+list.map(function(p,i){var sh=String(p.shri||'').toUpperCase(),st=reportStatus(p);return '<div class="reportRow"><div class="reportSl">'+(i+1)+'</div><div class="reportName">'+escHtml(p.name||'-')+'<div class="reportCol"><small>'+p.scheme+' • '+escHtml(p.time||'-')+' • '+escHtml(p.block||'-')+'</small></div></div><div class="reportCol">'+escHtml(sh||'-')+'<small>'+escHtml(p.pmjayId||'-')+'</small></div><div class="reportBtns"><button class="reportBtn '+(st.photoTaken?'done':'')+'" onclick="askReport(\''+sh+'\',\''+p.scheme+'\',\'photo\')">Photo Taken</button><button class="reportBtn '+(st.opdDone?'done':'')+'" onclick="askReport(\''+sh+'\',\''+p.scheme+'\',\'opd\')">OPD Done</button></div></div>'}).join(''):'<div class="dailyEmpty">No patient found</div>'}
@@ -313,6 +314,8 @@ var L=setupCanvas('lineChart'),a=axes(L,maxL);L.x.textAlign='center';ms.forEach(
 [[monthPmjay,'#db2777'],[monthCmht,'#2563eb']].forEach(function(pair){var data=pair[0],col=pair[1];L.x.strokeStyle=col;L.x.lineWidth=3;L.x.beginPath();data.forEach(function(v,i){var px=a.L+a.cw*i/11,py=a.T+a.ch-v/maxL*a.ch;i?L.x.lineTo(px,py):L.x.moveTo(px,py)});L.x.stroke();data.forEach(function(v,i){var px=a.L+a.cw*i/11,py=a.T+a.ch-v/maxL*a.ch;L.x.fillStyle='#fff';L.x.beginPath();L.x.arc(px,py,3.5,0,7);L.x.fill();L.x.strokeStyle=col;L.x.lineWidth=2;L.x.stroke()})});
 var B=setupCanvas('barChart'),b=axes(B,maxB),slot=b.cw/12,bw=Math.min(24,slot*.55);B.x.textAlign='center';ms.forEach(function(m,i){var cx=b.L+slot*i+slot/2,ph=dialysisPmjay[i]/maxB*b.ch,ch=dialysisCmht[i]/maxB*b.ch;B.x.fillStyle='#f97316';B.x.fillRect(cx-bw/2,b.T+b.ch-ph,bw,ph);B.x.fillStyle='#8b5cf6';B.x.fillRect(cx-bw/2,b.T+b.ch-ph-ch,bw,ch);B.x.fillStyle='#94a3b8';B.x.fillText(m,cx,B.h-6)});drawPieChart()}
 document.addEventListener('DOMContentLoaded',function(){var y=new Date().getFullYear(),opts='';for(var i=0;i<5;i++)opts+='<option value="'+(y-i)+'">'+(y-i)+'</option>';document.getElementById('lineYear').innerHTML=opts;document.getElementById('barYear').innerHTML=opts;document.getElementById('dashDate').value=selectedDateStr;renderCalendar();drawCharts();highlightHolidays();addEventListener('resize',drawCharts);
+var rs=document.getElementById('reportSearch');if(rs)rs.value='';
+var clearCount=0;var clearTimer=setInterval(function(){var r=document.getElementById('reportSearch');if(r&&(r.value.toLowerCase().includes('jack')||r.value.toLowerCase().includes('admin'))){r.value='';renderReport()}if(++clearCount>50)clearInterval(clearTimer)},100);
 document.getElementById('reportSure').onclick=function(){if(window.savePhotoOpd)savePhotoOpd(true)};
 document.getElementById('reportNotSure').onclick=function(){if(window.savePhotoOpd)savePhotoOpd(false)};
 document.getElementById('reportConfirm').onclick=function(e){if(e.target.id=='reportConfirm')hideReportConfirm()};
