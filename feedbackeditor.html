@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Feedback Form - SHIJA</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',system-ui}
 body{background:#f1f5f9;display:flex;overflow-x:hidden}
@@ -58,6 +60,17 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .infoBox .row:nth-child(4){white-space:normal}
 .infoBox [contenteditable="true"]{outline:0;border-bottom:1px dashed #cbd5e1;display:inline;word-break:break-all}
 .infoBox [contenteditable="true"]:empty{display:inline-block;min-width:7cqw}
+.paper.capturing{box-shadow:none}
+.paper.capturing .infoBox [contenteditable="true"]{border-bottom:0}
+.printPopup{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:18px}
+.printPopup.show{display:flex}
+.printBox{background:#fff;width:100%;max-width:340px;border-radius:18px;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.printBox h3{font-size:17px;color:#0f172a;margin-bottom:6px}
+.printBox p{font-size:12px;color:#64748b;margin-bottom:16px}
+.printBox button{width:100%;height:46px;border:0;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;margin-bottom:10px}
+.jpgBtn{background:#16a34a;color:#fff}
+.pdfBtn{background:#dc2626;color:#fff}
+.cancelBtn{background:#f1f5f9;color:#0f172a;margin-bottom:0!important}
 #mobOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:89}
 #mobOverlay.show{display:block}
 @media(max-width:900px){
@@ -68,7 +81,7 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 }
 @media print{
  body{background:#fff}
- .whiteBar,.top,.topBar,#mobOverlay{display:none!important}
+ .whiteBar,.top,.topBar,#mobOverlay,.printPopup{display:none!important}
  .mainWrap{margin-left:0!important;width:100%!important}
  .content{padding:0}
  .paperWrap{width:210mm}
@@ -81,10 +94,44 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 </head>
 <body>
 <div id="mobOverlay" onclick="closeMob()"></div>
+
+<div class="printPopup" id="printPopup">
+  <div class="printBox">
+    <h3>Print / Download</h3>
+    <p>Choose JPG or PDF</p>
+    <button class="jpgBtn" onclick="downloadFeedback('jpg')">JPG</button>
+    <button class="pdfBtn" onclick="downloadFeedback('pdf')">PDF</button>
+    <button class="cancelBtn" onclick="closePrintPopup()">Cancel</button>
+  </div>
+</div>
+
 <script>
 if(localStorage.getItem('shija_logged')!=='1')location.href='login.html';
 function toggleWhiteBar(){var b=document.getElementById('whiteBar'),o=document.getElementById('mobOverlay');if(innerWidth<=900){b.classList.toggle('mOpen');o.classList.toggle('show',b.classList.contains('mOpen'))}else{b.classList.toggle('folded')}}
 function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen');document.getElementById('mobOverlay').classList.remove('show')}
+function openPrintPopup(){document.getElementById('printPopup').classList.add('show')}
+function closePrintPopup(){document.getElementById('printPopup').classList.remove('show')}
+async function downloadFeedback(type){
+  closePrintPopup();
+  var paper=document.querySelector('.paper');
+  var name=(document.getElementById('patientName').textContent||'Feedback').trim().replace(/\s+/g,'_');
+  paper.classList.add('capturing');
+  try{
+    var canvas=await html2canvas(paper,{scale:3,useCORS:true,backgroundColor:'#ffffff'});
+    if(type==='jpg'){
+      var a=document.createElement('a');
+      a.download=name+'_Feedback.jpg';
+      a.href=canvas.toDataURL('image/jpeg',0.98);
+      a.click();
+    }else{
+      var img=canvas.toDataURL('image/jpeg',0.98);
+      var pdf=new window.jspdf.jsPDF('p','mm','a4');
+      pdf.addImage(img,'JPEG',0,0,210,297);
+      pdf.save(name+'_Feedback.pdf');
+    }
+  }catch(e){alert('Download failed: '+e.message)}
+  paper.classList.remove('capturing');
+}
 </script>
 
 <div class="whiteBar" id="whiteBar"><div style="display:flex;flex-direction:column;height:100%;overflow:hidden">
@@ -106,7 +153,7 @@ function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen'
     </div>
     <div class="searchResult" id="searchResult"></div>
   </div>
-  <button class="printBtn" onclick="window.print()">Print</button>
+  <button class="printBtn" onclick="openPrintPopup()">Print</button>
 </div>
 
 <div class="paperWrap"><div class="paper">
