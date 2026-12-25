@@ -40,7 +40,7 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .menuBtnTop span{display:block;width:20px;height:2.5px;background:#0f172a;border-radius:2px}
 .topTitle{font-size:16px;font-weight:900;color:#0f172a}
 .content{flex:1;padding:18px 22px;width:100%}
-.topBar{max-width:210mm;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap}
+.topBar{max-width:210mm;margin:0 auto 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
 .searchWrap{flex:1;min-width:240px;position:relative}
 .search{width:100%;background:#fff;border-radius:999px;padding:11px 16px;display:flex;align-items:center;gap:9px;box-shadow:0 6px 18px rgba(15,23,42,.14)}
 .search svg{width:18px;height:18px;stroke:#64748b;stroke-width:2;fill:none;stroke-linecap:round}
@@ -51,8 +51,15 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 .sItem:hover{background:#f0f9ff}
 .sItem b{font-size:13px;color:#0f172a;text-transform:uppercase}
 .sItem small{display:block;font-size:11px;color:#64748b;margin-top:2px}
-.jpgBtn{height:42px;padding:0 18px;border:0;border-radius:999px;background:#16a34a;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
-.pdfBtn{height:42px;padding:0 18px;border:0;border-radius:999px;background:#dc2626;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.formatWrap{position:relative}
+.formatBtn,.printBtn{height:42px;padding:0 16px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;color:#0f172a;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(15,23,42,.10)}
+.formatBtn svg,.printBtn svg{width:17px;height:17px;stroke:#0f172a;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.formatBtn .chev{width:14px;height:14px;stroke:#64748b}
+.formatMenu{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 14px 34px rgba(15,23,42,.18);overflow:hidden;z-index:120}
+.formatMenu.show{display:block}
+.formatMenu button{width:100%;padding:11px 14px;border:0;background:#fff;text-align:left;font-size:13px;font-weight:700;color:#0f172a;cursor:pointer;display:flex;align-items:center;gap:9px}
+.formatMenu button:hover{background:#f8fafc}
+.formatMenu svg{width:16px;height:16px;stroke:#64748b;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .paperWrap{width:min(210mm,100%);margin:0 auto}
 .paper{position:relative;width:100%;background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.18);overflow:hidden;container-type:inline-size;line-height:0}
 .paper>img{width:100%;height:auto;display:block}
@@ -90,16 +97,25 @@ body{background:#f1f5f9;display:flex;overflow-x:hidden}
 if(localStorage.getItem('shija_logged')!=='1')location.href='login.html';
 function toggleWhiteBar(){var b=document.getElementById('whiteBar'),o=document.getElementById('mobOverlay');if(innerWidth<=900){b.classList.toggle('mOpen');o.classList.toggle('show',b.classList.contains('mOpen'))}else{b.classList.toggle('folded')}}
 function closeMob(){document.getElementById('whiteBar').classList.remove('mOpen');document.getElementById('mobOverlay').classList.remove('show')}
-async function downloadFeedback(type){
+var selectedFormat='jpg';
+function toggleFormatMenu(e){e.stopPropagation();document.getElementById('formatMenu').classList.toggle('show')}
+function selectFormat(format){
+  selectedFormat=format;
+  document.getElementById('formatText').textContent=format.toUpperCase();
+  document.getElementById('formatMenu').classList.remove('show');
+}
+document.addEventListener('click',function(){var m=document.getElementById('formatMenu');if(m)m.classList.remove('show')});
+async function downloadFeedback(){
+  var type=selectedFormat;
   var paper=document.querySelector('.paper');
   var name=(document.getElementById('patientName').textContent||'Feedback').trim().replace(/\s+/g,'_');
   paper.classList.add('capturing');
   try{
     var canvas=await html2canvas(paper,{scale:3,useCORS:true,backgroundColor:'#ffffff'});
-    if(type==='jpg'){
+    if(type==='jpg'||type==='png'){
       var a=document.createElement('a');
-      a.download=name+'_Feedback.jpg';
-      a.href=canvas.toDataURL('image/jpeg',0.98);
+      a.download=name+'_Feedback.'+type;
+      a.href=canvas.toDataURL(type==='jpg'?'image/jpeg':'image/png',0.98);
       a.click();
     }else{
       var img=canvas.toDataURL('image/jpeg',0.98);
@@ -131,8 +147,24 @@ async function downloadFeedback(type){
     </div>
     <div class="searchResult" id="searchResult"></div>
   </div>
-  <button class="jpgBtn" onclick="downloadFeedback('jpg')">JPG</button>
-  <button class="pdfBtn" onclick="downloadFeedback('pdf')">PDF</button>
+
+  <div class="formatWrap">
+    <button class="formatBtn" onclick="toggleFormatMenu(event)">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span id="formatText">JPG</span>
+      <svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="formatMenu" id="formatMenu">
+      <button onclick="selectFormat('jpg')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>JPG</button>
+      <button onclick="selectFormat('pdf')"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>PDF</button>
+      <button onclick="selectFormat('png')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>PNG</button>
+    </div>
+  </div>
+
+  <button class="printBtn" onclick="downloadFeedback()">
+    <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    Print
+  </button>
 </div>
 
 <div class="paperWrap"><div class="paper">
