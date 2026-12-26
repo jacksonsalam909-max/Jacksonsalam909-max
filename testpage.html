@@ -260,7 +260,11 @@ window.uploadPhoto=async(file,ukey,shri)=>{
     let chunks=[]; const CHUNK=700000;
     for(let i=0;i<base64.length;i+=CHUNK) chunks.push(base64.substring(i,i+CHUNK));
     await setDoc(doc(db,"patient_photos",id),{ukey:ukey, shri:shri, cleanKey:c, chunkCount:chunks.length, createdAt:Date.now()});
-    for(let j=0;j<chunks.length;j++){ await setDoc(doc(db,"patient_photos",id,"chunks",String(j)),{index:j,data:[STRIPPED] }
+    for(let j=0;j<chunks.length;j++){
+      let obj={index:j};
+      obj.data=chunks[j];
+      await setDoc(doc(db,"patient_photos",id,"chunks",String(j)),obj);
+    }
   }catch(e){ alert("Upload failed "+e.message); }
 }
 async function loadPhotoCache(){
