@@ -219,10 +219,30 @@ let allPatients=[],filtered=[],currentPage=1,pageSize=12,editIndex=-1;
 let photoCache={}, currentPhotoKey=null, currentPhotoShri=null;
 function cleanKey(k){ return String(k).replace(/[^a-zA-Z0-9]/g,'_'); }
 function getKey(p){ return String(p.key||p.shri||p.id||p.name).trim(); }
-function getDeleted(){ try{return JSON.parse(localStorage.getItem('deletedKeys')||'[]');}catch{return [];} }
-function getEdited(){ try{return JSON.parse(localStorage.getItem('editedKeys')||'{}');}catch{return {};} }
-function addDeleted(key){ let l=getDeleted(); if(!l.includes(key)){l.push(key); localStorage.setItem('deletedKeys',JSON.stringify(l));} }
-function saveEditedLocal(key,data){ let m=getEdited(); m[key]=data; localStorage.setItem('editedKeys',JSON.stringify(m)); }
+function norm(v){ return String(v||'').trim().toLowerCase(); }
+function clearLocalMarks(keys){
+  try{
+    let d=JSON.parse(localStorage.getItem('deletedKeys')||'[]');
+    d=d.filter(x=>!keys.map(norm).includes(norm(x)));
+    localStorage.setItem('deletedKeys',JSON.stringify(d));
+    let e=JSON.parse(localStorage.getItem('editedKeys')||'{}');
+    Object.keys(e).forEach(k=>{ if(keys.map(norm).includes(norm(k))) delete e[k]; });
+    localStorage.setItem('editedKeys',JSON.stringify(e));
+  }catch(err){}
+}
+async function findPatientDocs(p, extraShri){
+  let ids=new Set([p.key,p.id,p.shri,extraShri].filter(Boolean).map(norm));
+  let pmjays=new Set([p.pmjay].filter(Boolean).map(norm));
+  let found=[];
+  const snap=await getDocs(collection(db,"patients"));
+  snap.forEach(d=>{
+    let x=d.data();
+    let cand=[d.id,x.key,x.id,x.shri,x.shriId,x.SHRiId,x.shriID].filter(Boolean).map(norm);
+    let candP=[x.pmjay,x.pmjayId,x.pmjayID].filter(Boolean).map(norm);
+    if(cand.some(c=>ids.has(c)) || (pmjays.size && candP.some(c=>pmjays.has(c)))) found.push(d.id);
+  });
+  return [...new Set(found)];
+}
 window.closeEdit=()=>document.getElementById('editModal').classList.remove('show');
 window.openEdit=(idx)=>{editIndex=idx;let p=allPatients[idx];document.getElementById('eName').value=p.name;document.getElementById('eShri').value=p.shri;document.getElementById('eContact').value=p.contact;document.getElementById('ePmjay').value=p.pmjay;document.getElementById('eAddr').value=p.addr;document.getElementById('editModal').classList.add('show');};
 window.onSearch=()=>{currentPage=1;applyFilter();};
@@ -230,7 +250,7 @@ window.changePageSize=()=>{pageSize=parseInt(document.getElementById('pageSize')
 window.applyFilter=()=>{
   let q=document.getElementById('search').value.trim().toLowerCase();
   if(!q){ filtered=allPatients.filter(p=>!p.deleted); renderAll(); return; }
-  filtered=allPatients.filter(p=>!p.deleted && ((p.name||'').toLowerCase().includes(q) || (p.shri||'').toLowerCase().includes(q)));
+  filtered=allPatients.filter(p=>!p.deleted && ((p.name||'').toLowerCase().includes(q) || (p.shri||'').toLowerCase().includes(q) || (p.pmjay||'').toLowerCase().includes(q)));
   renderAll();
 };
 function getInitial(name){ return (name||'P').trim().charAt(0).toUpperCase(); }
@@ -358,15 +378,84 @@ window.renderAll=()=>{
 window.prevPage=()=>{if(currentPage>1){currentPage--;renderAll();}};
 window.nextPage=()=>{let totalPages=Math.ceil(filtered.length/pageSize);if(currentPage<totalPages){currentPage++;renderAll();}};
 window.goPage=(n)=>{currentPage=n;renderAll();};
-window.deletePatient=async(idx)=>{let p=allPatients[idx];if(!confirm('DELETE '+p.name+'?')) return;let key=getKey(p);addDeleted(key);try{await setDoc(doc(db,"patients",key),{deleted:true},{merge:true});}catch(e){}p.deleted=true;applyFilter();};
-window.saveEdit=async()=>{let p=allPatients[editIndex];let oldKey=getKey(p);let newShri=document.getElementById('eShri').value.trim();let updated={patientName:document.getElementById('eName').value.trim(),name:document.getElementById('eName').value.trim(),shriId:newShri,shri:newShri,contactNo:document.getElementById('eContact').value.trim(),contact:document.getElementById('eContact').value.trim(),pmjayId:document.getElementById('ePmjay').value.trim(),pmjay:document.getElementById('ePmjay').value.trim(),address:document.getElementById('eAddr').value.trim(),addr:document.getElementById('eAddr').value.trim(),deleted:false};saveEditedLocal(oldKey,updated);p.name=updated.name;p.shri=updated.shri;p.contact=updated.contact;p.pmjay=updated.pmjay;p.addr=updated.addr;closeEdit();applyFilter();try{await setDoc(doc(db,"patients",oldKey),updated,{merge:true});}catch(e){}};
+window.deletePatient=async(idx)=>{
+  let p=allPatients[idx];
+  if(!confirm('DELETE '+p.name+' permanently from Firebase?')) return;
+  try{
+    let docIds=await findPatientDocs(p);
+    for(let id of docIds){ await deleteDoc(doc(db,"patients",id)); }
+    await setDoc(doc(db,"deleted_patients",cleanKey(p.shri||p.key)),{key:p.key,shri:p.shri||'',shriId:p.shri||'',pmjay:p.pmjay||'',pmjayId:p.pmjay||'',name:p.name||'',deleted:true,deletedAt:Date.now()});
+    clearLocalMarks([p.key,p.id,p.shri]);
+    p.deleted=true;
+    applyFilter();
+    alert('Deleted permanently from Firebase');
+  }catch(e){ alert('Delete failed: '+e.message); }
+};
+window.saveEdit=async()=>{
+  let p=allPatients[editIndex];
+  let newShri=document.getElementById('eShri').value.trim();
+  let updated={patientName:document.getElementById('eName').value.trim(),name:document.getElementById('eName').value.trim(),shriId:newShri,shri:newShri,contactNo:document.getElementById('eContact').value.trim(),contact:document.getElementById('eContact').value.trim(),pmjayId:document.getElementById('ePmjay').value.trim(),pmjay:document.getElementById('ePmjay').value.trim(),address:document.getElementById('eAddr').value.trim(),addr:document.getElementById('eAddr').value.trim(),deleted:false,updatedAt:Date.now()};
+  try{
+    let docIds=await findPatientDocs(p,newShri);
+    if(docIds.length===0) docIds=[newShri||p.key];
+    for(let id of docIds){ await setDoc(doc(db,"patients",id),updated,{merge:true}); }
+    await deleteDoc(doc(db,"deleted_patients",cleanKey(p.shri||p.key))).catch(()=>{});
+    await deleteDoc(doc(db,"deleted_patients",cleanKey(newShri))).catch(()=>{});
+    clearLocalMarks([p.key,p.id,p.shri,newShri]);
+    p.name=updated.name;p.shri=updated.shri;p.contact=updated.contact;p.pmjay=updated.pmjay;p.addr=updated.addr;p.deleted=false;
+    closeEdit();applyFilter();
+    alert('Saved to Firebase');
+  }catch(e){ alert('Save failed: '+e.message); }
+};
 async function init(){
- let deletedLocal=getDeleted(); let editedLocal=getEdited(); let map={};
- function addToMap(raw, overwrite){let rawShri=String(raw.shri||raw.shriId||'').trim(); let rawId=String(raw.id||raw.key||'').trim(); let key=rawShri||rawId||String(raw.name||'').trim(); if(!key) return; let isDel = deletedLocal.includes(key) || deletedLocal.includes(rawId) || deletedLocal.includes(rawShri) || raw.deleted===true; let edited = editedLocal[key]||editedLocal[rawId]||editedLocal[rawShri]; let obj={ key:key, id:rawId||key, name:String((edited&&edited.name)||raw.patientName||raw.name||'').trim(), shri:String((edited&&edited.shri)||rawShri||'').trim(), contact:String((edited&&edited.contact)||raw.contact||raw.contactNo||'').trim(), pmjay:String((edited&&edited.pmjay)||raw.pmjay||raw.pmjayId||'').trim(), addr:String((edited&&edited.addr)||raw.addr||raw.address||'').trim(), deleted:isDel }; if(overwrite ||!map[key]) map[key]=obj; else if(obj.name) map[key]=obj; }
- (typeof patientData!=='undefined'?patientData:[]).forEach(pd=>addToMap(pd,false));
- Object.values(editedLocal).forEach(v=>addToMap(v,true));
- try{ const snap=await getDocs(collection(db,"patients")); snap.forEach(d=>{ let data=d.data(); if(data.deleted===true){ if(map[d.id]) map[d.id].deleted=true; return;} addToMap({key:d.id, id:d.id,...data}, true); }); }catch(e){}
- allPatients=Object.values(map); allPatients.sort((a,b)=>(a.name||'').toLowerCase().localeCompare((b.name||'').toLowerCase())); applyFilter();
+ let map={};
+ let tomb=new Set();
+ try{
+   const ts=await getDocs(collection(db,"deleted_patients"));
+   ts.forEach(d=>{ let x=d.data(); [d.id,x.key,x.shri,x.shriId,x.pmjay,x.pmjayId].filter(Boolean).forEach(v=>tomb.add(norm(v))); });
+ }catch(e){}
+ function pick(raw){
+   return {
+     name:String(raw.patientName||raw.name||raw.Name||'').trim(),
+     shri:String(raw.shri||raw.shriId||raw.SHRiId||raw.shriID||raw.SHRI||'').trim(),
+     contact:String(raw.contact||raw.contactNo||raw.contactNumber||raw.mobile||raw.phone||'').trim(),
+     pmjay:String(raw.pmjay||raw.pmjayId||raw.pmjayID||raw.PMJAY||'').trim(),
+     addr:String(raw.addr||raw.address||raw.Address||'').trim()
+   };
+ }
+ function addStatic(raw){
+   let f=pick(raw);
+   let key=f.shri||String(raw.id||raw.key||f.name).trim();
+   if(!key) return;
+   let isDel=tomb.has(norm(key))||tomb.has(norm(f.shri))||tomb.has(norm(f.pmjay));
+   map[norm(key)]={key:key,id:String(raw.id||key),...f,deleted:isDel};
+ }
+ (typeof patientData!=='undefined'?patientData:[]).forEach(addStatic);
+ try{
+   const snap=await getDocs(collection(db,"patients"));
+   for(let d of snap.docs){
+     let data=d.data();
+     let f=pick(data);
+     let key=f.shri||d.id;
+     if(data.deleted===true){
+       if(map[norm(key)]) map[norm(key)].deleted=true;
+       if(map[norm(d.id)]) map[norm(d.id)].deleted=true;
+       continue;
+     }
+     let obj={key:key,id:d.id,...f,deleted:false};
+     if(!obj.name && map[norm(key)]) obj.name=map[norm(key)].name;
+     if(!obj.addr && map[norm(key)]) obj.addr=map[norm(key)].addr;
+     if(!obj.contact && map[norm(key)]) obj.contact=map[norm(key)].contact;
+     if(!obj.pmjay && map[norm(key)]) obj.pmjay=map[norm(key)].pmjay;
+     map[norm(key)]=obj;
+     if(norm(d.id)!==norm(key) && map[norm(d.id)] && norm(map[norm(d.id)].shri)===norm(key)) delete map[norm(d.id)];
+     clearLocalMarks([key,d.id,f.shri,f.pmjay]);
+     deleteDoc(doc(db,"deleted_patients",cleanKey(f.shri||key))).catch(()=>{});
+   }
+ }catch(e){ console.log(e); }
+ allPatients=Object.values(map);
+ allPatients.sort((a,b)=>(a.name||'').toLowerCase().localeCompare((b.name||'').toLowerCase()));
+ applyFilter();
 }
 init();
 const ADMIN_PASSWORD="jack8189";
